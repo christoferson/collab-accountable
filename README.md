@@ -1,0 +1,4 @@
+
+
+
+claude mcp add -s project playwright -- npx @playwright/mcp@latest
