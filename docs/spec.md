@@ -30,7 +30,7 @@ Each concern says what I assumed in the rest of this spec. Items marked **Decide
 
 12. **Searching and sorting happen in the browser.** The list endpoints return every record and the table filters them. That is fine at the MVP's size (tens of records) and keeps the code simple. It would need server-side paging once the data reaches thousands of rows, which is a later concern.
 
-13. **Six pipeline columns are tight on a laptop.** With the sidebar open, 1280 px is not enough for six comfortable columns. I assumed each column is at least 220 px wide and the board scrolls sideways when it doesn't fit. At 1440 px and wider it fits without scrolling.
+13. **Six pipeline columns are tight on a laptop.** With the sidebar open, 1280 px is not enough for six comfortable columns. I assumed each column is at least 176 px wide and the board scrolls sideways when it doesn't fit. At 1440 px with the 240 px sidebar, the six columns just fit, and the mockups confirm it. Cards at that width wrap long deal names onto two lines.
 
 14. **The database file must stay out of git.** The SQLite file lives at `data/accountable.db`, and the test database at `data/test.db`. Both need entries in `.gitignore`, which I haven't added yet.
 
@@ -282,7 +282,7 @@ Late deals show a Raspberry "Late" label beside the close date. Edit and delete 
 
 **Detail pages.** A header with the record's name and edit and delete buttons. Below it, a details panel and panels for linked records, then the timeline panel with a "Log activity" button. The deal page shows the stage chip and the probability. The timeline lists the entries described in A4.
 
-**Pipeline.** A header with the board's open value and expected revenue. Six columns on the page background, each a white panel holding cards. A column header shows the stage chip, count, value, expected revenue and an add button. Cards are white on a column that uses a slightly darker tint of the page background, so panels read without outlines. While dragging, the card lifts with a shadow and the column shows a gap where it will land.
+**Pipeline.** A header with the board's open value and expected revenue. Six columns on the page background, each a slightly darker tint of it (about `#E5ECEE`) holding white cards, so the cards read without outlines. A column header shows the stage chip, count, value, expected revenue and an add button. While dragging, the card lifts with a shadow and the column shows a gap where it will land.
 
 **Dialogs.** Record forms and delete confirmations are centered dialogs on a dimmed backdrop. The delete button is Raspberry with white bold text and names the record type ("Delete organization"). The delete text lists consequences, for example: "This also deletes 3 contacts, 4 deals and 12 activities."
 

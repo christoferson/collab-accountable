@@ -1,0 +1,62 @@
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+:root {
+  --sea-green: #06D6A0;
+  --marigold: #FFC145;
+  --coral: #F78C6B;
+  --cerulean: #118AB2;
+  --raspberry: #EF476F;
+  --midnight: #073B4C;
+  --sea-mist: #CDD8DB;
+  --page: #F0F4F5;
+  --panel: #FFFFFF;
+  --column: #E5ECEE;
+  --ink-2: #4A6672;
+  --grid: #E3EAEC;
+  --green-text: #037A5B;
+  --marigold-text: #8A5A00;
+  --shadow: 0 1px 2px rgba(7, 59, 76, 0.05), 0 4px 16px rgba(7, 59, 76, 0.05);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--midnight);
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+
+.mono {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.serif { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; }
+.muted { color: var(--ink-2); }
+.icon { flex: none; display: block; }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+.chip.white { font-weight: 700; }
+.chip.late { background: var(--raspberry); color: #fff; font-weight: 700; }
+.chip.soft { background: var(--page); color: var(--midnight); }
+
+.view { display: none; }
+.view.active { display: block; }
