@@ -1,0 +1,25 @@
+{
+  "name": "accountable",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "test": "npm run test:types && npm run test:backend && npm run test:frontend && npm run test:e2e",
+    "test:types": "node scripts/api-types.mjs --check",
+    "test:backend": "uv run pytest",
+    "test:frontend": "npm run test --workspace frontend",
+    "test:e2e": "playwright test --config e2e/playwright.config.ts",
+    "api:types": "node scripts/api-types.mjs",
+    "db:revision": "uv run python -m backend.app.db.revision"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "openapi-typescript": "^7.13.0"
+  }
+}

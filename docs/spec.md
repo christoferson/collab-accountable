@@ -4,7 +4,7 @@ This spec turns `docs/intent.md` into requirements and a design. It uses the sta
 
 ## Concerns
 
-Each concern says what I assumed in the rest of this spec. Items marked **Decide** need your answer before building starts.
+Each concern says what I assumed in the rest of this spec. Items marked **Decide** needed your answer before building started. The product owner approved the assumptions for all four (1, 2, 5 and 6).
 
 1. **Fonts need the internet unless we bundle them. Decide.** The brand fonts come from Google Fonts, but the intent says the app must work with no internet connection. I assumed we install them as npm packages (`@fontsource-variable/instrument-sans`, `@fontsource/instrument-serif`, `@fontsource-variable/jetbrains-mono`) so they ship with the app. No request goes to Google.
 
@@ -128,10 +128,10 @@ Each requirement points to the success criteria in the intent (SC 1 to 8).
 
 | ID | Requirement | SC |
 |---|---|---|
-| S1 | The database is filled when it is new, and by `npm run seed`. About 8 organizations in different industries, 20 contacts (6 leads, 7 qualified, 7 customers), 25 deals and about 40 activities. | 1 |
-| S2 | Deals: 4 New, 4 Qualified, 4 Proposal, 3 Negotiation, 6 Won spread over the last 6 months with at least one this month, 4 Lost spread over the last 6 months. Open deals have close dates over the next 3 months, and 3 of them are late. | 1 |
+| S1 | The database is filled when it is new, and by `npm run seed`. About 8 organizations in different industries, 20 contacts (6 leads, 7 qualified, 7 customers), 31 deals and about 40 activities. | 1 |
+| S2 | Deals: 4 New, 4 Qualified, 4 Proposal, 3 Negotiation, 12 Won spread over the last 6 months with at least one in every month, 4 Lost spread over the last 6 months. Open deals have close dates over the next 3 months, and 3 of them are late. | 1 |
 | S3 | Activities: spread over the last 60 days across contacts and deals. At least 5 follow-ups are due in the next 14 days, at least 3 are overdue, and a few are done. Deals have stage-change entries that fit their current stage. | 1 |
-| S4 | Every screen has data. Every chart has at least 4 months of non-zero data. | 1, 7 |
+| S4 | Every screen has data. Every chart shows non-zero data in each of the last 6 months. | 1, 7 |
 
 ### Look and feel
 

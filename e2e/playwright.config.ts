@@ -1,0 +1,42 @@
+import { rmSync } from 'node:fs';
+import path from 'node:path';
+import { defineConfig } from '@playwright/test';
+
+const backendPort = 8100;
+const frontendPort = 5273;
+const repoRoot = path.resolve(import.meta.dirname, '..');
+
+// Start every run from an empty test database. Workers load this file too, so only the main process deletes.
+if (!process.env.TEST_WORKER_INDEX) {
+  for (const suffix of ['', '-journal', '-wal', '-shm']) {
+    rmSync(path.join(repoRoot, 'data', `e2e.db${suffix}`), { force: true });
+  }
+}
+
+export default defineConfig({
+  testDir: import.meta.dirname,
+  testMatch: '**/*.spec.ts',
+  fullyParallel: false,
+  workers: 1,
+  retries: 0,
+  reporter: [['list']],
+  use: {
+    baseURL: `http://127.0.0.1:${frontendPort}`,
+    channel: 'chrome',
+    viewport: { width: 1440, height: 900 },
+    screenshot: 'only-on-failure',
+  },
+  outputDir: path.join(repoRoot, 'test-results'),
+  webServer: {
+    command: 'node scripts/dev.mjs',
+    cwd: repoRoot,
+    url: `http://127.0.0.1:${frontendPort}/api/health`,
+    reuseExistingServer: false,
+    timeout: 180_000,
+    env: {
+      BACKEND_PORT: String(backendPort),
+      FRONTEND_PORT: String(frontendPort),
+      ACCOUNTABLE_DATABASE_URL: 'sqlite:///data/e2e.db',
+    },
+  },
+});

@@ -87,7 +87,7 @@ Done when: `npm run dev` prints the address, the page opens there in Chrome as a
 
 **Phase 1. Data and records (backend)**
 Tables, constraints and indexes, the first migration and the startup upgrade, the `Stage` enum and entities with their own rules, the errors and the handler that maps them to 422, 404 and 409, a repository and service for organizations, contacts and deals with validation in the service (the contact-belongs-to-organization rule and the references-exist checks), delete-impact counts, the seed script and `npm run seed`.
-Done when: a new database is created by the migration, the API can create, edit and delete all three record types, bad input is refused with a message per field, deletes follow the intent, and `npm run seed` gives 8 organizations, 20 contacts and 25 deals. (G3, G4, O1, O3, C1, C4, D1, D8, S1, S2)
+Done when: a new database is created by the migration, the API can create, edit and delete all three record types, bad input is refused with a message per field, deletes follow the intent, and `npm run seed` gives 8 organizations, 20 contacts and 31 deals. (G3, G4, O1, O3, C1, C4, D1, D8, S1, S2)
 
 **Phase 2. Stage changes, activities and dashboard (backend)**
 The stage-change and move function, activities with timelines and follow-ups, stage-change entries, the dashboard endpoint, and the activity part of the seed.
@@ -119,15 +119,15 @@ Done when: `npm test` passes, the console shows no errors on any screen, every s
 
 ## Risks
 
-Items marked **Your call** need an answer from you. The rest are things I will handle and watch.
+Items marked **Decided** have your answer. The rest are things I will handle and watch.
 
 1. **Decided: one line of raw SQL.** `docs/TECH_STACK.md` says SQLAlchemy Core with no raw SQL, but SQLite only enforces foreign keys after `PRAGMA foreign_keys=ON`, and that can only be sent as raw SQL. You approved that one line, sent only when the database is SQLite. The delete counts in the confirmation still come from the repositories, so they are exact either way.
 
-2. **Your call: the four open decisions in the spec.** I'm building on my assumptions: bundled fonts, the stage color mapping, setup installs run by `npm run dev` on first start, and the close date set to today on Won or Lost. Changing any of them after Phase 3 means rework in several places.
+2. **Decided: the four open decisions in the spec.** You approved building on my assumptions: bundled fonts, the stage color mapping, setup installs run by `npm run dev` on first start, and the close date set to today on Won or Lost.
 
 3. **Node.js is older than the stack asks for.** This computer has Node 22.14. The stack says Node 26, and 24 or later works. Vite and the other tools will probably run on 22, but I can't promise it. If anything fails in Phase 0 that looks like a Node version problem, I will stop and ask you to upgrade before going further.
 
-4. **Existing `.gitignore` rules can hide source files.** The Python template ignores `lib/`, `lib64/`, `build/`, `var/`, `parts/`, `downloads/` and `*.spec`, and the Node section ignores `.env.*` and `out/`. I avoid those names for any folder or file that holds code. `data/` and `*.db` are not ignored yet, so a real database could be committed by accident until Phase 0 fixes that.
+4. **Decided: `.gitignore` follows best practice.** The old Python template ignored `lib/`, `var/`, `parts/`, `build/` and `*.spec`, which could hide source files. It was replaced with a shorter file made for this project, which ignores the database files (`/data/`, `*.db`, `*.db.bak`), test output, Playwright files, environments, `node_modules/` and build output, anchored to the places this repo builds into. Lock files and `.env.example` stay tracked.
 
 5. **Drag and drop is the hardest part.** Moving a card within one column, between columns, and by keyboard, with an optimistic update that rolls back, is where off-by-one errors in the drop position are likely. I will keep the position logic in one pure function with its own unit tests, and test the drag in Chrome with real mouse movements in small steps. Playwright drags can be flaky, so I will use the same helper everywhere and no fixed waits.
 
@@ -145,7 +145,7 @@ Items marked **Your call** need an answer from you. The rest are things I will h
 
 11. **"Visually stunning" can't be tested.** Tests check that the charts show the right data, not that they look good. Mockup 1 is the reference, and Phase 7 and Phase 8 each end with you looking at the screens.
 
-12. **The sample bar chart is thin.** Six Won deals over six months gives bars of 0, 1 and 2. It will look sparse on the dashboard. Raising the number of Won deals in the sample data would fix it, and that is a change to the intent's sample data section, so it is yours to decide.
+12. **Decided: more Won deals in the sample data.** The sample data now has 12 Won deals, at least one in each of the last 6 months, 31 deals in all, so the bar chart and the line chart have data in every month. Mockup 1 still shows the earlier, smaller data set.
 
 13. **Offline use can break quietly.** A chart or font library that calls out to the internet would work on a connected computer and fail elsewhere. The end-to-end tests block every request that isn't to the local app and fail if one is attempted.
 
@@ -173,7 +173,7 @@ Each test uses a temporary database and a fixed "today".
 | `test_stage_moves.py` | Move to another column sets the stage, the probability and the position. A hand-set probability survives a move within the same column and is replaced on a stage change. Moving to Won or Lost sets the close date to today. Positions have no gaps or ties in both columns after any move. A move to the top, middle, bottom and the same place works. A move adds a "Moved from X to Y" entry, and a move within a column adds none. A bad stage or index is refused. Editing the stage through the update call behaves the same as a move. |
 | `test_activities.py` | Log a note, call and email with and without a follow-up. Edit, delete and mark done. Stage-change entries cannot be edited or deleted (409). A contact's timeline includes its own entries and its deals' entries, newest first. A deal's timeline has only its own. An entry must have exactly one of contact or deal. |
 | `test_dashboard.py` | On a small known data set: open pipeline value, expected revenue, revenue won this month, overdue count, the six monthly figures including zero months, the funnel values with Lost left out, the follow-up list order and its 14-day edge, done follow-ups left out, and the 10 latest activities. Marking a deal Won changes the figures. |
-| `test_seed.py` | Counts are 8 organizations, 20 contacts (6, 7 and 7 by status), 25 deals (4, 4, 4, 3, 6, 4 by stage) and about 40 activities. 3 open deals are late. At least 5 follow-ups are due in 14 days, at least 3 overdue and some done. At least 4 months have won revenue. Running the seed twice gives the same counts. A date other than today gives the same shape. |
+| `test_seed.py` | Counts are 8 organizations, 20 contacts (6, 7 and 7 by status), 31 deals (4, 4, 4, 3, 12, 4 by stage) and about 40 activities. 3 open deals are late. At least 5 follow-ups are due in 14 days, at least 3 overdue and some done. Each of the last 6 months has at least one won deal and some won revenue. Running the seed twice gives the same counts. A date other than today gives the same shape. |
 | `test_api.py` | Each route through the test client: status codes, 404 for a missing record, 409 for a blocked action, 422 with `{"errors": {"field": "message"}}` for bad input and for input that fails an entity or service rule, and that the app only binds to `127.0.0.1`. |
 
 ### Frontend unit tests (Vitest)

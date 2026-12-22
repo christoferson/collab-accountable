@@ -54,10 +54,10 @@ Phases: 0 Skeleton and tooling, 1 Data and records (backend), 2 Stage changes, a
 | H5 | Follow-ups list, overdue first, mark done in place | 2, 7 | List in 2. Panel in 7. | `test_dashboard.py`, `dashboard.spec.ts` |
 | H6 | Ten most recent activities | 2, 7 | List in 2. Panel in 7. | `test_dashboard.py`, `dashboard.spec.ts` |
 | H7 | Figures calculated by the backend and change with the data | 2, 7 | Dashboard endpoint in 2. Refetch after changes in 7. | `test_dashboard.py`, `dashboard.spec.ts` |
-| S1 | Seed counts: 8 organizations, 20 contacts, 25 deals, about 40 activities | 1 | `seed/data.py` (activities added in 2) | `test_seed.py` |
+| S1 | Seed counts: 8 organizations, 20 contacts, 31 deals, about 40 activities | 1 | `seed/data.py` (activities added in 2) | `test_seed.py` |
 | S2 | Seed deals by stage, 3 late | 1 | `seed/data.py` | `test_seed.py` |
 | S3 | Seed activities, follow-ups due and overdue, stage-change entries | 2 | `seed/data.py` | `test_seed.py` |
-| S4 | Every screen has data, every chart has at least 4 months | 2, 7, 8 | Seed data in 2. Charts checked in 7. Every screen checked in 8. | `test_seed.py`, `dashboard.spec.ts`, `screens.spec.ts` |
+| S4 | Every screen has data, every chart has data in each of the last 6 months | 2, 7, 8 | Seed data in 2. Charts checked in 7. Every screen checked in 8. | `test_seed.py`, `dashboard.spec.ts`, `screens.spec.ts` |
 | L1 | Brand fonts, colors, surfaces and tone | 3, 8 | Tokens and shell in 3. Final check against mockup 1 in 8. | `Chips.test.tsx`, `money.test.ts`, `screens.spec.ts`, manual check |
 | L2 | Light mode only, designed for 1280 px and up | 3, 8 | Shell in 3. Checked at 1280 and 1440 px in 8. | `screens.spec.ts`, manual check |
 | L3 | Loading, empty and error state on every screen | 3, 8 | State components in 3, used by each screen as it is built. Checked in 8. | `States.test.tsx`, `screens.spec.ts`, manual check |

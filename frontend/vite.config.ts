@@ -1,0 +1,26 @@
+import { fileURLToPath } from 'node:url';
+import tailwindcss from '@tailwindcss/vite';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vitest/config';
+
+const repoRoot = fileURLToPath(new URL('..', import.meta.url));
+const sharedDir = fileURLToPath(new URL('../shared', import.meta.url));
+const backendUrl = process.env.BACKEND_URL ?? 'http://127.0.0.1:8000';
+
+export default defineConfig({
+  plugins: [react(), tailwindcss()],
+  resolve: {
+    alias: { '@shared': sharedDir },
+  },
+  server: {
+    host: '127.0.0.1',
+    port: Number(process.env.FRONTEND_PORT ?? 5173),
+    strictPort: true,
+    fs: { allow: [repoRoot] },
+    proxy: { '/api': backendUrl },
+  },
+  test: {
+    environment: 'node',
+    include: ['src/**/*.test.{ts,tsx}'],
+  },
+});

@@ -1,0 +1,10 @@
+{
+  "stages": [
+    { "key": "new", "name": "New", "order": 1, "usualProbability": 5, "open": true },
+    { "key": "qualified", "name": "Qualified", "order": 2, "usualProbability": 20, "open": true },
+    { "key": "proposal", "name": "Proposal", "order": 3, "usualProbability": 45, "open": true },
+    { "key": "negotiation", "name": "Negotiation", "order": 4, "usualProbability": 70, "open": true },
+    { "key": "won", "name": "Won", "order": 5, "usualProbability": 100, "open": false },
+    { "key": "lost", "name": "Lost", "order": 6, "usualProbability": 0, "open": false }
+  ]
+}
