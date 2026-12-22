@@ -8,26 +8,57 @@ The code lives in a private repository, so this page shows the result with scree
 
 I asked for three mockups and picked the calm one. The screens below were then built to match it. The first pair is the mockup and the second pair is the app.
 
-| Mockup | Built |
-|---|---|
-| ![Dashboard mockup](mockups/mockup-1-calm-dashboard.png) | ![Dashboard](screenshots/dashboard.png) |
-| ![Pipeline mockup](mockups/mockup-1-calm-pipeline.png) | ![Pipeline](screenshots/pipeline.png) |
+<table>
+  <tr>
+    <th width="50%" align="left">Mockup</th>
+    <th width="50%" align="left">Built</th>
+  </tr>
+  <tr>
+    <td valign="top"><img src="mockups/mockup-1-calm-dashboard.png" alt="Dashboard mockup"></td>
+    <td valign="top"><img src="screenshots/dashboard.png" alt="Dashboard"></td>
+  </tr>
+  <tr>
+    <td valign="top"><img src="mockups/mockup-1-calm-pipeline.png" alt="Pipeline mockup"></td>
+    <td valign="top"><img src="screenshots/pipeline.png" alt="Pipeline"></td>
+  </tr>
+</table>
 
 The built screens show the sample data on a fixed date (15 June 2026), which is how the screenshot tests take them.
 
 ## The other screens
 
-| Organizations | Organization |
-|---|---|
-| ![Organizations](screenshots/organizations.png) | ![Organization](screenshots/organization.png) |
+<table>
+  <tr>
+    <th width="50%" align="left">Organizations</th>
+    <th width="50%" align="left">Organization</th>
+  </tr>
+  <tr>
+    <td valign="top"><img src="screenshots/organizations.png" alt="Organizations"></td>
+    <td valign="top"><img src="screenshots/organization.png" alt="Organization"></td>
+  </tr>
+</table>
 
-| Contacts | Contact |
-|---|---|
-| ![Contacts](screenshots/contacts.png) | ![Contact](screenshots/contact.png) |
+<table>
+  <tr>
+    <th width="50%" align="left">Contacts</th>
+    <th width="50%" align="left">Contact</th>
+  </tr>
+  <tr>
+    <td valign="top"><img src="screenshots/contacts.png" alt="Contacts"></td>
+    <td valign="top"><img src="screenshots/contact.png" alt="Contact"></td>
+  </tr>
+</table>
 
-| Deals | Deal |
-|---|---|
-| ![Deals](screenshots/deals.png) | ![Deal](screenshots/deal.png) |
+<table>
+  <tr>
+    <th width="50%" align="left">Deals</th>
+    <th width="50%" align="left">Deal</th>
+  </tr>
+  <tr>
+    <td valign="top"><img src="screenshots/deals.png" alt="Deals"></td>
+    <td valign="top"><img src="screenshots/deal.png" alt="Deal"></td>
+  </tr>
+</table>
 
 ## How it was built
 
