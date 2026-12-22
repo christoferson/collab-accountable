@@ -17,7 +17,8 @@ import { ContactForm } from './ContactForm';
 
 export function ContactDetailPage() {
   const id = Number(useParams().id);
-  const contact = useContact(id);
+  const [gone, setGone] = useState(false);
+  const contact = useContact(id, !gone);
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -91,7 +92,10 @@ export function ContactDetailPage() {
       </div>
 
       {editing && <ContactForm key={person.id} open onOpenChange={setEditing} contact={person} />}
-      <DeleteRecord path="/contacts" id={deleting ? person.id : null} kind="contact" name={person.name} impactText={contactImpactText} onClose={() => setDeleting(false)} onDeleted={() => navigate('/contacts')} />
+      <DeleteRecord path="/contacts" id={deleting ? person.id : null} kind="contact" name={person.name} impactText={contactImpactText} onClose={() => setDeleting(false)} onDeleted={() => {
+          setGone(true);
+          navigate('/contacts');
+        }} />
     </>
   );
 }

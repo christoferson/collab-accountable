@@ -1,0 +1,72 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { expect, test } from './fixtures';
+
+// Every screen at the two widths the spec names. Screenshots go to docs/screenshots for the sign-off.
+const SCREENS = [
+  { name: 'dashboard', path: '/', heading: 'Dashboard' },
+  { name: 'organizations', path: '/organizations', heading: 'Organizations' },
+  { name: 'organization', path: '/organizations/1', heading: /.+/ },
+  { name: 'contacts', path: '/contacts', heading: 'Contacts' },
+  { name: 'contact', path: '/contacts/1', heading: 'Dana Whitfield' },
+  { name: 'deals', path: '/deals', heading: 'Deals' },
+  { name: 'deal', path: '/deals/1', heading: /.+/ },
+  { name: 'pipeline', path: '/pipeline', heading: 'Pipeline' },
+];
+const WIDTHS = [1280, 1440];
+const shots = path.resolve(import.meta.dirname, '..', 'docs', 'screenshots');
+
+for (const width of WIDTHS) {
+  for (const screen of SCREENS) {
+    test(`${screen.name} fits at ${width} px wide`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(screen.path);
+      await expect(page.getByRole('heading', { level: 1, name: screen.heading })).toBeVisible();
+      await expect(page.getByText(/^Loading/)).toHaveCount(0);
+      await page.evaluate(() => document.fonts.ready);
+
+      // Nothing sticks out sideways. (The pipeline board scrolls inside its own area, not the page.)
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow).toBeLessThanOrEqual(0);
+
+      if (width === 1440) {
+        fs.mkdirSync(shots, { recursive: true });
+        await page.screenshot({ path: path.join(shots, `${screen.name}.png`), fullPage: true });
+      }
+    });
+  }
+}
+
+test('the app makes no request to the internet, so it works with the network off', async ({ page }) => {
+  const outside: string[] = [];
+  page.on('request', (request) => {
+    const { hostname, protocol } = new URL(request.url());
+    if (protocol.startsWith('http') && hostname !== '127.0.0.1' && hostname !== 'localhost') outside.push(request.url());
+  });
+  for (const screen of SCREENS) {
+    await page.goto(screen.path);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await page.waitForLoadState('networkidle');
+  }
+  expect(outside).toEqual([]);
+});
+
+test('an unknown address says so and the sidebar still works', async ({ page }) => {
+  await page.goto('/nowhere');
+  await expect(page.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible();
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Deals' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Deals' })).toBeVisible();
+});
+
+test.describe('error state', () => {
+  test.use({ allowedConsoleErrors: [/500/] });
+
+  test('the backend being down shows an error with a retry, not a blank screen', async ({ page }) => {
+    await page.route('**/api/deals', (route) => route.fulfill({ status: 500, json: { message: 'Something went wrong on our side.' } }));
+    await page.goto('/deals');
+    await expect(page.getByRole('button', { name: /try again|retry/i })).toBeVisible();
+    await page.unroute('**/api/deals');
+    await page.getByRole('button', { name: /try again|retry/i }).click();
+    await expect(page.getByRole('row').nth(1)).toBeVisible();
+  });
+});

@@ -6,12 +6,11 @@ import { ContactsPage } from './features/contacts/ContactsPage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { DealDetailPage } from './features/deals/DealDetailPage';
 import { DealsPage } from './features/deals/DealsPage';
-import { DemoPage } from './features/demo/DemoPage';
 import { OrganizationDetailPage } from './features/organizations/OrganizationDetailPage';
 import { OrganizationsPage } from './features/organizations/OrganizationsPage';
 import { PipelinePage } from './features/pipeline/PipelinePage';
 
-/** The eight screens from the spec, plus a temporary page for the shared pieces (removed in Phase 8). */
+/** The eight screens from the spec. */
 export const routes = [
   {
     element: <Shell />,
@@ -24,7 +23,6 @@ export const routes = [
       { path: '/deals', element: <DealsPage /> },
       { path: '/deals/:id', element: <DealDetailPage /> },
       { path: '/pipeline', element: <PipelinePage /> },
-      { path: '/shared-pieces', element: <DemoPage /> },
       { path: '*', element: <ComingSoon title="Page not found" detail="That address doesn't exist. Use the sidebar to go back." /> },
     ],
   },

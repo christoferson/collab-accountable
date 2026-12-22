@@ -1,4 +1,4 @@
-Phases 0 to 7 of `docs/plan.md` are done. The app starts and shows the brand page, with "Backend connected" from the backend's health check. The backend can create, edit and delete organizations, contacts and deals, move deals between stages, log activities and follow-ups, and work out the dashboard figures. A new database is filled with sample data. The app has its shell, the shared pieces, and the organization, contact and deal screens (lists, forms, delete confirmations and detail pages). Contact and deal pages have timelines where you can log, edit, delete and mark done activities. The Pipeline board lets you drag deals between and within columns with the mouse or keyboard. The Dashboard shows four figures, a revenue line chart, a deals bar chart, the pipeline funnel, follow-ups that can be marked done, and recent activity. `/shared-pieces` is a temporary page for checking the shared pieces by hand, removed in Phase 8. `docs/testing-guide.md` says how to check each phase.
+All phases (0 to 8) of `docs/plan.md` are done. The app starts and shows the brand page, with "Backend connected" from the backend's health check. The backend can create, edit and delete organizations, contacts and deals, move deals between stages, log activities and follow-ups, and work out the dashboard figures. A new database is filled with sample data. The app has its shell, the shared pieces, and the organization, contact and deal screens (lists, forms, delete confirmations and detail pages). Contact and deal pages have timelines where you can log, edit, delete and mark done activities. The Pipeline board lets you drag deals between and within columns with the mouse or keyboard. The Dashboard shows four figures, a revenue line chart, a deals bar chart, the pipeline funnel, follow-ups that can be marked done, and recent activity. `docs/testing-guide.md` says how to check each phase.
 
 ## How to run
 
@@ -28,6 +28,7 @@ You need Node.js 22.12 or later, uv and Google Chrome.
 - Phase 5: the Timeline panel on contact and deal pages (newest first, type icons, follow-up status), the Log activity and edit dialog, mark done, delete with confirmation, automatic stage-change entries with no edit or delete, and a contact's timeline including the entries of the deals they are main contact on.
 - Phase 6: the Pipeline board with six columns, cards, column and board totals (value and expected revenue), drag and drop with the mouse and the keyboard (between columns and within one), the optimistic update with roll-back and an error message, add a deal in a column, and Late labels on cards.
 - Phase 7: the Dashboard with summary tiles, revenue and deals-won charts for the last 6 months (with exact figures on hover and a hidden table for screen readers), the funnel, follow-ups grouped as overdue and next 14 days with mark done, and the 10 latest activities.
+- Phase 8: the temporary `/shared-pieces` page was removed; a screens test opens every screen at 1280 and 1440 px, checks nothing overflows and nothing is fetched from the internet, and saves screenshots to `docs/screenshots/`; a not-found page and an error-with-retry check were added; the delete from a detail page no longer re-requests the deleted record.
 - `docs/testing-guide.md` says how to test each phase.
 - `README.md` has a run guide at the top, above the course notes.
 
@@ -39,5 +40,7 @@ The one raw SQL line for the foreign-key setting is approved, the four spec deci
 
 - Node here is 22.14, and the stack asks for 24 or later. The frontend tests use jsdom 27 for that reason.
 - Only Windows has been tested.
+- White text on Cerulean (3.96:1) and Raspberry (3.62:1), and Cerulean and Raspberry small text on white, are under 4.5:1. The product owner decided to keep the brand colors as they are.
+- A few end-to-end tests (for example the late-deal drag on the Pipeline) fail now and then in a full run and pass when run again.
 
-Next: Phase 8 of `docs/plan.md`, polish and sign-off. Work stops at the end of each phase for the product owner to confirm.
+Next: nothing planned. The MVP is complete and waiting for the product owner's sign-off.

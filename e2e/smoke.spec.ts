@@ -11,8 +11,7 @@ test('the app opens in the shell, with the brand fonts, and reaches the backend'
   expect(await health.json()).toEqual({ status: 'ok', database: 'ok' });
 
   // The brand fonts ship with the app, so they load without the internet. A font only downloads once something
-  // uses it, so look at a page that shows money (the number font) as well as the sidebar tagline.
-  await page.goto('/shared-pieces');
+  // uses it. The dashboard shows money (the number font) as well as the sidebar tagline.
   await expect(page.getByText(/^\$[\d,]+ USD$/).first()).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   const fontsLoaded = await page.evaluate(() => ({

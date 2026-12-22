@@ -9,8 +9,9 @@ export type DealUpdate = Schemas['DealUpdate'];
 
 export const useDeals = useDealList;
 
-export const useDeal = (id: number) =>
-  useQuery({ queryKey: ['deals', id], queryFn: () => api.get<DealDetail>(`/deals/${id}`) });
+/** Pass enabled=false once the record is deleted, so the page does not ask for it again while it closes. */
+export const useDeal = (id: number, enabled = true) =>
+  useQuery({ enabled, queryKey: ['deals', id], queryFn: () => api.get<DealDetail>(`/deals/${id}`) });
 
 export const useSaveDeal = (id?: number) =>
   useMutation({

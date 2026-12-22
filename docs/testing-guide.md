@@ -60,13 +60,13 @@ Automated: `npm run test:frontend` (types and Vitest) and `npm test`. The tests 
 
 Manual (`npm run dev`, then http://127.0.0.1:5173):
 1. Click each sidebar item (Dashboard, Organizations, Contacts, Deals, Pipeline). Each opens inside the same sidebar layout, the current item is Sea Green, and the sidebar stays put. The detail addresses, such as `/deals/5`, open in the shell too.
-2. Open http://127.0.0.1:5173/shared-pieces. This is a temporary page, removed in Phase 8, that shows the shared pieces with the real deals.
+2. Open http://127.0.0.1:5173/deals. (In Phase 3 a temporary page showed these pieces. It was removed in Phase 8, and the Deals list uses the same pieces.)
 3. Type `fleet` in the search box. The rows filter as you type. Clear it and all 31 come back. Type `zzz` to see the "Nothing matches" message.
 4. Click the Name heading. The rows sort A to Z and the heading shows an up arrow. Click again and they reverse, with a down arrow. Try Value and Close date too.
 5. Money shows as `$48,000 USD` in the number font. Three open deals show a red "Late" label next to their close date. Stage chips use one color per stage.
 6. Click "New record", then Save with the name empty. A message appears under the field and the dialog stays open. Type a name and Save. The dialog closes. Escape also closes it.
-7. Click a trash icon. The confirmation says what else is deleted and has a red "Delete organization" button. Cancel closes it. (On this page the dialog is a sample, so nothing is really deleted.)
-8. Stop the backend (Ctrl+C on `npm run dev`, then start only the frontend with `npm run dev --workspace frontend`) and reload `/shared-pieces`. The table area shows the error message with a "Try again" button.
+7. Click a trash icon. The confirmation says what else is deleted and has a red "Delete organization" button. Cancel closes it. Cancel, unless you want to delete that deal.
+8. Stop the backend (Ctrl+C on `npm run dev`, then start only the frontend with `npm run dev --workspace frontend`) and reload the Deals page. The table area shows the error message with a "Try again" button.
 9. The console (F12) shows no errors on any screen.
 
 ## Phase 4. Organizations, contacts and deals screens (built)
@@ -131,13 +131,14 @@ Manual (start the app with `npm run dev`, open the Dashboard):
 6. Recent activity lists the 10 latest entries, including stage changes. A name links to its deal or contact.
 7. Stop the backend and reload: the dashboard shows an error with a retry button.
 
-## Phase 8. Polish and sign-off (not built)
+## Phase 8. Polish and sign-off (built)
 
-Automated: `npm test`. All four layers must pass.
+Automated: `npm test`. All four layers must pass. `e2e/screens.spec.ts` opens every screen at 1280 and 1440 px and checks that nothing sticks out sideways, saves a screenshot of each to `docs/screenshots/`, checks that the app asks nothing from the internet, and checks the not-found page and a backend error with retry.
 
 Manual:
-1. Visit every screen at 1280 and 1440 px wide. Nothing overlaps or is cut off.
+1. Visit every screen at 1280 and 1440 px wide. Nothing overlaps or is cut off. The screenshots in `docs/screenshots/` show each screen at 1440.
 2. The Console shows no errors on any screen.
 3. Turn off the network (or Wi-Fi) and reload. Fonts, icons and charts still load.
 4. Compare every screen with mockup 1 and the brand.
 5. Try the empty states (delete all deals) and an error state (stop the backend). Run `npm run seed` to restore the sample data.
+6. Type a made-up address such as `/nowhere`. It says "Page not found" and the sidebar still works.

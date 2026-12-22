@@ -227,6 +227,6 @@ test.describe('deals', () => {
     await expect(page.getByText('$48,000 USD')).toBeVisible();
     await page.getByRole('link', { name: 'Marcus Odell' }).click();
     await expect(page.getByRole('heading', { level: 1, name: 'Marcus Odell' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Fleet tracking rollout' })).toBeVisible();
+    await expect(page.getByRole('link', { name: 'Fleet tracking rollout' }).first()).toBeVisible();
   });
 });

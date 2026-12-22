@@ -8,8 +8,9 @@ export type ContactInput = Schemas['ContactCreate'];
 
 export const useContacts = useContactList;
 
-export const useContact = (id: number) =>
-  useQuery({ queryKey: ['contacts', id], queryFn: () => api.get<ContactDetail>(`/contacts/${id}`) });
+/** Pass enabled=false once the record is deleted, so the page does not ask for it again while it closes. */
+export const useContact = (id: number, enabled = true) =>
+  useQuery({ enabled, queryKey: ['contacts', id], queryFn: () => api.get<ContactDetail>(`/contacts/${id}`) });
 
 export const useSaveContact = (id?: number) =>
   useMutation({

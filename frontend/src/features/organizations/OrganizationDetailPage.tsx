@@ -16,7 +16,8 @@ import { OrganizationForm } from './OrganizationForm';
 
 export function OrganizationDetailPage() {
   const id = Number(useParams().id);
-  const organization = useOrganization(id);
+  const [gone, setGone] = useState(false);
+  const organization = useOrganization(id, !gone);
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -112,7 +113,10 @@ export function OrganizationDetailPage() {
         name={org.name}
         impactText={organizationImpactText}
         onClose={() => setDeleting(false)}
-        onDeleted={() => navigate('/organizations')}
+        onDeleted={() => {
+          setGone(true);
+          navigate('/organizations');
+        }}
       />
     </>
   );

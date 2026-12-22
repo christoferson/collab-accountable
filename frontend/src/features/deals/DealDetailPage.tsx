@@ -17,7 +17,8 @@ import { DealForm } from './DealForm';
 
 export function DealDetailPage() {
   const id = Number(useParams().id);
-  const deal = useDeal(id);
+  const [gone, setGone] = useState(false);
+  const deal = useDeal(id, !gone);
   const navigate = useNavigate();
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -78,7 +79,10 @@ export function DealDetailPage() {
       </div>
 
       {editing && <DealForm key={d.id} open onOpenChange={setEditing} deal={d} />}
-      <DeleteRecord path="/deals" id={deleting ? d.id : null} kind="deal" name={d.name} impactText={dealImpactText} onClose={() => setDeleting(false)} onDeleted={() => navigate('/deals')} />
+      <DeleteRecord path="/deals" id={deleting ? d.id : null} kind="deal" name={d.name} impactText={dealImpactText} onClose={() => setDeleting(false)} onDeleted={() => {
+          setGone(true);
+          navigate('/deals');
+        }} />
     </>
   );
 }
