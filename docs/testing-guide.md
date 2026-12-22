@@ -101,18 +101,22 @@ Manual (`npm run seed`, `npm run dev`):
 8. Open Contacts, then Marcus Odell, who is the main contact on that deal. His timeline includes the deal's entries, such as "Moved from Proposal to Negotiation", with a link to the deal.
 9. Log a note on a deal (for example Clinic booking system). It shows on the deal's timeline.
 
-## Phase 6. Pipeline board (not built)
+## Phase 6. Pipeline board (built)
 
-Automated: `npm test`. It includes drag tests in Chrome.
+Automated: `npm test`. The Vitest tests check the pure move logic (positions, probability, close date, edges, totals). The end-to-end tests drag with real mouse movements in Chrome and with the keyboard, and check the result in the API after a refresh.
 
-Manual:
-1. The board has six columns: New, Qualified, Proposal, Negotiation, Won, Lost. Totals are shown on the board and on each column.
-2. Drag a card to another column. The totals change as you drop it, and the stage, probability and (for Won or Lost) close date change. Refresh: the card is still there.
-3. Drag a card to a different place in its own column. Refresh: the order is kept.
-4. Keyboard: Tab to a card, press Space, use the arrow keys, then press Space to drop.
-5. Use the add button on a column. The new deal starts at that stage and appears at the top.
-6. Late cards show "Late". Click a card to open the deal page.
-7. Stop the backend while the board is open and drag a card. The card goes back and an error message shows.
+Manual (`npm run seed`, `npm run dev`, then http://127.0.0.1:5173/pipeline):
+1. The board has six columns: New, Qualified, Proposal, Negotiation, Won, Lost. Each column shows its count and value, and the four open ones show expected revenue. The top of the page shows the open pipeline value and expected revenue (about $376,500 and $170,975 USD with the sample data).
+2. Cards show the deal name, organization, value, probability and close date. Three open cards show a red "Late" label.
+3. Drag a card from New to Qualified with the mouse. The card moves, its probability changes to 20%, and both column totals and the board totals change at once. Refresh: it is still there.
+4. Drag a card to the middle of a column, and then to the top and bottom. Refresh each time: the order is kept.
+5. Drag a card up or down within its own column. Only the order changes: the probability stays the same.
+6. Drag a late card (Analytics package) onto Won. It stops being late, shows 100%, and its close date is today (open its page to see).
+7. Open a moved deal's page. Its timeline has "Moved from X to Y".
+8. Keyboard: press Tab until a card is focused. Press Space to pick it up, the arrow keys to move it (left and right between columns, up and down within one), and Space to drop it. Escape puts it back. A screen reader announces each step.
+9. Click the + on a column. The deal form opens with the stage fixed to that column and the probability at its usual value. Save: the new card is at the top of the column.
+10. Click a card's name. The deal page opens. Dragging a card does not open it.
+11. A move the server refuses puts the card back and shows a red message. That is hard to cause by hand, so an automated test makes the server refuse and checks it.
 
 ## Phase 7. Dashboard (not built)
 

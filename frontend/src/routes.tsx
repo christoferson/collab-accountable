@@ -8,6 +8,7 @@ import { DealsPage } from './features/deals/DealsPage';
 import { DemoPage } from './features/demo/DemoPage';
 import { OrganizationDetailPage } from './features/organizations/OrganizationDetailPage';
 import { OrganizationsPage } from './features/organizations/OrganizationsPage';
+import { PipelinePage } from './features/pipeline/PipelinePage';
 
 /** The eight screens from the spec, plus a temporary page for the shared pieces (removed in Phase 8). */
 export const routes = [
@@ -21,7 +22,7 @@ export const routes = [
       { path: '/contacts/:id', element: <ContactDetailPage /> },
       { path: '/deals', element: <DealsPage /> },
       { path: '/deals/:id', element: <DealDetailPage /> },
-      { path: '/pipeline', element: <ComingSoon title="Pipeline" detail="This screen is built in Phase 6." /> },
+      { path: '/pipeline', element: <PipelinePage /> },
       { path: '/shared-pieces', element: <DemoPage /> },
       { path: '*', element: <ComingSoon title="Page not found" detail="That address doesn't exist. Use the sidebar to go back." /> },
     ],

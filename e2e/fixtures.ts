@@ -14,12 +14,14 @@ function resetDatabase() {
 }
 
 // Every test fails if the browser console shows an error.
-export const test = base.extend({
-  page: async ({ page }, use) => {
+export const test = base.extend<{ allowedConsoleErrors: RegExp[] }>({
+  // Console messages a test expects, such as the browser noting a 409 it provoked on purpose.
+  allowedConsoleErrors: [[], { option: true }],
+  page: async ({ page, allowedConsoleErrors }, use) => {
     resetDatabase();
     const errors: string[] = [];
     page.on('console', (message) => {
-      if (message.type() === 'error') errors.push(message.text());
+      if (message.type() === 'error' && !allowedConsoleErrors.some((allowed) => allowed.test(message.text()))) errors.push(message.text());
     });
     page.on('pageerror', (error) => errors.push(String(error)));
     await use(page);
