@@ -17,7 +17,7 @@ export function PipelinePage() {
 
   return (
     <>
-      <PageHeader title="Pipeline" />
+      <PageHeader title="Pipeline" action={<p className="text-ink-2">Drag a card to change its stage</p>} />
       {error && (
         <div role="alert" className="mb-4 flex items-start justify-between gap-4 rounded-panel bg-raspberry px-5 py-3 font-semibold text-white">
           <span>{error}</span>

@@ -15,17 +15,33 @@ import {
 } from '@dnd-kit/core';
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { Plus } from 'lucide-react';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { AlarmClock, Plus, Target, TrendingUp, type LucideIcon } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { StageChip } from '../../components/Chips';
 import { Money } from '../../components/Money';
 import { formatMoney } from '../../utils/money';
 import { boardTotals, dealsInStage } from '../../utils/board';
+import { isLate } from '../../utils/late';
 import { STAGES, stageByKey, type StageKey } from '../../utils/stages';
+import { STAGE_STYLE } from '../../utils/stageStyle';
 import type { Deal } from './api';
 import { BoardCard } from './BoardCard';
 
 type Items = Record<StageKey, number[]>;
+
+function SummaryTile({ icon: Icon, tone, label, children }: { icon: LucideIcon; tone: string; label: string; children: ReactNode }) {
+  return (
+    <div className="flex items-center gap-3.5 rounded-panel bg-white px-5 py-4 shadow-panel">
+      <span className={`grid size-11 place-items-center rounded-xl ${tone}`}>
+        <Icon className="size-5" aria-hidden />
+      </span>
+      <div>
+        <p className="text-sm font-medium text-ink-2">{label}</p>
+        {children}
+      </div>
+    </div>
+  );
+}
 
 const columnId = (stage: StageKey) => `column-${stage}`;
 const isColumnId = (id: UniqueIdentifier): id is string => typeof id === 'string' && id.startsWith('column-');
@@ -88,10 +104,12 @@ function Column({
           </button>
         </div>
         <Money amount={totals.value} className="mt-1 text-sm font-semibold" />
-        {totals.expectedRevenue !== null && (
+        {totals.expectedRevenue !== null ? (
           <span className="text-[11px] whitespace-nowrap text-ink-2">
             Expected <span className="font-mono">{formatMoney(totals.expectedRevenue)}</span>
           </span>
+        ) : (
+          <span className="text-[11px] text-ink-2">Closed deals</span>
         )}
       </header>
       <SortableContext items={ids} strategy={verticalListSortingStrategy}>
@@ -120,6 +138,7 @@ export function Board({
 }) {
   const dealsById = useMemo(() => new Map(deals.map((deal) => [deal.id, deal])), [deals]);
   const totals = useMemo(() => boardTotals(deals), [deals]);
+  const openStages = totals.columns.filter((column) => column.expectedRevenue !== null).map((column) => ({ key: column.stage, name: stageByKey(column.stage).name, value: column.value }));
   const [items, setItems] = useState<Items>(() => groupByStage(deals));
   const [activeId, setActiveId] = useState<number | null>(null);
 
@@ -172,11 +191,25 @@ export function Board({
     setActiveId(event.active.id as number);
   }
 
-  function handleDragOver({ active, over }: DragOverEvent) {
-    if (!over) return;
+  // Moving a card into a column shifts the cards under the pointer, which can make the drag library report the old
+  // column as "over" again, then the new one, in a loop that React stops with an error. After a move to another
+  // column, wait for the board to be drawn before reacting to the next "over" report.
+  const justMoved = useRef(false);
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => {
+      justMoved.current = false;
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [items]);
+
+  function handleDragOver({ active, over, activatorEvent }: DragOverEvent) {
+    // The keyboard moves one step per key press and cannot loop, so only the mouse waits.
+    const byKeyboard = activatorEvent instanceof KeyboardEvent;
+    if (!over || (justMoved.current && !byKeyboard)) return;
     const from = findStage(active.id);
     const to = findStage(over.id);
     if (!from || !to || from === to) return;
+    justMoved.current = true;
 
     setItems((previous) => {
       const target = previous[to];
@@ -240,18 +273,33 @@ export function Board({
 
   return (
     <div>
-      <div className="mb-5 flex flex-wrap gap-5">
-        <div className="flex items-center gap-3 rounded-panel bg-white px-5 py-4 shadow-panel">
-          <div>
-            <p className="text-sm font-medium text-ink-2">Open pipeline</p>
-            <Money amount={totals.openValue} className="text-[22px] font-semibold" />
+      <div className="mb-5 grid grid-cols-[repeat(3,auto)_1fr] gap-5">
+        <SummaryTile icon={Target} tone="bg-sea-green text-midnight" label="Open pipeline">
+          <Money amount={totals.openValue} className="text-[22px] font-semibold" />
+        </SummaryTile>
+        <SummaryTile icon={TrendingUp} tone="bg-marigold text-midnight" label="Expected revenue">
+          <Money amount={totals.openExpectedRevenue} className="text-[22px] font-semibold" />
+        </SummaryTile>
+        <SummaryTile icon={AlarmClock} tone="bg-raspberry text-white" label="Late deals">
+          <span className="font-mono text-[22px] font-semibold" data-testid="late-deals">
+            {deals.filter((deal) => isLate(deal, today)).length}
+          </span>
+        </SummaryTile>
+        <div className="rounded-panel bg-white px-5 py-4 shadow-panel">
+          <p className="mb-2.5 text-sm font-medium text-ink-2">Open value by stage</p>
+          <div className="flex h-3 gap-0.5 overflow-hidden rounded-full" aria-hidden>
+            {openStages.map((stage) => (
+              <span key={stage.key} className={STAGE_STYLE[stage.key].bg} style={{ flexGrow: Math.max(stage.value, 0.0001) }} />
+            ))}
           </div>
-        </div>
-        <div className="flex items-center gap-3 rounded-panel bg-white px-5 py-4 shadow-panel">
-          <div>
-            <p className="text-sm font-medium text-ink-2">Expected revenue</p>
-            <Money amount={totals.openExpectedRevenue} className="text-[22px] font-semibold" />
-          </div>
+          <ul className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-2">
+            {openStages.map((stage) => (
+              <li key={stage.key} className="flex items-center gap-1.5">
+                <span className={`size-2 rounded-full ${STAGE_STYLE[stage.key].bg}`} aria-hidden />
+                {stage.name}
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
 

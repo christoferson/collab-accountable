@@ -1,11 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query';
 import type { ColumnDef } from '@tanstack/react-table';
-import { Plus } from 'lucide-react';
+import { Building2, Handshake, Plus, Users } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { ApiError } from '../../api/client';
+import { Avatar } from '../../components/Avatar';
 import { DataTable } from '../../components/DataTable';
 import { DeleteRecord } from '../../components/DeleteRecord';
-import { PageHeader, Panel } from '../../components/Panel';
+import { PageHeader, Panel, SectionBadge } from '../../components/Panel';
+import { StatRow, StatTile } from '../../components/StatTiles';
 import { RecordLink, RowActions } from '../../components/RowActions';
 import { buttonClass, ErrorState, LoadingState } from '../../components/States';
 import { organizationImpactText } from '../../utils/impact';
@@ -21,7 +23,13 @@ export function OrganizationsPage() {
 
   const columns = useMemo<ColumnDef<Organization>[]>(
     () => [
-      { accessorKey: 'name', header: 'Name', cell: ({ row }) => <RecordLink to={`/organizations/${row.original.id}`}>{row.original.name}</RecordLink> },
+      { accessorKey: 'name', header: 'Name', cell: ({ row }) => (
+          <span className="flex items-center gap-2">
+            <Avatar name={row.original.name} id={row.original.id} />
+            <RecordLink to={`/organizations/${row.original.id}`}>{row.original.name}</RecordLink>
+          </span>
+        ),
+      },
       { accessorKey: 'industry', header: 'Industry' },
       { accessorKey: 'website', header: 'Website' },
       { accessorKey: 'contact_count', header: 'Contacts', meta: { align: 'right' }, cell: ({ row }) => <span className="font-mono">{row.original.contact_count}</span> },
@@ -46,7 +54,20 @@ export function OrganizationsPage() {
 
   return (
     <>
-      <PageHeader title="Organizations" action={addButton} />
+      <PageHeader title="Organizations" action={addButton} badge={<SectionBadge icon={Building2} tone="bg-sea-green text-midnight" />} />
+      {organizations.data && (
+        <StatRow>
+          <StatTile icon={Building2} tone="bg-sea-green text-midnight" label="Organizations">
+            <span className="font-mono">{organizations.data.length}</span>
+          </StatTile>
+          <StatTile icon={Users} tone="bg-coral text-midnight" label="Contacts">
+            <span className="font-mono">{organizations.data.reduce((sum, org) => sum + org.contact_count, 0)}</span>
+          </StatTile>
+          <StatTile icon={Handshake} tone="bg-marigold text-midnight" label="Deals">
+            <span className="font-mono">{organizations.data.reduce((sum, org) => sum + org.deal_count, 0)}</span>
+          </StatTile>
+        </StatRow>
+      )}
       <Panel>
         {organizations.isPending && <LoadingState label="Loading organizations" />}
         {organizations.isError && (

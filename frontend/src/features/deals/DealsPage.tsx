@@ -1,12 +1,13 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { Plus } from 'lucide-react';
+import { AlarmClock, CircleDollarSign, Handshake, Plus, Trophy } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { ApiError } from '../../api/client';
 import { LateChip, StageChip } from '../../components/Chips';
 import { DataTable } from '../../components/DataTable';
 import { DeleteRecord } from '../../components/DeleteRecord';
 import { Money } from '../../components/Money';
-import { PageHeader, Panel } from '../../components/Panel';
+import { PageHeader, Panel, SectionBadge } from '../../components/Panel';
+import { StatRow, StatTile } from '../../components/StatTiles';
 import { RecordLink, RowActions } from '../../components/RowActions';
 import { buttonClass, ErrorState, LoadingState } from '../../components/States';
 import { formatDate, todayIso } from '../../utils/dates';
@@ -73,7 +74,20 @@ export function DealsPage() {
 
   return (
     <>
-      <PageHeader title="Deals" action={addButton} />
+      <PageHeader title="Deals" action={addButton} badge={<SectionBadge icon={Handshake} tone="bg-marigold text-midnight" />} />
+      {deals.data && (
+        <StatRow>
+          <StatTile icon={CircleDollarSign} tone="bg-cerulean text-white" label="Open deals">
+            <Money amount={deals.data.filter((d) => stageByKey(d.stage).open).reduce((sum, d) => sum + d.value, 0)} className="text-[22px]" />
+          </StatTile>
+          <StatTile icon={Trophy} tone="bg-sea-green text-midnight" label="Won">
+            <Money amount={deals.data.filter((d) => d.stage === 'won').reduce((sum, d) => sum + d.value, 0)} className="text-[22px]" />
+          </StatTile>
+          <StatTile icon={AlarmClock} tone="bg-raspberry text-white" label="Late deals">
+            <span className="font-mono">{deals.data.filter((d) => isLate(d, today)).length}</span>
+          </StatTile>
+        </StatRow>
+      )}
       <Panel>
         {deals.isPending && <LoadingState label="Loading deals" />}
         {deals.isError && <ErrorState message={deals.error instanceof ApiError ? deals.error.message : 'Could not load the deals.'} onRetry={() => void deals.refetch()} />}

@@ -1,6 +1,7 @@
 import { rmSync } from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from '@playwright/test';
+import { FIXED_NOW } from './today';
 
 const backendPort = 8100;
 const frontendPort = 5273;
@@ -24,8 +25,13 @@ export default defineConfig({
     baseURL: `http://127.0.0.1:${frontendPort}`,
     channel: 'chrome',
     viewport: { width: 1440, height: 900 },
+    timezoneId: 'UTC',
+    locale: 'en-US',
     screenshot: 'only-on-failure',
   },
+  // Reference screenshots live in e2e/baseline, one per screen. They were taken on Windows with Chrome.
+  snapshotPathTemplate: '{testDir}/baseline/{arg}{ext}',
+  expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.002, animations: 'disabled' } },
   outputDir: path.join(repoRoot, 'test-results'),
   webServer: {
     command: 'node scripts/dev.mjs',
@@ -37,6 +43,7 @@ export default defineConfig({
       BACKEND_PORT: String(backendPort),
       FRONTEND_PORT: String(frontendPort),
       ACCOUNTABLE_DATABASE_URL: 'sqlite:///data/e2e.db',
+      ACCOUNTABLE_FIXED_NOW: FIXED_NOW,
     },
   },
 });

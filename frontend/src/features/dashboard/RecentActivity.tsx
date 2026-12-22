@@ -5,6 +5,7 @@ import { formatAgo } from '../../utils/dates';
 import type { FollowUp } from './api';
 
 const ICONS = { note: StickyNote, call: Phone, email: Mail, stage_change: ArrowRightLeft } as const;
+const TONES = { note: 'bg-sea-mist/60', call: 'bg-cerulean/15', email: 'bg-marigold/25', stage_change: 'bg-sea-green/20' } as const;
 const NAMES = { note: 'Note', call: 'Call', email: 'Email', stage_change: 'Stage change' } as const;
 
 /** The 10 latest entries across all records, including stage changes. */
@@ -22,7 +23,7 @@ export function RecentActivity({ items }: { items: FollowUp[] }) {
               : null;
         return (
           <li key={item.id} className="grid break-inside-avoid grid-cols-[38px_1fr_auto] items-center gap-3 py-2.5">
-            <span className={`grid size-[38px] place-items-center rounded-full ${item.type === 'stage_change' ? 'bg-sea-mist' : 'bg-page'}`}>
+            <span className={`grid size-[38px] place-items-center rounded-full ${TONES[item.type]}`}>
               <Icon className="size-[18px]" aria-label={NAMES[item.type]} />
             </span>
             <div className="min-w-0">

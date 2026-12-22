@@ -1,3 +1,4 @@
+import { Avatar } from '../../components/Avatar';
 import { Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -40,6 +41,8 @@ export function ContactDetailPage() {
   return (
     <>
       <PageHeader
+        crumbs={[{ label: 'Contacts', to: '/contacts' }, { label: person.name }]}
+        badge={<Avatar name={person.name} id={person.id} size="lg" />}
         title={person.name}
         subtitle={person.job_title ?? undefined}
         action={

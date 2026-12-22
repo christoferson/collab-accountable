@@ -2,6 +2,7 @@ import { Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ApiError } from '../../api/client';
+import { Avatar } from '../../components/Avatar';
 import { LateChip, StageChip, StatusChip } from '../../components/Chips';
 import { DeleteRecord } from '../../components/DeleteRecord';
 import { Money } from '../../components/Money';
@@ -39,6 +40,8 @@ export function OrganizationDetailPage() {
   return (
     <>
       <PageHeader
+        crumbs={[{ label: 'Organizations', to: '/organizations' }, { label: org.name }]}
+        badge={<Avatar name={org.name} id={org.id} size="lg" />}
         title={org.name}
         subtitle={org.industry ?? undefined}
         action={

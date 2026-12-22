@@ -2,7 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { expect, test } from './fixtures';
 
-// Every screen at the two widths the spec names. Screenshots go to docs/screenshots for the sign-off.
+// Every screen at the two widths the spec names. Screenshots go to docs/screenshots for the sign-off, and the 1440 px
+// ones are compared with the reference images in e2e/baseline (update them with `npm run test:e2e:update`).
 const SCREENS = [
   { name: 'dashboard', path: '/', heading: 'Dashboard' },
   { name: 'organizations', path: '/organizations', heading: 'Organizations' },
@@ -32,6 +33,8 @@ for (const width of WIDTHS) {
       if (width === 1440) {
         fs.mkdirSync(shots, { recursive: true });
         await page.screenshot({ path: path.join(shots, `${screen.name}.png`), fullPage: true });
+        // The reference image in e2e/baseline. A change to how a screen looks fails here until the image is updated on purpose.
+        await expect(page).toHaveScreenshot(`${screen.name}.png`, { fullPage: true });
       }
     });
   }
@@ -69,4 +72,22 @@ test.describe('error state', () => {
     await page.getByRole('button', { name: /try again|retry/i }).click();
     await expect(page.getByRole('row').nth(1)).toBeVisible();
   });
+});
+
+test.describe('breadcrumbs', () => {
+  for (const [list, path, heading] of [
+    ['Organizations', '/organizations/1', /.+/],
+    ['Contacts', '/contacts/1', 'Dana Whitfield'],
+    ['Deals', '/deals/1', /.+/],
+  ] as const) {
+    test(`${path} has a breadcrumb back to ${list}`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+      const crumbs = page.getByRole('navigation', { name: 'Breadcrumb' });
+      await expect(crumbs.locator('[aria-current="page"]')).toBeVisible();
+      await crumbs.getByRole('link', { name: list }).click();
+      await expect(page).toHaveURL(new RegExp(`/${list.toLowerCase()}$`));
+      await expect(page.getByRole('heading', { level: 1, name: list })).toBeVisible();
+    });
+  }
 });

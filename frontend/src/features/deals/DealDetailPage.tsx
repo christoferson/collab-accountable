@@ -1,11 +1,11 @@
-import { Pencil, Trash2 } from 'lucide-react';
+import { Handshake, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ApiError } from '../../api/client';
 import { LateChip, StageChip } from '../../components/Chips';
 import { DeleteRecord } from '../../components/DeleteRecord';
 import { Money } from '../../components/Money';
-import { PageHeader, Panel } from '../../components/Panel';
+import { PageHeader, Panel, SectionBadge } from '../../components/Panel';
 import { DetailList, RecordLink } from '../../components/RowActions';
 import { Timeline } from '../../components/Timeline';
 import { buttonClass, ErrorState, LoadingState } from '../../components/States';
@@ -39,6 +39,8 @@ export function DealDetailPage() {
   return (
     <>
       <PageHeader
+        crumbs={[{ label: 'Deals', to: '/deals' }, { label: d.name }]}
+        badge={<SectionBadge icon={Handshake} tone="bg-marigold text-midnight" />}
         title={d.name}
         action={
           <div className="flex gap-3">

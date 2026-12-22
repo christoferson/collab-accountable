@@ -1,5 +1,5 @@
-import { AlarmClock, CircleDollarSign, Target, TrendingUp, type LucideIcon } from 'lucide-react';
-import { format } from 'date-fns';
+import { AlarmClock, Target, TrendingUp, Trophy, type LucideIcon } from 'lucide-react';
+import { differenceInCalendarDays, format, parse, parseISO } from 'date-fns';
 import type { ReactNode } from 'react';
 import { ApiError } from '../../api/client';
 import { PageHeader, Panel } from '../../components/Panel';
@@ -28,6 +28,19 @@ function Tile({ icon: Icon, label, value, note, tone }: { icon: LucideIcon; labe
   );
 }
 
+function wonNote(month: { month: string; deals_won: number } | undefined): string {
+  if (!month) return 'Deals closed Won this month';
+  const name = format(parse(month.month, 'yyyy-MM', new Date()), 'MMMM');
+  return `${month.deals_won} ${month.deals_won === 1 ? 'deal' : 'deals'} won in ${name}`;
+}
+
+function overdueNote(followUps: { overdue: boolean; follow_up_date?: string | null }[]): string {
+  const dates = followUps.filter((item) => item.overdue && item.follow_up_date).map((item) => item.follow_up_date as string).sort();
+  if (dates.length === 0) return 'Nothing is overdue';
+  const days = differenceInCalendarDays(new Date(), parseISO(dates[0]));
+  return `Oldest is ${days} ${days === 1 ? 'day' : 'days'} late`;
+}
+
 function Card({ title, subtitle, span, children }: { title: string; subtitle: string; span: string; children: ReactNode }) {
   return (
     <Panel className={`${span} flex flex-col`}>
@@ -43,7 +56,7 @@ export function DashboardPage() {
 
   return (
     <>
-      <PageHeader title="Dashboard" action={<p className="text-ink-2">{format(new Date(), 'EEEE d MMMM yyyy')}</p>} />
+      <PageHeader title="Dashboard" action={<p className="text-ink-2">{format(new Date(), 'EEEE, MMMM d, yyyy')}</p>} />
       {dashboard.isPending && <LoadingState label="Loading the dashboard" />}
       {dashboard.isError && (
         <ErrorState
@@ -53,14 +66,14 @@ export function DashboardPage() {
       )}
       {dashboard.data && (
         <div className="grid grid-cols-12 gap-5">
-          <Tile icon={CircleDollarSign} label="Open pipeline" value={formatMoney(dashboard.data.summary.open_pipeline_value)} note="Deals from New to Negotiation" tone="bg-cerulean text-white" />
-          <Tile icon={Target} label="Expected revenue" value={formatMoney(dashboard.data.summary.expected_revenue)} note="Value times probability, open deals" tone="bg-marigold text-midnight" />
-          <Tile icon={TrendingUp} label="Won this month" value={formatMoney(dashboard.data.summary.revenue_won_this_month)} note="Deals closed Won this month" tone="bg-sea-green text-midnight" />
+          <Tile icon={Target} label="Open pipeline" value={formatMoney(dashboard.data.summary.open_pipeline_value)} note="Deals from New to Negotiation" tone="bg-sea-green text-midnight" />
+          <Tile icon={TrendingUp} label="Expected revenue" value={formatMoney(dashboard.data.summary.expected_revenue)} note="Value times probability, open deals" tone="bg-marigold text-midnight" />
+          <Tile icon={Trophy} label="Won this month" value={formatMoney(dashboard.data.summary.revenue_won_this_month)} note={wonNote(dashboard.data.months.at(-1))} tone="bg-coral text-midnight" />
           <Tile
             icon={AlarmClock}
             label="Overdue follow-ups"
             value={String(dashboard.data.summary.overdue_follow_ups)}
-            note={dashboard.data.summary.overdue_follow_ups === 1 ? 'Follow-up past its date' : 'Follow-ups past their date'}
+            note={overdueNote(dashboard.data.follow_ups)}
             tone="bg-raspberry text-white"
           />
 

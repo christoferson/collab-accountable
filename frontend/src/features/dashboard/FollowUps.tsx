@@ -1,3 +1,4 @@
+import { differenceInCalendarDays, parseISO } from 'date-fns';
 import { Link } from 'react-router-dom';
 import { ApiError } from '../../api/client';
 import { useEditActivity } from '../../api/activities';
@@ -23,13 +24,21 @@ function WhoLink({ item }: { item: FollowUp }) {
   return null;
 }
 
+/** "3 days overdue" in Raspberry, or "Due today", "Tomorrow" and the date for what is coming. */
+function DuePill({ item }: { item: FollowUp }) {
+  const days = item.follow_up_date ? differenceInCalendarDays(parseISO(item.follow_up_date), new Date()) : 0;
+  const text = item.overdue ? `${-days} ${-days === 1 ? 'day' : 'days'} overdue` : days === 0 ? 'Due today' : days === 1 ? 'Tomorrow' : formatDate(item.follow_up_date);
+  const tone = item.overdue ? 'bg-raspberry text-white' : 'bg-page text-midnight';
+  return <span className={`rounded-full px-3 py-1 text-[13px] font-bold whitespace-nowrap ${tone}`}>{text}</span>;
+}
+
 function Row({ item }: { item: FollowUp }) {
   const edit = useEditActivity(item.id);
   return (
     <li className="grid grid-cols-[24px_1fr_auto] items-center gap-3 py-3">
       <input
         type="checkbox"
-        className="size-[22px] accent-sea-green"
+        className="size-[22px] cursor-pointer appearance-none rounded-full bg-page checked:bg-sea-green"
         checked={item.done}
         disabled={edit.isPending}
         onChange={(event) => edit.mutate({ done: event.target.checked })}
@@ -46,9 +55,7 @@ function Row({ item }: { item: FollowUp }) {
           </p>
         )}
       </div>
-      <span className={`text-right font-mono text-sm whitespace-nowrap ${item.overdue ? 'font-semibold text-raspberry' : 'text-ink-2'}`}>
-        {formatDate(item.follow_up_date)}
-      </span>
+      <DuePill item={item} />
     </li>
   );
 }
@@ -59,7 +66,7 @@ export function FollowUps({ items }: { items: FollowUp[] }) {
   const overdue = items.filter((item) => item.overdue);
   const upcoming = items.filter((item) => !item.overdue);
   return (
-    <div className="flex flex-col">
+    <div className="flex max-h-[420px] flex-col overflow-y-auto pr-1">
       {overdue.length > 0 && (
         <section aria-label="Overdue">
           <h3 className="mt-1 text-[13px] font-bold tracking-wide text-raspberry uppercase">Overdue</h3>
@@ -67,8 +74,8 @@ export function FollowUps({ items }: { items: FollowUp[] }) {
         </section>
       )}
       {upcoming.length > 0 && (
-        <section aria-label="Next 14 days">
-          <h3 className="mt-1 text-[13px] font-bold tracking-wide text-ink-2 uppercase">Next 14 days</h3>
+        <section aria-label="Coming up">
+          <h3 className="mt-1 text-[13px] font-bold tracking-wide text-ink-2 uppercase">Coming up</h3>
           <ul>{upcoming.map((item) => <Row key={item.id} item={item} />)}</ul>
         </section>
       )}

@@ -82,7 +82,7 @@ describe('DashboardPage', () => {
 
     const overdue = await screen.findByRole('region', { name: 'Overdue' });
     expect(within(overdue).getByText('Send contract')).toBeInTheDocument();
-    const upcoming = screen.getByRole('region', { name: 'Next 14 days' });
+    const upcoming = screen.getByRole('region', { name: 'Coming up' });
     expect(within(upcoming).getByText('Call back')).toBeInTheDocument();
   });
 

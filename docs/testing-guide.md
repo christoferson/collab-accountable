@@ -86,6 +86,15 @@ Also check:
 - **Contacts:** the Lead, Qualified and Customer buttons filter the table (6, 7 and 7 people), and they work together with the search box. Deleting Dana Whitfield says her deals stay with no main contact. The deals are still in the Deals list, with a dash in Main contact.
 - **Deals:** in the new deal form, Main contact is off until you choose an organization, and then lists only the people there. The probability starts at 5% for New and follows the stage you pick (Proposal 45%, Negotiation 70%, Won 100%, Lost 0%). Type your own probability and it stays until you change the stage. Value must be whole dollars. Edit a deal and change its stage, and the table shows the new stage and its usual probability. Three open deals show a red "Late" label next to their close date.
 
+Added after Phase 8 (colour and breadcrumbs):
+- Organizations, Contacts and Deals each show a coloured icon beside the title and a row of summary tiles above the list (counts, status counts, deal values). Organizations also show coloured initials beside each name.
+- On a detail page, a breadcrumb above the title (for example "Deals > Site photo archive") links back to the list. Click it and you land on the list.
+
+Reference screenshots:
+- `e2e/baseline/` holds one reference image per screen (1440 px wide, Windows, Chrome). `npm test` compares each screen with its image and fails if it looks different.
+- The end-to-end tests run on a fixed date, Monday 15 June 2026, so the sample data and the images do not change from day to day. The backend reads `ACCOUNTABLE_FIXED_NOW` for this, and the browser clock is set to the same moment. Normal use never sets it.
+- When a change to how a screen looks is on purpose, run `npm run test:e2e:update`, look at the new images in `e2e/baseline/` and stage them with the change.
+
 ## Phase 5. Activities and timelines (built)
 
 Automated: `npm test`. The Vitest tests cover the activity form rules, the timeline (order, types, follow-up status, mark done, log, edit, delete, and no buttons on stage changes). The end-to-end tests cover the same flows in Chrome against the sample data.

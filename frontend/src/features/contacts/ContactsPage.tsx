@@ -1,11 +1,12 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { Plus } from 'lucide-react';
+import { BadgeCheck, Plus, UserCheck, UserPlus, Users } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { ApiError } from '../../api/client';
 import { StatusChip } from '../../components/Chips';
+import { StatRow, StatTile } from '../../components/StatTiles';
 import { DataTable } from '../../components/DataTable';
 import { DeleteRecord } from '../../components/DeleteRecord';
-import { PageHeader, Panel } from '../../components/Panel';
+import { PageHeader, Panel, SectionBadge } from '../../components/Panel';
 import { RecordLink, RowActions } from '../../components/RowActions';
 import { buttonClass, ErrorState, LoadingState } from '../../components/States';
 import { contactImpactText } from '../../utils/impact';
@@ -75,7 +76,23 @@ export function ContactsPage() {
 
   return (
     <>
-      <PageHeader title="Contacts" action={addButton} />
+      <PageHeader title="Contacts" action={addButton} badge={<SectionBadge icon={Users} tone="bg-coral text-midnight" />} />
+      {contacts.data && (
+        <StatRow>
+          <StatTile icon={Users} tone="bg-coral text-midnight" label="Contacts">
+            <span className="font-mono">{contacts.data.length}</span>
+          </StatTile>
+          <StatTile icon={UserPlus} tone="bg-sea-mist text-midnight" label="Leads">
+            <span className="font-mono">{contacts.data.filter((c) => c.status === 'lead').length}</span>
+          </StatTile>
+          <StatTile icon={UserCheck} tone="bg-cerulean text-white" label="Qualified">
+            <span className="font-mono">{contacts.data.filter((c) => c.status === 'qualified').length}</span>
+          </StatTile>
+          <StatTile icon={BadgeCheck} tone="bg-sea-green text-midnight" label="Customers">
+            <span className="font-mono">{contacts.data.filter((c) => c.status === 'customer').length}</span>
+          </StatTile>
+        </StatRow>
+      )}
       <Panel>
         {contacts.isPending && <LoadingState label="Loading contacts" />}
         {contacts.isError && (

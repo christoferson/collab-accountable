@@ -98,7 +98,7 @@ export function DataTable<T>({ columns, data, searchLabel, emptyMessage, emptyAc
       {data.length === 0 ? (
         <EmptyState message={emptyMessage} action={emptyAction} />
       ) : (
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full border-separate border-spacing-y-1 text-left">
           <thead>
             {table.getHeaderGroups().map((group) => (

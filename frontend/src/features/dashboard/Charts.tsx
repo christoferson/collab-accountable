@@ -61,7 +61,10 @@ function ChartTable({ caption, months, column, show }: { caption: string; months
 export function RevenueChart({ months }: { months: Month[] }) {
   return (
     <div>
-      <div role="img" aria-label="Line chart of revenue won each month, in US dollars. The same figures are in the table below." className="h-[280px]">
+      <p className="mb-1 pl-1 text-[13px] font-semibold text-ink-2" aria-hidden>
+        USD
+      </p>
+      <div role="img" aria-label="Line chart of revenue won each month, in US dollars. The same figures are in the table below." className="h-[260px]">
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={months} margin={{ top: 16, right: 16, bottom: 4, left: 0 }}>
             <CartesianGrid vertical={false} stroke={GRID} />

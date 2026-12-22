@@ -12,3 +12,5 @@ Update `docs/STATUS.md` when you finish a piece of work
 ## Tests
 
 Run `npm test` before you say a piece of work is done. It runs the API types check, the backend tests (pytest), the frontend tests (type check and Vitest) and the end-to-end tests (Playwright in Chrome), one after the other, and stops with a non-zero exit code if any of them fails. Fix failures until it passes. Do not skip or delete a test to make it pass.
+
+The end-to-end tests compare each screen with a reference image in `e2e/baseline/`. If you change how a screen looks on purpose, run `npm run test:e2e:update`, check the new images, and stage them with the change. Never update them just to make a failing test pass.

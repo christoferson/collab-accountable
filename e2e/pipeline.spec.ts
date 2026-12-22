@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
+import { TODAY } from './today';
 import { aboveTop, bottomOf, dragTo, topOf } from './helpers/drag';
 
 const STAGES = ['New', 'Qualified', 'Proposal', 'Negotiation', 'Won', 'Lost'];
@@ -17,13 +18,9 @@ async function dealsFromApi(page: Page) {
   }[];
 }
 
-function today(): string {
-  const d = new Date();
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-}
-
 test.beforeEach(async ({ page }) => {
+  // A tall window, so every card is on screen and a drop never lands outside it.
+  await page.setViewportSize({ width: 1440, height: 1600 });
   await page.goto('/pipeline');
   await expect(column(page, 'New')).toBeVisible();
 });
@@ -121,7 +118,7 @@ test('dropping a late deal on Won sets the close date to today, 100 percent, and
   await expect(column(page, 'Won').getByRole('button', { name: /^Analytics package/ })).toBeVisible();
   await expect(card(page, 'Analytics package')).not.toContainText('Late');
   await expect(card(page, 'Analytics package')).toContainText('100%');
-  await expect.poll(async () => (await dealsFromApi(page)).find((d) => d.name === 'Analytics package')?.close_date).toBe(today());
+  await expect.poll(async () => (await dealsFromApi(page)).find((d) => d.name === 'Analytics package')?.close_date).toBe(TODAY);
 });
 
 test('a card can be dropped into an empty part of a column', async ({ page }) => {

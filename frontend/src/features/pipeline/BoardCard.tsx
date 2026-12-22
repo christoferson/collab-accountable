@@ -18,13 +18,14 @@ export function BoardCard({ deal, today, lifted = false }: { deal: Deal; today: 
       </Link>
       <span className="text-[13px] text-ink-2">{deal.organization_name}</span>
       <Money amount={deal.value} className="mt-1.5 text-sm font-semibold" />
-      <span className="flex flex-wrap items-center justify-between gap-1.5 text-xs text-ink-2">
-        <span className="font-mono">{deal.probability}%</span>
-        <span className="flex items-center gap-1.5">
-          <span className="font-mono whitespace-nowrap">{formatDate(deal.close_date)}</span>
-          {isLate(deal, today) && <LateChip />}
-        </span>
+      <span className="font-mono text-xs whitespace-nowrap text-ink-2">
+        {deal.probability}% · {formatDate(deal.close_date)}
       </span>
+      {isLate(deal, today) && (
+        <span className="mt-1 self-start">
+          <LateChip />
+        </span>
+      )}
     </div>
   );
 }
