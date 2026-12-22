@@ -7,6 +7,7 @@ import { DeleteRecord } from '../../components/DeleteRecord';
 import { Money } from '../../components/Money';
 import { PageHeader, Panel } from '../../components/Panel';
 import { DetailList, RecordLink } from '../../components/RowActions';
+import { Timeline } from '../../components/Timeline';
 import { buttonClass, EmptyState, ErrorState, LoadingState } from '../../components/States';
 import { formatDate, todayIso } from '../../utils/dates';
 import { contactImpactText } from '../../utils/impact';
@@ -86,6 +87,7 @@ export function ContactDetailPage() {
             </ul>
           )}
         </Panel>
+        <Timeline owner={{ contactId: person.id }} />
       </div>
 
       {editing && <ContactForm key={person.id} open onOpenChange={setEditing} contact={person} />}

@@ -86,15 +86,20 @@ Also check:
 - **Contacts:** the Lead, Qualified and Customer buttons filter the table (6, 7 and 7 people), and they work together with the search box. Deleting Dana Whitfield says her deals stay with no main contact. The deals are still in the Deals list, with a dash in Main contact.
 - **Deals:** in the new deal form, Main contact is off until you choose an organization, and then lists only the people there. The probability starts at 5% for New and follows the stage you pick (Proposal 45%, Negotiation 70%, Won 100%, Lost 0%). Type your own probability and it stays until you change the stage. Value must be whole dollars. Edit a deal and change its stage, and the table shows the new stage and its usual probability. Three open deals show a red "Late" label next to their close date.
 
-## Phase 5. Activities and timelines (not built)
+## Phase 5. Activities and timelines (built)
 
-Automated: `npm test`.
+Automated: `npm test`. The Vitest tests cover the activity form rules, the timeline (order, types, follow-up status, mark done, log, edit, delete, and no buttons on stage changes). The end-to-end tests cover the same flows in Chrome against the sample data.
 
-Manual:
-1. On a contact page, log a call with a follow-up date. It appears at the top of the timeline with its due date.
-2. Mark the follow-up done. Edit the entry, then delete it.
-3. On a deal page, change the deal's stage by editing it. A "Moved from X to Y" entry appears. It has no edit or delete button.
-4. A contact's timeline also shows the entries of the deals they are main contact on.
+Manual (`npm run seed`, `npm run dev`):
+1. Open Contacts, then Dana Whitfield. The Timeline panel lists her entries newest first, each with a type icon, the description, when it happened, and any follow-up status.
+2. Click "Log activity". Save with the description empty. A message appears beside it and nothing is saved. Choose Email, write a description, set "Follow up by" a few days from now, and save. It appears at the top with "Follow up by ...".
+3. Tick the box beside the follow-up. It changes to "Done, was due ...". Refresh and it stays done. Untick it to undo.
+4. Click the pencil on the entry, change the description and save. Then click the bin, Cancel, and check it is still there. Delete it again and confirm. It goes, and stays gone after a refresh.
+5. Try a follow-up date before the day the activity happened. The form refuses it with a message.
+6. Open Deals, then Invoice automation. Its follow-up shows "Overdue, was due ..." in red.
+7. Open Fleet tracking rollout, click Edit, change the stage to Negotiation and save. A "Moved from Proposal to Negotiation" entry appears at the top of the timeline, with no edit or delete buttons. The probability shows 70%.
+8. Open Contacts, then Marcus Odell, who is the main contact on that deal. His timeline includes the deal's entries, such as "Moved from Proposal to Negotiation", with a link to the deal.
+9. Log a note on a deal (for example Clinic booking system). It shows on the deal's timeline.
 
 ## Phase 6. Pipeline board (not built)
 

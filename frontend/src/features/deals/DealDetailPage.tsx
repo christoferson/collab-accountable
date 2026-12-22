@@ -7,6 +7,7 @@ import { DeleteRecord } from '../../components/DeleteRecord';
 import { Money } from '../../components/Money';
 import { PageHeader, Panel } from '../../components/Panel';
 import { DetailList, RecordLink } from '../../components/RowActions';
+import { Timeline } from '../../components/Timeline';
 import { buttonClass, ErrorState, LoadingState } from '../../components/States';
 import { formatDate, todayIso } from '../../utils/dates';
 import { dealImpactText } from '../../utils/impact';
@@ -72,6 +73,9 @@ export function DealDetailPage() {
           ]}
         />
       </Panel>
+      <div className="mt-5">
+        <Timeline owner={{ dealId: d.id }} />
+      </div>
 
       {editing && <DealForm key={d.id} open onOpenChange={setEditing} deal={d} />}
       <DeleteRecord path="/deals" id={deleting ? d.id : null} kind="deal" name={d.name} impactText={dealImpactText} onClose={() => setDeleting(false)} onDeleted={() => navigate('/deals')} />
