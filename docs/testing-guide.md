@@ -54,15 +54,20 @@ Manual, in the API page at http://127.0.0.1:8000/docs. Run `npm run seed` first 
 9. `GET /api/dashboard` and compare with `GET /api/deals`: `open_pipeline_value` is the sum of New to Negotiation values, `months` has six entries, and `revenue_won_this_month` matches the Won deals closing this month.
 10. Move a deal to Won, then `GET /api/dashboard` again. `revenue_won_this_month` goes up by that deal's value and `open_pipeline_value` goes down by the same amount.
 
-## Phase 3. App shell and shared pieces (not built)
+## Phase 3. App shell and shared pieces (built)
 
-Automated: `npm run test:frontend` and `npm test`.
+Automated: `npm run test:frontend` (types and Vitest) and `npm test`. The tests cover the formatters, the late check, board totals against the shared expected-revenue cases, the delete text, the API client, the refetch-after-any-change rule, the table, both dialogs, the chips and states, and that every route opens inside the shell. The end-to-end tests check the same in Chrome.
 
-Manual:
-1. Open each sidebar item (Dashboard, Pipeline, Deals, Contacts, Organizations). Each opens inside the same sidebar layout, and the active item is highlighted.
-2. On the demo table, type in the search box and the rows filter as you type. Click a column heading to sort, and click again to reverse. The sorted column shows an arrow.
-3. Open the demo dialog and the delete confirmation. Nothing is deleted until you confirm.
-4. Check the look against `docs/mockups/mockup-1-calm.html`: fonts, colors, rounded panels with no outlines.
+Manual (`npm run dev`, then http://127.0.0.1:5173):
+1. Click each sidebar item (Dashboard, Organizations, Contacts, Deals, Pipeline). Each opens inside the same sidebar layout, the current item is Sea Green, and the sidebar stays put. The detail addresses, such as `/deals/5`, open in the shell too.
+2. Open http://127.0.0.1:5173/shared-pieces. This is a temporary page, removed in Phase 8, that shows the shared pieces with the real deals.
+3. Type `fleet` in the search box. The rows filter as you type. Clear it and all 31 come back. Type `zzz` to see the "Nothing matches" message.
+4. Click the Name heading. The rows sort A to Z and the heading shows an up arrow. Click again and they reverse, with a down arrow. Try Value and Close date too.
+5. Money shows as `$48,000 USD` in the number font. Three open deals show a red "Late" label next to their close date. Stage chips use one color per stage.
+6. Click "New record", then Save with the name empty. A message appears under the field and the dialog stays open. Type a name and Save. The dialog closes. Escape also closes it.
+7. Click a trash icon. The confirmation says what else is deleted and has a red "Delete organization" button. Cancel closes it. (On this page the dialog is a sample, so nothing is really deleted.)
+8. Stop the backend (Ctrl+C on `npm run dev`, then start only the frontend with `npm run dev --workspace frontend`) and reload `/shared-pieces`. The table area shows the error message with a "Try again" button.
+9. The console (F12) shows no errors on any screen.
 
 ## Phase 4. Organizations, contacts and deals screens (not built)
 

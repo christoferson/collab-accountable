@@ -20,7 +20,8 @@ export default defineConfig({
     proxy: { '/api': backendUrl },
   },
   test: {
-    environment: 'node',
+    environment: 'jsdom',
+    setupFiles: ['src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
   },
 });
