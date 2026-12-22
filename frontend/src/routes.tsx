@@ -3,6 +3,7 @@ import { ComingSoon } from './components/ComingSoon';
 import { Shell } from './components/Shell';
 import { ContactDetailPage } from './features/contacts/ContactDetailPage';
 import { ContactsPage } from './features/contacts/ContactsPage';
+import { DashboardPage } from './features/dashboard/DashboardPage';
 import { DealDetailPage } from './features/deals/DealDetailPage';
 import { DealsPage } from './features/deals/DealsPage';
 import { DemoPage } from './features/demo/DemoPage';
@@ -15,7 +16,7 @@ export const routes = [
   {
     element: <Shell />,
     children: [
-      { path: '/', element: <ComingSoon title="Dashboard" detail="This screen is built in Phase 7." /> },
+      { path: '/', element: <DashboardPage /> },
       { path: '/organizations', element: <OrganizationsPage /> },
       { path: '/organizations/:id', element: <OrganizationDetailPage /> },
       { path: '/contacts', element: <ContactsPage /> },

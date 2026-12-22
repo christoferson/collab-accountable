@@ -118,16 +118,18 @@ Manual (`npm run seed`, `npm run dev`, then http://127.0.0.1:5173/pipeline):
 10. Click a card's name. The deal page opens. Dragging a card does not open it.
 11. A move the server refuses puts the card back and shows a red message. That is hard to cause by hand, so an automated test makes the server refuse and checks it.
 
-## Phase 7. Dashboard (not built)
+## Phase 7. Dashboard (built)
 
-Automated: `npm test`.
+Automated: `npm test`. It runs 8 Vitest tests on the screen and 5 Playwright tests: the figures match the API, both charts have data in each of the 6 months, hovering the line shows the exact figure, a follow-up is marked done, and moving a deal to Won changes the figures.
 
-Manual:
-1. The four figures (open pipeline value, expected revenue, revenue won this month, overdue follow-ups) match what you'd work out from the deals list.
-2. The line chart, bar chart and funnel show data for each of the last 6 months.
-3. Move a deal to Won on the pipeline, then reload the dashboard. Revenue won this month and the charts change.
-4. Mark a follow-up done in the follow-ups list. It leaves the list and the overdue count drops if it was overdue.
-5. The recent activity list shows the 10 latest entries, including stage changes.
+Manual (start the app with `npm run dev`, open the Dashboard):
+1. The four figures match the data. Open pipeline is the sum of the Value column for New to Negotiation on the Deals list. Overdue follow-ups is the number in the Overdue group.
+2. The revenue line chart and the deals bar chart show 6 months, oldest on the left, each with a point or bar. Hover a point: a dark box gives the month and the exact amount in USD.
+3. The funnel has five rows (New to Won). Each row's value is the total of deals at that stage or later, so the values only go down.
+4. Open Pipeline, drag a deal to Won, then go back to the Dashboard. Won this month, the last point of the line chart, the last bar and the funnel have all changed.
+5. Tick a follow-up in the Follow-ups panel. It leaves the list. If it was overdue, the Overdue follow-ups figure drops by one.
+6. Recent activity lists the 10 latest entries, including stage changes. A name links to its deal or contact.
+7. Stop the backend and reload: the dashboard shows an error with a retry button.
 
 ## Phase 8. Polish and sign-off (not built)
 

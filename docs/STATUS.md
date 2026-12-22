@@ -1,4 +1,4 @@
-Phases 0 to 6 of `docs/plan.md` are done. The app starts and shows the brand page, with "Backend connected" from the backend's health check. The backend can create, edit and delete organizations, contacts and deals, move deals between stages, log activities and follow-ups, and work out the dashboard figures. A new database is filled with sample data. The app has its shell, the shared pieces, and the organization, contact and deal screens (lists, forms, delete confirmations and detail pages). Contact and deal pages have timelines where you can log, edit, delete and mark done activities. The Pipeline board lets you drag deals between and within columns with the mouse or keyboard. The dashboard comes in the next phase. `/shared-pieces` is a temporary page for checking the shared pieces by hand, removed in Phase 8. `docs/testing-guide.md` says how to check each phase.
+Phases 0 to 7 of `docs/plan.md` are done. The app starts and shows the brand page, with "Backend connected" from the backend's health check. The backend can create, edit and delete organizations, contacts and deals, move deals between stages, log activities and follow-ups, and work out the dashboard figures. A new database is filled with sample data. The app has its shell, the shared pieces, and the organization, contact and deal screens (lists, forms, delete confirmations and detail pages). Contact and deal pages have timelines where you can log, edit, delete and mark done activities. The Pipeline board lets you drag deals between and within columns with the mouse or keyboard. The Dashboard shows four figures, a revenue line chart, a deals bar chart, the pipeline funnel, follow-ups that can be marked done, and recent activity. `/shared-pieces` is a temporary page for checking the shared pieces by hand, removed in Phase 8. `docs/testing-guide.md` says how to check each phase.
 
 ## How to run
 
@@ -27,6 +27,7 @@ You need Node.js 22.12 or later, uv and Google Chrome.
 - Phase 4: the Organizations, Contacts and Deals lists with search, sorting, add, edit and delete with confirmation (counts of what else goes), the contact status filter, the deal form (contact choice limited to the organization, probability following the stage, stage editable), Late labels, and the three detail pages with linked records. Timelines on the detail pages come in Phase 5.
 - Phase 5: the Timeline panel on contact and deal pages (newest first, type icons, follow-up status), the Log activity and edit dialog, mark done, delete with confirmation, automatic stage-change entries with no edit or delete, and a contact's timeline including the entries of the deals they are main contact on.
 - Phase 6: the Pipeline board with six columns, cards, column and board totals (value and expected revenue), drag and drop with the mouse and the keyboard (between columns and within one), the optimistic update with roll-back and an error message, add a deal in a column, and Late labels on cards.
+- Phase 7: the Dashboard with summary tiles, revenue and deals-won charts for the last 6 months (with exact figures on hover and a hidden table for screen readers), the funnel, follow-ups grouped as overdue and next 14 days with mark done, and the 10 latest activities.
 - `docs/testing-guide.md` says how to test each phase.
 - `README.md` has a run guide at the top, above the course notes.
 
@@ -39,4 +40,4 @@ The one raw SQL line for the foreign-key setting is approved, the four spec deci
 - Node here is 22.14, and the stack asks for 24 or later. The frontend tests use jsdom 27 for that reason.
 - Only Windows has been tested.
 
-Next: Phase 7 of `docs/plan.md`, the dashboard. Work stops at the end of each phase for the product owner to confirm.
+Next: Phase 8 of `docs/plan.md`, polish and sign-off. Work stops at the end of each phase for the product owner to confirm.
