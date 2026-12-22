@@ -32,7 +32,7 @@ Each concern says what I assumed in the rest of this spec. Items marked **Decide
 
 13. **Six pipeline columns are tight on a laptop.** With the sidebar open, 1280 px is not enough for six comfortable columns. I assumed each column is at least 176 px wide and the board scrolls sideways when it doesn't fit. At 1440 px with the 240 px sidebar, the six columns just fit, and the mockups confirm it. Cards at that width wrap long deal names onto two lines.
 
-14. **The database file must stay out of git.** The SQLite file lives at `data/accountable.db`, and the test database at `data/test.db`. Both need entries in `.gitignore`, which I haven't added yet.
+14. **The database file must stay out of git.** The SQLite file lives at `data/accountable.db`, and the test database at `data/test.db`. Both need entries in `.gitignore`, which I haven't added yet. The database is chosen by `ACCOUNTABLE_DATABASE_URL` (see "Database and migrations").
 
 ## Requirements
 
@@ -149,17 +149,23 @@ Each requirement points to the success criteria in the intent (SC 1 to 8).
 package.json          npm scripts; "frontend" is a workspace
 pyproject.toml        Python dependencies (uv)
 uv.lock
+shared/               stages.json and expected-revenue-cases.json, read by both the backend and the frontend
 backend/
   app/
-    main.py           FastAPI app, router setup, startup
-    db.py             engine, table definitions, foreign keys switched on
-    schemas.py        request and response models
-    services/         the rules: stage changes, ordering, deletes, dashboard
-    routers/          organizations, contacts, deals, activities, dashboard
-    seed.py           sample data, run at startup if the database is new
+    main.py           FastAPI app, router setup, startup (migrate, then seed a new database)
+    config.py         database URL, port
+    clock.py          the one place that says what "today" is
+    routers/          HTTP only: organizations, contacts, deals, activities, dashboard
+    schemas/          Pydantic request and response models, one file per record type
+    services/         use cases: stage change and move, deletes with counts, timelines, dashboard
+    domain/           plain Python: entities, stages, ordering and money rules
+    repositories/     all database access, one class per record type, plus dashboard queries
+    db/               engine, table definitions, migrations
+      migrations/     Alembic: env.py and versions/0001_initial.py
+    seed/             sample data and the `npm run seed` entry point
   tests/              pytest
 frontend/
-  src/                React app
+  src/                React app. src/api has the client and the types generated from the backend.
   (Vitest tests sit beside the code)
 e2e/                  Playwright tests
 data/                 SQLite files (git-ignored)
@@ -184,6 +190,8 @@ Chosen from popular, well-supported options, as the tech stack asks.
 | Dates | date-fns |
 | Fonts | `@fontsource` packages (concern 1) |
 | Backend validation | Pydantic (comes with FastAPI) |
+| Database migrations | Alembic, using its operations API only, so there is no raw SQL |
+| Frontend API types | openapi-typescript, generated from FastAPI's OpenAPI output |
 
 ### Data model
 
@@ -199,11 +207,52 @@ All tables use an integer `id`. SQLite foreign keys are switched on for every co
 
 The service layer, not the database, enforces that a deal's contact belongs to the deal's organization (concern 9).
 
-Dates are stored as ISO dates and times. "Today" is the local date of the computer the app runs on.
+**Constraints and indexes.** Stage, status and activity type are text columns with a check constraint listing the allowed values, which works the same on SQLite and Postgres. Probability has a check for 0 to 100 and value a check for 0 or more. The activities check is written with SQLAlchemy expressions, not SQL text. `position` is not unique, because renumbering a column one row at a time would break a unique rule part way through; the move function renumbers in one transaction instead. Indexes: `contacts.organization_id`, `deals.organization_id`, `deals.contact_id`, `deals (stage, position)`, `activities.contact_id`, `activities.deal_id` and `activities (follow_up_date, done)`.
+
+**Times and dates.** `created_at`, `updated_at` and `occurred_at` are stored in UTC and sent to the browser as ISO 8601 with a `Z`, and the browser shows them in local time. `close_date` and `follow_up_date` are plain calendar dates with no time zone. "Today" is the local date of the computer the app runs on, read from `clock.py` and passed to the code that needs it.
+
+### Backend layers
+
+A DDD-lite split, kept small. Each layer only calls the one below it.
+
+| Layer | Holds | Rule |
+|---|---|---|
+| `routers/` and `schemas/` | Routes, request and response models, error mapping | No business rules and no database calls. |
+| `services/` | One function per use case ("move a deal", "delete an organization", "build the dashboard") | Opens no connection of its own. It receives the request's connection, builds the repositories it needs, and decides what happens. Services don't call each other, so there are no import cycles. |
+| `domain/` | Entities as frozen dataclasses (Organization, Contact, Deal, Activity) that check their own rules when built, the `Stage` enum (read from `shared/stages.json`: order, usual probability, open or closed), the errors (`ValidationFailed`, `NotFound`, `Conflict`), the pure function that reorders a column, and the expected-revenue rule | Plain Python with no database or web imports, so it is tested without either. |
+| `repositories/` | `OrganizationRepository`, `ContactRepository`, `DealRepository`, `ActivityRepository`, and `DashboardQueries` for the totals and series | The only code that builds SQLAlchemy Core statements. Returns entities, not rows. No abstract base classes: they are plain classes that take a connection. |
+| `db/` | Engine, table definitions, migrations | Reads the database URL from `config.py`. |
+
+Each request gets one connection inside one transaction from a FastAPI dependency: it commits when the route returns and rolls back if anything raises. That is what makes a stage change, its renumbering and its timeline entry succeed or fail together.
+
+A stage change uses `DealRepository` and `ActivityRepository` inside one service function, so `deals` and `activities` never import each other.
+
+**Validation is in three places, each with its own job.**
+
+| Where | What it checks | Example |
+|---|---|---|
+| `schemas/` (Pydantic) | The shape of the request: types, required fields, maximum lengths, date format | A value that isn't a whole number is refused before any service runs. |
+| `domain/` entities | Rules about one record that are always true, checked whenever an entity is built or changed | Name not empty. Probability 0 to 100. Value 0 or more. Stage, status and type are in the allowed list. An activity has exactly one of contact and deal. A follow-up date isn't before the day the activity happened. |
+| `services/` | Rules that need the database or the current state | The organization and contact exist. A deal's contact belongs to the deal's organization. A contact's or deal's organization can't change if that breaks the rule. A stage-change entry can't be edited or deleted. A move index is within the column. |
+
+Services check for themselves and don't rely on the web layer, because the seed script and any future caller (a command line tool, a background job) go through them too. A failed check raises `ValidationFailed` with a message for each field, `NotFound` or `Conflict`. One error handler in `main.py` turns those into the 422, 404 and 409 responses above, and the forms show the field messages next to their fields. The frontend's own form checks (Zod) are there to answer quickly, and the backend stays the authority.
+
+**No facades.** A facade earns its place when several different clients need one simplified entry point, or when a messy subsystem has to be hidden. Here there is one client, the browser, and the services are already the single entry point to the rules. The routers call services directly, and the dashboard service already combines several queries in one place. A facade on top would only add a layer to read through. If a second client appears, such as a mobile app or a partner API, that is the moment to look again.
+
+### Database and migrations
+
+- The schema is defined once, in `db/tables.py`, and created only by Alembic. The app does not call `create_all`.
+- `db/migrations/versions/0001_initial.py` creates every table, constraint and index above. Every later change to the tables is a new migration file, so a user's data survives an upgrade.
+- On startup `main.py` checks whether the database has an `alembic_version` table. If not, it is new: it upgrades to the latest version and then loads the sample data. If it exists, it only upgrades. `npm run seed` upgrades, then empties the tables and refills them.
+- Alembic runs in batch mode so that SQLite, which can't alter most things in place, can still take later changes.
+- Before applying a pending migration to an existing SQLite database, the app copies the file to `<name>.bak`, because SQLite can't undo every table change. If a migration fails, the app stops with a plain message and leaves the backup in place.
+- The database is chosen by one SQLAlchemy URL, `ACCOUNTABLE_DATABASE_URL`, default `sqlite:///data/accountable.db`. Tests set it to a temporary file. Moving to Postgres on Supabase later means changing the URL and running the same migrations. The foreign-key `PRAGMA` is sent only when the URL is SQLite.
+- `npm run db:revision -- "message"` writes a new migration from the table definitions.
+- Raw SQL: the foreign-key `PRAGMA` is the one exception. The product owner has approved it, because it is a connection setting and not a query.
 
 ### Backend API
 
-JSON under `/api`. Errors use standard status codes (404, 409, 422) with a plain message the frontend can show.
+JSON under `/api`. Errors use standard status codes. A failed check returns 422 with `{"errors": {"field": "message"}}` so the form can show each message next to its field. A missing record returns 404 and a rule that blocks the action returns 409, both with `{"message": "..."}` in plain words.
 
 | Method and path | Purpose |
 |---|---|
@@ -241,7 +290,7 @@ New deals go to position 0 of their stage, and the rest of the column moves down
 The backend calculates everything so that the figures can be tested against known data:
 
 - **Open pipeline value**: sum of `value` for deals not Won or Lost.
-- **Expected revenue**: sum of `value × probability ÷ 100` for the same deals.
+- **Expected revenue**: for the same deals, add up `value × probability` as whole numbers, divide the total by 100 and round half up, once, at the end. The board's totals use the same rule, and both sides are tested against the same cases in `shared/expected-revenue-cases.json`.
 - **Revenue won this month**: sum of `value` for Won deals with a close date in the current month.
 - **Overdue follow-ups**: count of activities with a follow-up date before today and not done.
 - **Revenue and deals won by month**: the last 6 calendar months including this one, with zero for months with none. Based on the close date of Won deals.
@@ -253,7 +302,11 @@ The backend calculates everything so that the figures can be tested against know
 
 - Shell with a sidebar (the five sections) and a content area. The sidebar is fixed at 240 px.
 - Routes: `/` dashboard, `/organizations`, `/organizations/:id`, `/contacts`, `/contacts/:id`, `/deals`, `/deals/:id`, `/pipeline`.
-- One cached list per record type, loaded once and shared by the tables, the pipeline and the forms. Changes update the cache and then refetch what they affect, including the dashboard.
+- One cached list per record type, loaded once and shared by the tables, the pipeline and the forms. After any change finishes, the app refetches every query. With tens of records that is cheap, and it means a deal move can never leave an organization count, a timeline or the dashboard out of date. The pipeline's optimistic update still changes the cache at once, before the refetch.
+- Each feature folder (`organizations`, `contacts`, `deals`, `pipeline`, `dashboard`) holds its own pages, form rules and data hooks. `src/api` holds only the shared client and the generated types, so a feature doesn't depend on another feature's hooks.
+- Types for requests and responses are generated from the backend with `npm run api:types` and checked in. A check in `npm test` fails if the file is out of date, so the two sides can't drift.
+- Stage names, order and usual probabilities come from `shared/stages.json`, the same file the backend reads. Stage colors stay in the frontend.
+- Whether a deal is late is worked out in the browser only, from its stage and close date and today's date, so a card dropped on Won stops being late at once. The backend doesn't send a late flag.
 - Shared pieces: data table, record form dialog, delete confirmation, timeline, stage chip, status chip, money and date formatters.
 - Formatting helpers (money, late check, board totals) are plain functions with unit tests.
 
@@ -323,12 +376,13 @@ The funnel and pipeline use the same mapping so a stage has one color everywhere
 
 ### Testing
 
-The test setup follows `docs/TECH_STACK.md`. Tests set `ACCOUNTABLE_DB` to their own file, so your data is never touched.
+The test setup follows `docs/TECH_STACK.md`. Tests set `ACCOUNTABLE_DATABASE_URL` to their own file, so your data is never touched.
 
 | Layer | What it covers |
 |---|---|
-| pytest | Stage change and move rules (probability, close date, positions with no gaps, stage-change entries). Cascade and clear rules on delete, with the counts reported. Main contact must belong to the organization. Dashboard figures against a small known data set. Seed output meets S1 to S3. |
-| Vitest | Money and date formatters, late check, board totals, form validation. |
+| pytest | Validation in the services (every rule in "Validation is in three places", called without the web layer), and the error responses it produces. The ordering and expected-revenue rules as pure functions, the revenue rule checked against `shared/expected-revenue-cases.json`. Migrations: a new database upgrades to the latest version with every table matching the definitions, and upgrade, downgrade, upgrade works. Stage change and move rules (probability, close date, positions with no gaps, stage-change entries). Cascade and clear rules on delete, with the counts reported. Main contact must belong to the organization. Dashboard figures against a small known data set. Seed output meets S1 to S3. |
+| Vitest | Money and date formatters, late check, board totals (against the same revenue cases as the backend), form validation. |
+| API types check | Regenerates the frontend types from the backend and fails if the checked-in file differs. |
 | Playwright (Chrome) | One test per success criterion, each run through the real app: start, add, search, sort, edit and delete with confirmation, status filter, drag to another column and within a column, refresh and check order, add a deal in a column, log and complete a follow-up, check the dashboard changes. Every test fails on any browser console error. A screenshot of each screen is saved for the visual review. |
 
 Success criterion 8 also needs a person to use the app in Chrome and look at each screen. The automated tests don't replace that.
