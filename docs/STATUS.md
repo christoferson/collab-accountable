@@ -46,6 +46,21 @@ The one raw SQL line for the foreign-key setting is approved, the four spec deci
 - White text on Cerulean (3.96:1) and Raspberry (3.62:1), and Cerulean and Raspberry small text on white, are under 4.5:1. The product owner decided to keep the brand colors as they are.
 - Some end-to-end tests failed now and then in earlier full runs. Two causes were found and fixed (a drag loop on the Pipeline and a request for a just-deleted record). The last full `npm test` after the review fixes passed: 128 backend, 153 frontend and 63 end-to-end tests.
 - The reference images in `e2e/baseline/` were taken on Windows with Chrome. Other systems will probably need their own.
-- The backend has no login and no Host header check, so it is meant for one person on their own computer.
+- The backend has no login. It listens on 127.0.0.1 only and refuses other Host names, so it is meant for one person on their own computer.
+
+## Ideas for later
+
+Not planned or approved. Each would need a spec entry and a plan first.
+
+- Quick-add for activities: a "Log activity" button on the Dashboard that lets you pick the contact or deal.
+- A Lost reason: one short field when a deal is lost, so the Dashboard can show why deals are lost.
+- Filters on the Deals list by stage and by late, as Contacts has by status; filter the Pipeline board by organization.
+- Light, dark and system colour mode.
+- Dashboard: pick the period (this quarter, last 12 months) instead of the fixed 6 months.
+- Dashboard: win rate and average deal size next to Won this month.
+- Dashboard: click-through from the funnel rows, the Late count and the overdue tile to the matching filtered list.
+- Pipeline: show a deal's age in its stage on the card, so stuck deals are visible.
+- Pipeline: a forecast by close month, using expected revenue, as a second view.
+- Tests: speed up the end-to-end suite with a faster database reset or a shared seed snapshot.
 
 Next: nothing planned. The MVP is complete and waiting for the product owner's sign-off.
