@@ -18,11 +18,18 @@ class DealCreate(RequestBody):
     close_date: date
 
 
+class DealMove(RequestBody):
+    stage: Stage
+    # Where in the column the card goes, 0 is the top.
+    index: int = Field(ge=0)
+
+
 class DealUpdate(PatchBody):
-    """Stage and position are not editable here. They change through the move function."""
+    """A different stage moves the deal to the top of that column and resets its probability and close date."""
 
-    required_fields = ("name", "organization_id", "value", "probability", "close_date")
+    required_fields = ("name", "organization_id", "stage", "value", "probability", "close_date")
 
+    stage: Stage | None = None
     name: str | None = Field(default=None, min_length=1, max_length=200)
     organization_id: int | None = None
     contact_id: int | None = None

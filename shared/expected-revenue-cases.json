@@ -1,0 +1,13 @@
+{
+  "note": "Each case lists deals as [value, probability] and the expected revenue they must give. Read by one pytest file and one Vitest file, so both sides use the same rule: add up value x probability, divide by 100, round half up once at the end.",
+  "cases": [
+    { "name": "no deals", "deals": [], "expected": 0 },
+    { "name": "one deal", "deals": [[10000, 45]], "expected": 4500 },
+    { "name": "a closed deal at 100 percent", "deals": [[7000, 100]], "expected": 7000 },
+    { "name": "a deal at 0 percent adds nothing", "deals": [[50000, 0]], "expected": 0 },
+    { "name": "exactly half rounds up", "deals": [[10, 5]], "expected": 1 },
+    { "name": "just under half rounds down", "deals": [[99, 5]], "expected": 5 },
+    { "name": "rounding happens once, not per deal", "deals": [[10, 5], [10, 5], [10, 5], [10, 5]], "expected": 2 },
+    { "name": "a mix", "deals": [[48000, 45], [36500, 50], [22000, 45], [31000, 45]], "expected": 63700 }
+  ]
+}

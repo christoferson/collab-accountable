@@ -58,6 +58,41 @@ Your data is kept in `data/accountable.db`. That file is not committed to git.
 | `scripts/` | The scripts behind `npm run dev` and `npm run api:types` |
 | `docs/` | `intent.md` (what we're building), `spec.md` (requirements and design), `plan.md` (the build order), `plan-traceability.md`, `testing-guide.md` (how to check each phase), `TECH_STACK.md`, `STATUS.md` (what is done) and `mockups/` |
 
+## How Accountable is built: the steps and their files
+
+This project is a way to learn the software development life cycle (SDLC) with an AI coding agent. Each step produces a file, a person checks it, and the next step reads it. The agent never jumps straight to code. Nothing moves on until the product owner (you) has approved the step before it.
+
+| Step | What happens | Who does what | File it produces |
+|---|---|---|---|
+| 0. Ground rules | Tell the agent where things are, what the stack is and how to work. | You write them once. The agent reads them at the start of every session. | `AGENTS.md` (where to find things), `docs/TECH_STACK.md` (the stack), `.claude/skills/brand/` (fonts, colors and tone) |
+| 1. Intent | Say what we are building and why, in plain words, with the success criteria (SC 1 to 8). | You write a first draft. | `docs/intent.md` |
+| 2. Hearing session | The agent reads the intent and interviews you about anything unclear or missing: scope, users, constraints and what success looks like. | The agent asks, you answer, the agent writes your answers into the intent. You review it. | `docs/intent.md` (updated) |
+| 3. Spec | The agent turns the intent into numbered requirements (G1, D3, P2 ...) and a design: data model, layers, API, screens, brand. Concerns that need your decision are listed at the top. | The agent writes. You approve, and answer the concerns. | `docs/spec.md` |
+| 4. Mockups | Three different HTML designs of the dashboard and pipeline, each with a screenshot, so you can choose a look before anything is built. | The agent builds. You pick one and ask for tweaks. | `docs/mockups/` (you chose `mockup-1-calm.html`) |
+| 5. Plan | The work is put in order in nine phases: files that change, order of work, risks and proof (tests). No code yet. | The agent writes. You approve, and decide the risks. | `docs/plan.md` |
+| 6. Traceability | A check that every requirement ID in the spec is delivered in a phase and has a test. | The agent builds the table, and fixes any gaps in the plan. | `docs/plan-traceability.md` |
+| 7. Design review | The package structure and layers are questioned before code exists, so the design stays cohesive without being over-built. | You ask, the agent reviews and proposes, you decide. | `docs/spec.md` and `docs/plan.md` (updated) |
+| 8. Build, one phase at a time | The agent builds one phase of the plan with its tests, then stops. | The agent codes and runs the tests. You check the result with the guide, then say whether the phase is finished. | The code in `backend/`, `frontend/`, `shared/`, `e2e/` and `scripts/` |
+| 9. Test | Each phase has automated tests and a short manual check. | The agent runs `npm test`. You run the manual steps in Chrome. | `docs/testing-guide.md`, and the tests next to the code |
+| 10. Status | After you confirm a phase is finished, the agent records what is done, how to run it and what is next. | The agent writes, only after you say it's done. | `docs/STATUS.md` |
+| 11. Commit | You read what changed, and commit it. | The agent stages the files and stops. You commit. | The git history |
+
+The order matters, and so does what each file is for:
+
+- **`docs/intent.md`** says *what* and *why*. It is the source of truth that every later file is checked against.
+- **`docs/spec.md`** says *exactly what the software must do* (requirements with IDs) and *how it will be shaped* (design). Anyone can read a requirement and ask "is this built, and is it tested?".
+- **`docs/plan.md`** says *in what order* the spec gets built, what could go wrong, and what proves each phase works.
+- **`docs/plan-traceability.md`** shows nothing in the spec was forgotten: one row per requirement, with its phase and tests.
+- **`docs/STATUS.md`** says where the project is now and how to run it. It is updated only when you confirm a phase is done.
+- **`docs/testing-guide.md`** says how you check each phase yourself.
+
+Each file has its own check by a person before the next one starts. A mistake caught in the intent costs a sentence to fix. The same mistake caught in the code costs a phase of rework.
+
+### The prompts used so far
+
+The prompts at the end of this file are the ones that drove steps 2, 3, 5 and 6. Between them, you also gave the agent standing instructions: ask before marking work finished, build one phase at a time and stop at the end of each, and never commit for you.
+
+
 ---
 
 

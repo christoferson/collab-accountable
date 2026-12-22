@@ -23,3 +23,7 @@ def is_open(stage: Stage) -> bool:
 
 def stage_order(stage: Stage) -> int:
     return _BY_KEY[stage.value]["order"]
+
+
+def stage_name(stage: Stage) -> str:
+    return _BY_KEY[stage.value]["name"]

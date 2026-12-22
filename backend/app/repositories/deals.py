@@ -77,8 +77,20 @@ class DealRepository:
         new_id = self.conn.execute(insert(deals).values(**values)).inserted_primary_key[0]
         return replace(deal, id=new_id, position=position)
 
+    def column(self, stage: Stage) -> "list[int]":
+        """The ids in one stage, top first."""
+        rows = self.conn.execute(
+            select(deals.c.id).where(deals.c.stage == stage.value).order_by(deals.c.position, deals.c.id)
+        )
+        return [row.id for row in rows]
+
+    def place_column(self, stage: Stage, ids: "list[int]") -> None:
+        """Puts these deals in this stage, numbered from 0 in the order given."""
+        for position, deal_id in enumerate(ids):
+            self.conn.execute(update(deals).where(deals.c.id == deal_id).values(stage=stage.value, position=position))
+
     def update(self, deal: Deal) -> None:
-        """Saves the editable fields. Stage and position change only through the move function."""
+        """Saves the editable fields. Stage and position change only through `place_column`."""
         self.conn.execute(
             update(deals)
             .where(deals.c.id == deal.id)

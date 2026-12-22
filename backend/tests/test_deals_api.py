@@ -90,12 +90,6 @@ def test_edit_keeps_stage_and_position(client: TestClient, organization: dict) -
     assert (updated["value"], updated["probability"], updated["stage"], updated["position"]) == (5000, 60, "proposal", 0)
 
 
-def test_stage_is_not_editable_here(client: TestClient, organization: dict) -> None:
-    deal = client.post("/api/deals", json=deal_body(organization["id"])).json()
-
-    assert client.patch(f"/api/deals/{deal['id']}", json={"stage": "won"}).status_code == 422
-
-
 def test_the_main_contact_can_be_cleared(client: TestClient, organization: dict, contact: dict) -> None:
     deal = client.post("/api/deals", json=deal_body(organization["id"], contact_id=contact["id"])).json()
 

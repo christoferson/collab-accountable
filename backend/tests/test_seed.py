@@ -100,3 +100,57 @@ def test_seeding_again_replaces_the_data(database_url: str) -> None:
         client.post("/api/organizations", json={"name": "Extra"})
     with _seeded(database_url) as client:
         assert len(client.get("/api/organizations").json()) == 8
+
+
+def test_the_sample_activities_fill_the_dashboard(database_url: str) -> None:
+    with _seeded(database_url) as client:
+        data = client.get("/api/dashboard").json()
+        deals = client.get("/api/deals").json()
+
+    follow_ups = data["follow_ups"]
+    overdue = [f for f in follow_ups if f["overdue"]]
+    upcoming = [f for f in follow_ups if not f["overdue"]]
+    assert len(overdue) >= 3 and len(upcoming) >= 5
+    assert all(f["follow_up_date"] <= "2026-06-29" for f in follow_ups)
+    assert len(data["recent_activity"]) == 10
+    assert data["summary"]["overdue_follow_ups"] == len(overdue)
+    assert all(m["deals_won"] >= 1 and m["revenue_won"] > 0 for m in data["months"])
+    assert [f["value"] for f in data["funnel"]] == sorted((f["value"] for f in data["funnel"]), reverse=True)
+    assert data["summary"]["open_pipeline_value"] == sum(
+        d["value"] for d in deals if d["stage"] not in ("won", "lost")
+    )
+
+
+def test_some_follow_ups_are_done_and_the_total_is_about_forty(database_url: str) -> None:
+    from sqlalchemy import func, select
+
+    from backend.app.db.tables import activities
+
+    with _seeded(database_url) as client:
+        with client.app.state.engine.begin() as conn:
+            total = conn.scalar(select(func.count()).select_from(activities))
+            done = conn.scalar(select(func.count()).select_from(activities).where(activities.c.done.is_(True)))
+
+    assert 40 <= total <= 55
+    assert done >= 2
+
+
+def test_every_deal_past_new_has_a_stage_change_entry_that_fits_its_stage(database_url: str) -> None:
+    names = {"new": "New", "qualified": "Qualified", "proposal": "Proposal", "negotiation": "Negotiation",
+             "won": "Won", "lost": "Lost"}
+    with _seeded(database_url) as client:
+        for deal in client.get("/api/deals").json():
+            entries = [a for a in client.get(f"/api/activities?deal_id={deal['id']}").json() if a["type"] == "stage_change"]
+            if deal["stage"] == "new":
+                assert entries == []
+            else:
+                assert len(entries) == 1
+                assert entries[0]["description"].endswith(f"to {names[deal['stage']]}")
+
+
+def test_seeded_follow_ups_never_come_before_their_activity(database_url: str) -> None:
+    with _seeded(database_url) as client:
+        for deal in client.get("/api/deals").json():
+            for entry in client.get(f"/api/activities?deal_id={deal['id']}").json():
+                if entry["follow_up_date"]:
+                    assert entry["follow_up_date"] >= entry["occurred_at"][:10]

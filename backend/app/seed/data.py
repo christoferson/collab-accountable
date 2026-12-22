@@ -1,17 +1,18 @@
 """Sample data, placed relative to a given "today" so every screen has something to show whenever it runs.
 
-Phase 1 covers organizations, contacts and deals. Activities arrive in the next phase.
 """
 
 import calendar
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Any
 
 from sqlalchemy.engine import Connection
 
-from backend.app.domain.entities import ContactStatus
-from backend.app.domain.stages import Stage
+from backend.app.domain.entities import Activity, ActivityType, ContactStatus, Deal
+from backend.app.domain.stages import Stage, stage_name
+from backend.app.repositories.activities import ActivityRepository
 from backend.app.repositories.reset import delete_all_data
+from backend.app.services import activities as activity_service
 from backend.app.services import contacts as contact_service
 from backend.app.services import deals as deal_service
 from backend.app.services import organizations as organization_service
@@ -103,6 +104,41 @@ LOST_DEALS = [
 ]
 
 
+# The stage a deal came from, for the stage-change entry on its timeline.
+CAME_FROM = {
+    Stage.QUALIFIED: Stage.NEW,
+    Stage.PROPOSAL: Stage.QUALIFIED,
+    Stage.NEGOTIATION: Stage.PROPOSAL,
+    Stage.WON: Stage.NEGOTIATION,
+    Stage.LOST: Stage.PROPOSAL,
+}
+
+# Logged activities: (belongs to, which one, type, description, days ago, follow-up days from today or None, done)
+# "contact" refers to (organization number, contact number). "deal" refers to a deal name.
+LOGGED = [
+    ("contact", (0, 0), "call", "Went through the dispatch dashboard results. Happy with the weekly report.", 3, 12, False),
+    ("contact", (1, 1), "email", "Sent the integration checklist for the reminders add-on.", 5, 2, False),
+    ("deal", "Fleet tracking rollout", "call", "Walked the proposal through with Marcus. Asked about install dates.", 4, 6, False),
+    ("deal", "Clinic booking system", "email", "Sent the revised quote at 36,500 USD.", 6, 4, False),
+    ("deal", "Document management", "note", "Legal wants a data export clause. Checking with our side.", 2, 1, False),
+    ("contact", (7, 0), "call", "Checked in before the annual plan decision.", 8, 9, False),
+    ("deal", "Invoice automation", "email", "Asked for the finance sign-off. No reply yet.", 20, -5, False),
+    ("contact", (3, 1), "call", "Left a voicemail about the supplier portal.", 15, -2, False),
+    ("deal", "Analytics package", "note", "Waiting on their IT review of the data sources.", 18, -9, False),
+    ("contact", (4, 0), "email", "Sent the signed single sign-on paperwork back.", 40, -30, True),
+    ("deal", "Telehealth add-on", "call", "Kick-off call booked with the clinic team.", 33, -20, True),
+    ("contact", (2, 0), "note", "Prefers email to calls, and mornings.", 12, -1, True),
+    ("contact", (5, 0), "call", "Intro call. Interested in bid tracking for 2027.", 30, None, False),
+    ("contact", (6, 1), "email", "Shared a case study from another district.", 22, None, False),
+    ("deal", "Case tracking set-up", "note", "Short list of three vendors. We are one of them.", 10, None, False),
+    ("deal", "Warehouse scheduling pilot", "call", "Discovery call. Two warehouses, 14 staff.", 7, None, False),
+    ("deal", "Team seats, 30 users", "email", "Sent pricing for 30 and 50 seats.", 14, None, False),
+    ("deal", "Crew app, annual plan", "note", "Isabel is the sponsor. Budget approved in principle.", 9, None, False),
+    ("contact", (0, 2), "note", "Finance lead for invoicing. Cc her on quotes.", 45, None, False),
+    ("deal", "Permit tracking", "email", "Sent the welcome pack and support contacts.", 25, None, False),
+]
+
+
 def _in_month(today: date, months_back: int, day: int) -> date:
     """A date in the calendar month `months_back` before today's month, never later than today."""
     year, month = today.year, today.month - months_back
@@ -146,6 +182,8 @@ def seed_database(conn: Connection, today: date) -> None:
             return None
         return contact_ids_by_organization[organization_number][which]
 
+    deals_by_name: dict[str, Deal] = {}
+
     def add(stage: Stage, organization_number: int, which: int | None, name: str, value: int,
             probability: int | None, close_date: date) -> None:
         data: dict[str, Any] = {
@@ -157,7 +195,7 @@ def seed_database(conn: Connection, today: date) -> None:
             "probability": probability,
             "close_date": close_date,
         }
-        deal_service.create_deal(conn, data)
+        deals_by_name[name] = deal_service.create_deal(conn, data)
 
     # New deals go to the top of their column, so each column is added from the bottom up.
     for stage, rows in OPEN_DEALS.items():
@@ -167,3 +205,48 @@ def seed_database(conn: Connection, today: date) -> None:
         add(Stage.WON, organization_number, which, name, value, None, _in_month(today, months_back, day))
     for organization_number, which, name, value, months_back, day in reversed(LOST_DEALS):
         add(Stage.LOST, organization_number, which, name, value, None, _in_month(today, months_back, day))
+
+    _add_activities(conn, today, deals_by_name, contact_id)
+
+
+def _at(day: date) -> datetime:
+    return datetime.combine(day, time(9, 30), tzinfo=UTC)
+
+
+def _add_activities(conn: Connection, today: date, deals_by_name: dict[str, Deal], contact_id) -> None:
+    repo = ActivityRepository(conn)
+
+    # One stage-change entry per deal that is past New. Closed deals moved on their close date.
+    open_index = 0
+    for deal in deals_by_name.values():
+        if deal.stage == Stage.NEW:
+            continue
+        if deal.stage in (Stage.WON, Stage.LOST):
+            moved_on = deal.close_date
+        else:
+            open_index += 1
+            moved_on = today - timedelta(days=2 + 3 * open_index)
+        old = CAME_FROM[deal.stage]
+        repo.add(
+            Activity(
+                type=ActivityType.STAGE_CHANGE,
+                deal_id=deal.id,
+                description=f"Moved from {stage_name(old)} to {stage_name(deal.stage)}",
+                occurred_at=_at(moved_on),
+            )
+        )
+
+    for belongs_to, ref, kind, description, days_ago, follow_up_in, done in LOGGED:
+        data = {
+            "type": ActivityType(kind),
+            "description": description,
+            "occurred_at": _at(today - timedelta(days=days_ago)),
+            "follow_up_date": None if follow_up_in is None else today + timedelta(days=follow_up_in),
+        }
+        if belongs_to == "contact":
+            data["contact_id"] = contact_id(*ref)
+        else:
+            data["deal_id"] = deals_by_name[ref].id
+        activity = activity_service.log_activity(conn, data)
+        if done:
+            activity_service.update_activity(conn, activity.id, {"done": True})

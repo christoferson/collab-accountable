@@ -8,10 +8,12 @@ from backend.app.schemas.deals import (
     DealDeleteImpact,
     DealDetail,
     DealListItem,
+    DealMove,
     DealOut,
     DealUpdate,
 )
 from backend.app.services import deals as service
+from backend.app.services import pipeline
 
 router = APIRouter(prefix="/deals", tags=["deals"])
 
@@ -45,7 +47,12 @@ def get_deal(deal_id: int, conn: DbConnection):
 
 @router.patch("/{deal_id}", response_model=DealOut)
 def update_deal(deal_id: int, body: DealUpdate, conn: DbConnection):
-    return service.update_deal(conn, deal_id, body.model_dump(exclude_unset=True))
+    return pipeline.update_deal(conn, deal_id, body.model_dump(exclude_unset=True))
+
+
+@router.post("/{deal_id}/move", response_model=DealOut)
+def move_deal(deal_id: int, body: DealMove, conn: DbConnection):
+    return pipeline.move_deal(conn, deal_id, body.stage, body.index)
 
 
 @router.get("/{deal_id}/delete-impact", response_model=DealDeleteImpact)

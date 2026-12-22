@@ -9,7 +9,7 @@ from backend.app import clock, config
 from backend.app.db.engine import make_engine
 from backend.app.db.migrate import is_new_database, upgrade_to_head
 from backend.app.domain.errors import Conflict, NotFound, ValidationFailed
-from backend.app.routers import contacts, deals, health, organizations
+from backend.app.routers import activities, contacts, dashboard, deals, health, organizations
 from backend.app.seed.data import seed_database
 
 
@@ -76,4 +76,6 @@ def create_app(database_url: str | None = None) -> FastAPI:
     app.include_router(organizations.router, prefix="/api")
     app.include_router(contacts.router, prefix="/api")
     app.include_router(deals.router, prefix="/api")
+    app.include_router(activities.router, prefix="/api")
+    app.include_router(dashboard.router, prefix="/api")
     return app

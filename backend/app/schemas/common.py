@@ -1,11 +1,11 @@
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Annotated, Any, ClassVar
 
 from pydantic import BaseModel, ConfigDict, PlainSerializer, ValidationInfo, field_validator
 
 
 def _as_utc_z(moment: datetime) -> str:
-    return moment.isoformat().replace("+00:00", "Z")
+    return moment.astimezone(UTC).isoformat().replace("+00:00", "Z")
 
 
 # Times go to the browser as ISO 8601 in UTC with a Z.

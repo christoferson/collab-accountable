@@ -38,16 +38,21 @@ Manual, in the API page at http://127.0.0.1:8000/docs (with `npm run dev` runnin
 8. Stop the app, start it again and repeat step 1. Your changes should still be there.
 9. Delete `data/accountable.db`, start the app and check that step 1 shows the sample data again. Only do this if you don't need what is in your database.
 
-## Phase 2. Stage changes, activities and dashboard, backend (not built)
+## Phase 2. Stage changes, activities and dashboard, backend (built)
 
-Automated: `npm run test:backend`.
+Automated: `npm run test:backend`. The tests cover the move rules (order, renumbering, probability, close date, timeline entry, nothing changes if a move fails), activities and timelines, the dashboard figures against a small known data set, the shared expected-revenue cases, and the activity part of the sample data.
 
-Manual, in the API page:
-1. `POST /api/deals/{id}/move` with a new stage and an index. The response has the new stage, the stage's usual probability, and the close date set to today if the stage is Won or Lost.
-2. `GET /api/activities?deal_id={id}` shows a "Moved from X to Y" entry.
-3. `PATCH` that stage-change entry. You should get 409.
-4. `POST /api/activities` with a follow-up date, then `GET /api/dashboard`. The follow-up shows in the follow-ups list and the overdue count is right.
-5. Compare the dashboard figures with the deals list: open pipeline value, revenue won this month, and 6 months of won revenue and won deals.
+Manual, in the API page at http://127.0.0.1:8000/docs. Run `npm run seed` first so the sample data is fresh.
+1. `GET /api/deals` and pick a deal in Proposal. Note its `id`, `probability` and `close_date`.
+2. `POST /api/deals/{id}/move` with `{"stage": "negotiation", "index": 0}`. The response has stage `negotiation`, probability 70 and the same close date.
+3. `GET /api/activities?deal_id={id}`. The newest entry is "Moved from Proposal to Negotiation".
+4. Move the same deal to `won`. The close date becomes today and the probability 100.
+5. `PATCH /api/deals/{id}` with `{"stage": "qualified"}`. It goes through the same rules: probability 20, a new "Moved from Won to Qualified" entry, top of the column.
+6. Try `{"stage": "new", "index": 99}` on the move endpoint. You should get 422 and nothing changes.
+7. `PATCH` or `DELETE` a "Moved from ..." entry in `/api/activities/{id}`. You should get 409.
+8. `POST /api/activities` with `{"type": "call", "description": "Test", "contact_id": 1, "follow_up_date": "<a date 3 days from today>"}`. It appears in `GET /api/dashboard` under `follow_ups`, with `overdue` false. `PATCH` it with `{"done": true}` and it leaves the list.
+9. `GET /api/dashboard` and compare with `GET /api/deals`: `open_pipeline_value` is the sum of New to Negotiation values, `months` has six entries, and `revenue_won_this_month` matches the Won deals closing this month.
+10. Move a deal to Won, then `GET /api/dashboard` again. `revenue_won_this_month` goes up by that deal's value and `open_pipeline_value` goes down by the same amount.
 
 ## Phase 3. App shell and shared pieces (not built)
 

@@ -4,6 +4,42 @@
  */
 
 export interface paths {
+    "/api/activities": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Timeline */
+        get: operations["timeline_api_activities_get"];
+        put?: never;
+        /** Log Activity */
+        post: operations["log_activity_api_activities_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/activities/{activity_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Activity */
+        delete: operations["delete_activity_api_activities__activity_id__delete"];
+        options?: never;
+        head?: never;
+        /** Update Activity */
+        patch: operations["update_activity_api_activities__activity_id__patch"];
+        trace?: never;
+    };
     "/api/contacts": {
         parameters: {
             query?: never;
@@ -50,6 +86,23 @@ export interface paths {
         };
         /** Delete Impact */
         get: operations["delete_impact_api_contacts__contact_id__delete_impact_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboard": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Dashboard */
+        get: operations["read_dashboard_api_dashboard_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -106,6 +159,23 @@ export interface paths {
         get: operations["delete_impact_api_deals__deal_id__delete_impact_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/deals/{deal_id}/move": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Move Deal */
+        post: operations["move_deal_api_deals__deal_id__move_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -187,6 +257,64 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** ActivityCreate */
+        ActivityCreate: {
+            /** Contact Id */
+            contact_id?: number | null;
+            /** Deal Id */
+            deal_id?: number | null;
+            /** Description */
+            description: string;
+            /** Follow Up Date */
+            follow_up_date?: string | null;
+            /** Occurred At */
+            occurred_at?: string | null;
+            type: components["schemas"]["LoggedType"];
+        };
+        /**
+         * ActivityListItem
+         * @description An activity with the names of what it belongs to, so a timeline or list needs no second request.
+         */
+        ActivityListItem: {
+            /** Contact Id */
+            contact_id: number | null;
+            /** Contact Name */
+            contact_name: string | null;
+            /** Deal Id */
+            deal_id: number | null;
+            /** Deal Name */
+            deal_name: string | null;
+            /** Description */
+            description: string;
+            /** Done */
+            done: boolean;
+            /** Follow Up Date */
+            follow_up_date: string | null;
+            /** Id */
+            id: number;
+            /** Occurred At */
+            occurred_at: string;
+            /** Overdue */
+            overdue: boolean;
+            type: components["schemas"]["ActivityType"];
+        };
+        /**
+         * ActivityType
+         * @enum {string}
+         */
+        ActivityType: "note" | "call" | "email" | "stage_change";
+        /** ActivityUpdate */
+        ActivityUpdate: {
+            /** Description */
+            description?: string | null;
+            /** Done */
+            done?: boolean | null;
+            /** Follow Up Date */
+            follow_up_date?: string | null;
+            /** Occurred At */
+            occurred_at?: string | null;
+            type?: components["schemas"]["LoggedType"] | null;
+        };
         /** ContactCreate */
         ContactCreate: {
             /** Email */
@@ -305,6 +433,18 @@ export interface components {
             phone?: string | null;
             status?: components["schemas"]["ContactStatus"] | null;
         };
+        /** Dashboard */
+        Dashboard: {
+            /** Follow Ups */
+            follow_ups: components["schemas"]["ActivityListItem"][];
+            /** Funnel */
+            funnel: components["schemas"]["FunnelStep"][];
+            /** Months */
+            months: components["schemas"]["MonthWon"][];
+            /** Recent Activity */
+            recent_activity: components["schemas"]["ActivityListItem"][];
+            summary: components["schemas"]["Summary"];
+        };
         /** DealCreate */
         DealCreate: {
             /**
@@ -385,6 +525,12 @@ export interface components {
             /** Value */
             value: number;
         };
+        /** DealMove */
+        DealMove: {
+            /** Index */
+            index: number;
+            stage: components["schemas"]["Stage"];
+        };
         /** DealOut */
         DealOut: {
             /**
@@ -429,7 +575,7 @@ export interface components {
         };
         /**
          * DealUpdate
-         * @description Stage and position are not editable here. They change through the move function.
+         * @description A different stage moves the deal to the top of that column and resets its probability and close date.
          */
         DealUpdate: {
             /** Close Date */
@@ -442,8 +588,15 @@ export interface components {
             organization_id?: number | null;
             /** Probability */
             probability?: number | null;
+            stage?: components["schemas"]["Stage"] | null;
             /** Value */
             value?: number | null;
+        };
+        /** FunnelStep */
+        FunnelStep: {
+            stage: components["schemas"]["Stage"];
+            /** Value */
+            value: number;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -462,6 +615,21 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /**
+         * LoggedType
+         * @description The types a person can log. Stage changes are only ever recorded automatically.
+         * @enum {string}
+         */
+        LoggedType: "note" | "call" | "email";
+        /** MonthWon */
+        MonthWon: {
+            /** Deals Won */
+            deals_won: number;
+            /** Month */
+            month: string;
+            /** Revenue Won */
+            revenue_won: number;
         };
         /** OrganizationCreate */
         OrganizationCreate: {
@@ -559,6 +727,20 @@ export interface components {
          * @enum {string}
          */
         Stage: "new" | "qualified" | "proposal" | "negotiation" | "won" | "lost";
+        /**
+         * Summary
+         * @description Money is whole US dollars.
+         */
+        Summary: {
+            /** Expected Revenue */
+            expected_revenue: number;
+            /** Open Pipeline Value */
+            open_pipeline_value: number;
+            /** Overdue Follow Ups */
+            overdue_follow_ups: number;
+            /** Revenue Won This Month */
+            revenue_won_this_month: number;
+        };
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -581,6 +763,135 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    timeline_api_activities_get: {
+        parameters: {
+            query?: {
+                contact_id?: number | null;
+                deal_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityListItem"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    log_activity_api_activities_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActivityCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityListItem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_activity_api_activities__activity_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                activity_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_activity_api_activities__activity_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                activity_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActivityUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivityListItem"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_contacts_api_contacts_get: {
         parameters: {
             query?: never;
@@ -760,6 +1071,26 @@ export interface operations {
             };
         };
     };
+    read_dashboard_api_dashboard_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Dashboard"];
+                };
+            };
+        };
+    };
     list_deals_api_deals_get: {
         parameters: {
             query?: never;
@@ -926,6 +1257,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DealDeleteImpact"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    move_deal_api_deals__deal_id__move_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                deal_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DealMove"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DealOut"];
                 };
             };
             /** @description Validation Error */
