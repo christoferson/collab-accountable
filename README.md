@@ -39,6 +39,7 @@ Your data is kept in `data/accountable.db`. That file is not committed to git.
 | Command | What it does |
 |---|---|
 | `npm run dev` | Starts the backend and the frontend together |
+| `npm run seed` | Replaces all data with the sample data (8 organizations, 20 contacts, 31 deals). A brand-new database is filled with it automatically. |
 | `npm test` | Runs everything: the API types check, the backend tests (pytest), the frontend tests (Vitest) and the end-to-end tests (Playwright in Chrome). It fails if any test fails. |
 | `npm run test:backend` | Backend tests only |
 | `npm run test:frontend` | Frontend type check and tests only |
@@ -55,7 +56,7 @@ Your data is kept in `data/accountable.db`. That file is not committed to git.
 | `shared/` | Files both sides read, such as the pipeline stages |
 | `e2e/` | Playwright end-to-end tests |
 | `scripts/` | The scripts behind `npm run dev` and `npm run api:types` |
-| `docs/` | `intent.md` (what we're building), `spec.md` (requirements and design), `plan.md` (the build order), `plan-traceability.md`, `TECH_STACK.md`, `STATUS.md` (what is done) and `mockups/` |
+| `docs/` | `intent.md` (what we're building), `spec.md` (requirements and design), `plan.md` (the build order), `plan-traceability.md`, `testing-guide.md` (how to check each phase), `TECH_STACK.md`, `STATUS.md` (what is done) and `mockups/` |
 
 ---
 

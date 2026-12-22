@@ -1,0 +1,59 @@
+from fastapi import APIRouter, Response, status
+
+from backend.app.db.engine import DbConnection
+from backend.app.schemas.contacts import OrganizationLink
+from backend.app.schemas.deals import (
+    ContactLink,
+    DealCreate,
+    DealDeleteImpact,
+    DealDetail,
+    DealListItem,
+    DealOut,
+    DealUpdate,
+)
+from backend.app.services import deals as service
+
+router = APIRouter(prefix="/deals", tags=["deals"])
+
+
+@router.get("", response_model=list[DealListItem])
+def list_deals(conn: DbConnection) -> list[DealListItem]:
+    return [
+        DealListItem(
+            **DealOut.model_validate(deal).model_dump(),
+            organization_name=organization_name,
+            contact_name=contact_name,
+        )
+        for deal, organization_name, contact_name in service.list_deals(conn)
+    ]
+
+
+@router.post("", response_model=DealOut, status_code=status.HTTP_201_CREATED)
+def create_deal(body: DealCreate, conn: DbConnection):
+    return service.create_deal(conn, body.model_dump())
+
+
+@router.get("/{deal_id}", response_model=DealDetail)
+def get_deal(deal_id: int, conn: DbConnection):
+    deal, organization, contact = service.get_deal(conn, deal_id)
+    return DealDetail(
+        **DealOut.model_validate(deal).model_dump(),
+        organization=OrganizationLink(id=organization.id, name=organization.name),
+        contact=ContactLink(id=contact.id, name=contact.name) if contact else None,
+    )
+
+
+@router.patch("/{deal_id}", response_model=DealOut)
+def update_deal(deal_id: int, body: DealUpdate, conn: DbConnection):
+    return service.update_deal(conn, deal_id, body.model_dump(exclude_unset=True))
+
+
+@router.get("/{deal_id}/delete-impact", response_model=DealDeleteImpact)
+def delete_impact(deal_id: int, conn: DbConnection):
+    return service.delete_impact(conn, deal_id)
+
+
+@router.delete("/{deal_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_deal(deal_id: int, conn: DbConnection) -> Response:
+    service.delete_deal(conn, deal_id)
+    return Response(status_code=status.HTTP_204_NO_CONTENT)

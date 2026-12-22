@@ -1,4 +1,23 @@
-from sqlalchemy import MetaData
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    Column,
+    Date,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    MetaData,
+    String,
+    Table,
+    Text,
+    and_,
+    column,
+    or_,
+)
+
+from backend.app.domain.entities import ActivityType, ContactStatus
+from backend.app.domain.stages import Stage
 
 # Named constraints let Alembic change them later, which SQLite needs in batch mode.
 NAMING_CONVENTION = {
@@ -10,3 +29,81 @@ NAMING_CONVENTION = {
 }
 
 metadata = MetaData(naming_convention=NAMING_CONVENTION)
+
+
+def _one_of(name: str, values: list[str]) -> CheckConstraint:
+    return CheckConstraint(column(name).in_(values), name=f"{name}_allowed")
+
+
+# Times are stored in UTC without a zone. Dates are plain calendar dates.
+organizations = Table(
+    "organizations",
+    metadata,
+    Column("id", Integer, primary_key=True),
+    Column("name", String(200), nullable=False),
+    Column("website", String(300)),
+    Column("industry", String(100)),
+    Column("notes", Text),
+    Column("created_at", DateTime, nullable=False),
+)
+
+contacts = Table(
+    "contacts",
+    metadata,
+    Column("id", Integer, primary_key=True),
+    Column("name", String(200), nullable=False),
+    Column("email", String(254)),
+    Column("phone", String(50)),
+    Column("job_title", String(100)),
+    Column("status", String(20), nullable=False),
+    Column("organization_id", ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False),
+    Column("created_at", DateTime, nullable=False),
+    _one_of("status", [s.value for s in ContactStatus]),
+    Index("ix_contacts_organization_id", "organization_id"),
+)
+
+deals = Table(
+    "deals",
+    metadata,
+    Column("id", Integer, primary_key=True),
+    Column("name", String(200), nullable=False),
+    Column("organization_id", ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False),
+    Column("contact_id", ForeignKey("contacts.id", ondelete="SET NULL")),
+    Column("stage", String(20), nullable=False),
+    Column("value", Integer, nullable=False),
+    Column("probability", Integer, nullable=False),
+    Column("close_date", Date, nullable=False),
+    # Order within the stage, 0 is the top. Not unique: the move function renumbers a column in one go.
+    Column("position", Integer, nullable=False),
+    Column("created_at", DateTime, nullable=False),
+    _one_of("stage", [s.value for s in Stage]),
+    CheckConstraint(column("probability").between(0, 100), name="probability_range"),
+    CheckConstraint(column("value") >= 0, name="value_not_negative"),
+    Index("ix_deals_organization_id", "organization_id"),
+    Index("ix_deals_contact_id", "contact_id"),
+    Index("ix_deals_stage_position", "stage", "position"),
+)
+
+activities = Table(
+    "activities",
+    metadata,
+    Column("id", Integer, primary_key=True),
+    Column("type", String(20), nullable=False),
+    Column("contact_id", ForeignKey("contacts.id", ondelete="CASCADE")),
+    Column("deal_id", ForeignKey("deals.id", ondelete="CASCADE")),
+    Column("description", Text, nullable=False),
+    Column("occurred_at", DateTime, nullable=False),
+    Column("follow_up_date", Date),
+    Column("done", Boolean, nullable=False, server_default="0"),
+    _one_of("type", [t.value for t in ActivityType]),
+    CheckConstraint(
+        or_(
+            and_(column("contact_id").is_not(None), column("deal_id").is_(None)),
+            and_(column("contact_id").is_(None), column("deal_id").is_not(None)),
+        ),
+        name="exactly_one_parent",
+    ),
+    Index("ix_activities_contact_id", "contact_id"),
+    Index("ix_activities_deal_id", "deal_id"),
+    Index("ix_activities_follow_up_date_done", "follow_up_date", "done"),
+)

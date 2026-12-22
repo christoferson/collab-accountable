@@ -1,0 +1,101 @@
+from dataclasses import replace
+
+from sqlalchemy import delete, func, insert, select, update
+from sqlalchemy.engine import Connection, Row
+
+from backend.app.db.tables import activities, deals
+from backend.app.domain.entities import Deal
+from backend.app.domain.stages import Stage, stage_order
+from backend.app.repositories._convert import from_db, to_db
+
+
+def _entity(row: Row) -> Deal:
+    return Deal(
+        id=row.id,
+        name=row.name,
+        organization_id=row.organization_id,
+        contact_id=row.contact_id,
+        stage=Stage(row.stage),
+        value=row.value,
+        probability=row.probability,
+        close_date=row.close_date,
+        position=row.position,
+        created_at=from_db(row.created_at),
+    )
+
+
+class DealRepository:
+    def __init__(self, conn: Connection) -> None:
+        self.conn = conn
+
+    def get(self, deal_id: int) -> Deal | None:
+        row = self.conn.execute(select(deals).where(deals.c.id == deal_id)).first()
+        return _entity(row) if row else None
+
+    def list(self, organization_id: int | None = None, contact_id: int | None = None) -> list[Deal]:
+        """Ordered by stage (New first), then by position within the stage."""
+        query = select(deals).order_by(deals.c.position, deals.c.id)
+        if organization_id is not None:
+            query = query.where(deals.c.organization_id == organization_id)
+        if contact_id is not None:
+            query = query.where(deals.c.contact_id == contact_id)
+        found = [_entity(row) for row in self.conn.execute(query)]
+        return sorted(found, key=lambda deal: stage_order(deal.stage))
+
+    def add_at_top(self, deal: Deal) -> Deal:
+        """A new deal goes to position 0 of its stage, and the rest of the column moves down."""
+        self.conn.execute(update(deals).where(deals.c.stage == deal.stage.value).values(position=deals.c.position + 1))
+        values = {
+            "name": deal.name,
+            "organization_id": deal.organization_id,
+            "contact_id": deal.contact_id,
+            "stage": deal.stage.value,
+            "value": deal.value,
+            "probability": deal.probability,
+            "close_date": deal.close_date,
+            "position": 0,
+            "created_at": to_db(deal.created_at),
+        }
+        new_id = self.conn.execute(insert(deals).values(**values)).inserted_primary_key[0]
+        return replace(deal, id=new_id, position=0)
+
+    def add_at_end(self, deal: Deal) -> Deal:
+        """Used by the sample data, which lists each column from the top down."""
+        last = self.conn.scalar(select(func.max(deals.c.position)).where(deals.c.stage == deal.stage.value))
+        position = 0 if last is None else last + 1
+        values = {
+            "name": deal.name,
+            "organization_id": deal.organization_id,
+            "contact_id": deal.contact_id,
+            "stage": deal.stage.value,
+            "value": deal.value,
+            "probability": deal.probability,
+            "close_date": deal.close_date,
+            "position": position,
+            "created_at": to_db(deal.created_at),
+        }
+        new_id = self.conn.execute(insert(deals).values(**values)).inserted_primary_key[0]
+        return replace(deal, id=new_id, position=position)
+
+    def update(self, deal: Deal) -> None:
+        """Saves the editable fields. Stage and position change only through the move function."""
+        self.conn.execute(
+            update(deals)
+            .where(deals.c.id == deal.id)
+            .values(
+                name=deal.name,
+                organization_id=deal.organization_id,
+                contact_id=deal.contact_id,
+                value=deal.value,
+                probability=deal.probability,
+                close_date=deal.close_date,
+            )
+        )
+
+    def delete(self, deal_id: int) -> None:
+        """The database removes the deal's activities."""
+        self.conn.execute(delete(deals).where(deals.c.id == deal_id))
+
+    def delete_impact(self, deal_id: int) -> dict[str, int]:
+        count = self.conn.scalar(select(func.count()).select_from(activities).where(activities.c.deal_id == deal_id))
+        return {"activities": count}

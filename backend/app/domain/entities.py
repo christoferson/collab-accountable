@@ -1,0 +1,121 @@
+"""The four kinds of record. Each checks its own rules when it is built, and again when it is changed
+with dataclasses.replace, so an invalid record can't exist."""
+
+from dataclasses import dataclass
+from datetime import date, datetime
+from enum import StrEnum
+
+from backend.app.domain.errors import ValidationFailed
+from backend.app.domain.stages import Stage
+
+
+class ContactStatus(StrEnum):
+    LEAD = "lead"
+    QUALIFIED = "qualified"
+    CUSTOMER = "customer"
+
+
+class ActivityType(StrEnum):
+    NOTE = "note"
+    CALL = "call"
+    EMAIL = "email"
+    STAGE_CHANGE = "stage_change"
+
+
+def _check(errors: dict[str, str]) -> None:
+    if errors:
+        raise ValidationFailed(errors)
+
+
+def _blank(text: str | None) -> bool:
+    return text is None or not text.strip()
+
+
+@dataclass(frozen=True)
+class Organization:
+    name: str
+    website: str | None = None
+    industry: str | None = None
+    notes: str | None = None
+    created_at: datetime | None = None
+    id: int | None = None
+
+    def __post_init__(self) -> None:
+        errors: dict[str, str] = {}
+        if _blank(self.name):
+            errors["name"] = "Enter a name."
+        _check(errors)
+
+
+@dataclass(frozen=True)
+class Contact:
+    name: str
+    organization_id: int
+    status: ContactStatus
+    email: str | None = None
+    phone: str | None = None
+    job_title: str | None = None
+    created_at: datetime | None = None
+    id: int | None = None
+
+    def __post_init__(self) -> None:
+        errors: dict[str, str] = {}
+        if _blank(self.name):
+            errors["name"] = "Enter a name."
+        if self.status not in tuple(ContactStatus):
+            errors["status"] = "Choose lead, qualified or customer."
+        if self.email is not None and not ("@" in self.email and "." in self.email.split("@")[-1]):
+            errors["email"] = "Enter an email address such as name@example.com."
+        _check(errors)
+
+
+@dataclass(frozen=True)
+class Deal:
+    name: str
+    organization_id: int
+    stage: Stage
+    value: int
+    probability: int
+    close_date: date
+    contact_id: int | None = None
+    position: int = 0
+    created_at: datetime | None = None
+    id: int | None = None
+
+    def __post_init__(self) -> None:
+        errors: dict[str, str] = {}
+        if _blank(self.name):
+            errors["name"] = "Enter a name."
+        if self.stage not in tuple(Stage):
+            errors["stage"] = "Choose a stage."
+        if self.value < 0:
+            errors["value"] = "Enter an amount of 0 or more."
+        if not 0 <= self.probability <= 100:
+            errors["probability"] = "Enter a probability from 0 to 100."
+        if self.position < 0:
+            errors["position"] = "Position can't be negative."
+        _check(errors)
+
+
+@dataclass(frozen=True)
+class Activity:
+    type: ActivityType
+    description: str
+    occurred_at: datetime
+    contact_id: int | None = None
+    deal_id: int | None = None
+    follow_up_date: date | None = None
+    done: bool = False
+    id: int | None = None
+
+    def __post_init__(self) -> None:
+        errors: dict[str, str] = {}
+        if self.type not in tuple(ActivityType):
+            errors["type"] = "Choose note, call or email."
+        if _blank(self.description):
+            errors["description"] = "Enter a description."
+        if (self.contact_id is None) == (self.deal_id is None):
+            errors["contact_id"] = "Log an activity on a contact or on a deal, not both."
+        if self.follow_up_date is not None and self.follow_up_date < self.occurred_at.date():
+            errors["follow_up_date"] = "The follow-up can't be before the activity."
+        _check(errors)

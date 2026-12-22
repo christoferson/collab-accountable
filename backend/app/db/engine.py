@@ -1,7 +1,8 @@
 from collections.abc import Iterator
 from pathlib import Path
+from typing import Annotated
 
-from fastapi import Request
+from fastapi import Depends, Request
 from sqlalchemy import create_engine, event
 from sqlalchemy.engine import Connection, Engine, make_url
 
@@ -34,3 +35,8 @@ def get_connection(request: Request) -> Iterator[Connection]:
     """One connection and one transaction per request: commit on success, roll back on any error."""
     with request.app.state.engine.begin() as connection:
         yield connection
+
+
+# scope="function" makes the commit happen before the response is sent, so a browser that refetches
+# right after a change always sees it.
+DbConnection = Annotated[Connection, Depends(get_connection, scope="function")]

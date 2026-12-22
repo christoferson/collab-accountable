@@ -2,7 +2,7 @@ from pathlib import Path
 
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import create_engine, inspect
+from sqlalchemy import create_engine, func, inspect, select, text
 
 from backend.app.db.engine import ensure_database_directory
 
@@ -17,11 +17,14 @@ def alembic_config(url: str) -> Config:
 
 
 def is_new_database(url: str) -> bool:
-    """A database is new until Alembic has put its version table in it."""
+    """A database is new until Alembic has recorded a migration in it."""
     ensure_database_directory(url)
     engine = create_engine(url)
     try:
-        return not inspect(engine).has_table("alembic_version")
+        if not inspect(engine).has_table("alembic_version"):
+            return True
+        with engine.connect() as conn:
+            return conn.scalar(select(func.count()).select_from(text("alembic_version"))) == 0
     finally:
         engine.dispose()
 

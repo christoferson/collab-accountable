@@ -16,6 +16,7 @@
     "test:frontend": "npm run test --workspace frontend",
     "test:e2e": "playwright test --config e2e/playwright.config.ts",
     "api:types": "node scripts/api-types.mjs",
+    "seed": "uv run python -m backend.app.seed.cli",
     "db:revision": "uv run python -m backend.app.db.revision"
   },
   "devDependencies": {

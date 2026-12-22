@@ -1,10 +1,21 @@
 from collections.abc import Iterator
+from datetime import date
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
+from backend.app import clock
 from backend.app.main import create_app
+
+TODAY = date(2026, 6, 15)
+
+
+@pytest.fixture(autouse=True)
+def fixed_today(monkeypatch: pytest.MonkeyPatch) -> date:
+    """Every test sees the same "today", so none depends on the day it runs."""
+    monkeypatch.setattr(clock, "today", lambda: TODAY)
+    return TODAY
 
 
 @pytest.fixture
@@ -13,7 +24,31 @@ def database_url(tmp_path: Path) -> str:
 
 
 @pytest.fixture
-def client(database_url: str) -> Iterator[TestClient]:
+def client(database_url: str, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
+    # A new test database starts empty. test_seed.py covers the sample data.
+    monkeypatch.setenv("ACCOUNTABLE_SEED", "0")
     # The context manager runs startup, which migrates the temporary database.
     with TestClient(create_app(database_url)) as test_client:
         yield test_client
+
+
+@pytest.fixture
+def organization(client: TestClient) -> dict:
+    return client.post("/api/organizations", json={"name": "Acme Ltd"}).json()
+
+
+@pytest.fixture
+def contact(client: TestClient, organization: dict) -> dict:
+    body = {"name": "Ada Lovelace", "organization_id": organization["id"], "status": "lead"}
+    return client.post("/api/contacts", json=body).json()
+
+
+def deal_body(organization_id: int, **overrides) -> dict:
+    body = {
+        "name": "Big deal",
+        "organization_id": organization_id,
+        "stage": "new",
+        "value": 1000,
+        "close_date": "2026-07-01",
+    }
+    return {**body, **overrides}
