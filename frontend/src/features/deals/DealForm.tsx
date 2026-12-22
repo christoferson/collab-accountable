@@ -1,0 +1,120 @@
+import { useEffect, useRef, useState } from 'react';
+import { useContactList, useOrganizationList } from '../../api/lookups';
+import { Field, inputClass, RecordDialog } from '../../components/RecordDialog';
+import { useRecordForm } from '../../components/useRecordForm';
+import { todayIso } from '../../utils/dates';
+import { STAGES } from '../../utils/stages';
+import { useSaveDeal, type Deal } from './api';
+import { dealPayload, dealSchema, usualProbability, type DealValues } from './schema';
+
+interface DealFormProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  /** Pass a deal to edit it. */
+  deal?: Pick<Deal, 'id' | 'name' | 'organization_id' | 'contact_id' | 'stage' | 'value' | 'probability' | 'close_date'>;
+  /** Fixes the stage, for the add button on a pipeline column. */
+  fixedStage?: DealValues['stage'];
+}
+
+/** One form for add and edit. The probability follows the stage until it is typed over. */
+export function DealForm({ open, onOpenChange, deal, fixedStage }: DealFormProps) {
+  const organizations = useOrganizationList();
+  const contacts = useContactList();
+  const save = useSaveDeal(deal?.id);
+  const [formError, setFormError] = useState<string>();
+  const stage = fixedStage ?? deal?.stage ?? 'new';
+  const { form, showServerError } = useRecordForm<DealValues>(dealSchema, {
+    name: deal?.name ?? '',
+    organization_id: deal ? String(deal.organization_id) : '',
+    contact_id: deal?.contact_id ? String(deal.contact_id) : '',
+    stage,
+    value: deal ? String(deal.value) : '',
+    probability: deal ? String(deal.probability) : usualProbability(stage),
+    close_date: deal?.close_date ?? todayIso(),
+  });
+  const { register, handleSubmit, watch, setValue, getValues, formState } = form;
+  const errors = formState.errors;
+
+  const organizationId = watch('organization_id');
+  const peopleHere = (contacts.data ?? []).filter((contact) => String(contact.organization_id) === organizationId);
+
+  // A main contact has to work at the deal's organization, so a different organization clears a contact from elsewhere.
+  useEffect(() => {
+    const chosen = getValues('contact_id');
+    if (chosen && !peopleHere.some((contact) => String(contact.id) === chosen) && contacts.data) setValue('contact_id', '');
+  }, [organizationId, contacts.data, peopleHere, getValues, setValue]);
+
+  // The probability follows the stage when the stage changes (D3).
+  const lastStage = useRef(stage);
+  const currentStage = watch('stage');
+  useEffect(() => {
+    if (currentStage !== lastStage.current) {
+      lastStage.current = currentStage;
+      setValue('probability', usualProbability(currentStage));
+    }
+  }, [currentStage, setValue]);
+
+  const submit = handleSubmit((values) => {
+    setFormError(undefined);
+    save.mutate(dealPayload(values), {
+      onSuccess: () => onOpenChange(false),
+      onError: (error) => setFormError(showServerError(error)),
+    });
+  });
+
+  return (
+    <RecordDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={deal ? 'Edit deal' : 'New deal'}
+      submitLabel={deal ? 'Save changes' : 'Add deal'}
+      onSubmit={() => void submit()}
+      submitting={save.isPending}
+      error={formError}
+    >
+      <Field label="Name" htmlFor="deal-name" error={errors.name?.message}>
+        <input id="deal-name" className={inputClass} {...register('name')} aria-invalid={Boolean(errors.name)} autoFocus />
+      </Field>
+      <Field label="Organization" htmlFor="deal-organization" error={errors.organization_id?.message}>
+        <select id="deal-organization" className={inputClass} {...register('organization_id')} aria-invalid={Boolean(errors.organization_id)}>
+          <option value="">Choose an organization</option>
+          {organizations.data?.map((organization) => (
+            <option key={organization.id} value={organization.id}>
+              {organization.name}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Main contact" htmlFor="deal-contact" error={errors.contact_id?.message}>
+        <select id="deal-contact" className={inputClass} {...register('contact_id')} disabled={!organizationId} aria-invalid={Boolean(errors.contact_id)}>
+          <option value="">{organizationId ? 'No main contact' : 'Choose an organization first'}</option>
+          {peopleHere.map((contact) => (
+            <option key={contact.id} value={contact.id}>
+              {contact.name}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Stage" htmlFor="deal-stage" error={errors.stage?.message}>
+        <select id="deal-stage" className={inputClass} {...register('stage')} disabled={Boolean(fixedStage)} aria-invalid={Boolean(errors.stage)}>
+          {STAGES.map((option) => (
+            <option key={option.key} value={option.key}>
+              {option.name}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <div className="grid grid-cols-2 gap-4">
+        <Field label="Value (US dollars)" htmlFor="deal-value" error={errors.value?.message}>
+          <input id="deal-value" inputMode="numeric" className={`${inputClass} font-mono`} {...register('value')} aria-invalid={Boolean(errors.value)} />
+        </Field>
+        <Field label="Probability (%)" htmlFor="deal-probability" error={errors.probability?.message}>
+          <input id="deal-probability" inputMode="numeric" className={`${inputClass} font-mono`} {...register('probability')} aria-invalid={Boolean(errors.probability)} />
+        </Field>
+      </div>
+      <Field label="Close date" htmlFor="deal-close-date" error={errors.close_date?.message}>
+        <input id="deal-close-date" type="date" className={`${inputClass} font-mono`} {...register('close_date')} aria-invalid={Boolean(errors.close_date)} />
+      </Field>
+    </RecordDialog>
+  );
+}

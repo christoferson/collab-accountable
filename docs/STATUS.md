@@ -1,4 +1,4 @@
-Phases 0 to 3 of `docs/plan.md` are done. The app starts and shows the brand page, with "Backend connected" from the backend's health check. The backend can create, edit and delete organizations, contacts and deals, move deals between stages, log activities and follow-ups, and work out the dashboard figures. A new database is filled with sample data. The app has its shell (sidebar and the eight routes) and the shared pieces, but the CRM screens themselves start in Phase 4. `/shared-pieces` is a temporary page for checking the shared pieces by hand, removed in Phase 8. `docs/testing-guide.md` says how to check each phase.
+Phases 0 to 4 of `docs/plan.md` are done. The app starts and shows the brand page, with "Backend connected" from the backend's health check. The backend can create, edit and delete organizations, contacts and deals, move deals between stages, log activities and follow-ups, and work out the dashboard figures. A new database is filled with sample data. The app has its shell, the shared pieces, and the organization, contact and deal screens (lists, forms, delete confirmations and detail pages). The dashboard, pipeline and timelines come in later phases. `/shared-pieces` is a temporary page for checking the shared pieces by hand, removed in Phase 8. `docs/testing-guide.md` says how to check each phase.
 
 ## How to run
 
@@ -24,6 +24,7 @@ You need Node.js 22.12 or later, uv and Google Chrome.
 - Phase 1: the database tables, constraints and first migration; the entities and their rules; repositories and services for organizations, contacts and deals with validation, delete counts and the delete rules; the 422, 404 and 409 error responses; the sample data and `npm run seed`. A new deal starts at its stage's usual probability. Editing a deal can't change its stage yet (Phase 2).
 - Phase 2: moving deals and changing stage (order, probability, close date, timeline entry, all in one transaction), activities with timelines and follow-ups, the dashboard endpoint, the shared expected-revenue cases, and sample activities (47, including one stage-change entry for each deal past New). Editing a deal's stage uses the same rules as a move.
 - Phase 3: the app shell and sidebar from mockup 1, the eight routes, the typed API client, refetch of every query after any change, formatters, the late check and board totals (checked against the same expected-revenue cases as the backend), `DataTable` with search and sorting, `RecordDialog`, `DeleteConfirm`, chips, `Money`, and the loading, empty and error states.
+- Phase 4: the Organizations, Contacts and Deals lists with search, sorting, add, edit and delete with confirmation (counts of what else goes), the contact status filter, the deal form (contact choice limited to the organization, probability following the stage, stage editable), Late labels, and the three detail pages with linked records. Timelines on the detail pages come in Phase 5.
 - `docs/testing-guide.md` says how to test each phase.
 - `README.md` has a run guide at the top, above the course notes.
 
@@ -36,4 +37,4 @@ The one raw SQL line for the foreign-key setting is approved, the four spec deci
 - Node here is 22.14, and the stack asks for 24 or later. The frontend tests use jsdom 27 for that reason.
 - Only Windows has been tested.
 
-Next: Phase 4 of `docs/plan.md`, the organization, contact and deal screens. Work stops at the end of each phase for the product owner to confirm.
+Next: Phase 5 of `docs/plan.md`, activities and timelines. Work stops at the end of each phase for the product owner to confirm.

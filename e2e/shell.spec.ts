@@ -27,7 +27,7 @@ for (const path of ['/organizations/1', '/contacts/1', '/deals/1']) {
   test(`${path} opens inside the shell`, async ({ page }) => {
     await page.goto(path);
     await expect(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(/\d/);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   });
 }
 

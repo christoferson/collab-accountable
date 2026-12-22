@@ -69,20 +69,22 @@ Manual (`npm run dev`, then http://127.0.0.1:5173):
 8. Stop the backend (Ctrl+C on `npm run dev`, then start only the frontend with `npm run dev --workspace frontend`) and reload `/shared-pieces`. The table area shows the error message with a "Try again" button.
 9. The console (F12) shows no errors on any screen.
 
-## Phase 4. Organizations, contacts and deals screens (not built)
+## Phase 4. Organizations, contacts and deals screens (built)
 
-Automated: `npm test`.
+Automated: `npm test`. The Vitest tests cover the form rules, each list, the add, edit and delete flows with their messages, the status filter, the deal form's probability and contact choice, and the detail pages. The end-to-end tests do the same in Chrome against the sample data, and put the test database back to the sample data before each test.
 
-Manual, for each of Organizations, Contacts and Deals:
-1. Search finds rows as you type. Sorting works on every column.
-2. Add a record. Submit it empty first: each missing field shows a message next to it. Then fill it in and save. It appears in the table.
-3. Edit it and delete it. The delete confirmation shows the counts of what else will be removed.
-4. Refresh the page. Your changes are still there. Restart the app. They are still there.
+Manual (`npm run seed`, `npm run dev`, then http://127.0.0.1:5173). Do each of these for Organizations, Contacts and Deals:
+1. Type in the search box. Rows filter as you type, across every column. Click each column heading to sort, and click again to reverse.
+2. Click the add button and press the save button with nothing filled in. Each missing field shows a message beside it and nothing is saved. Fill the form in and save. The new row appears, and the dialog closes.
+3. Click the pencil on a row. The form has the row's values. Change something and save. The row changes.
+4. Click the bin on a row. The confirmation says what else is deleted. Cancel and nothing happens. Delete again and confirm. The row goes.
+5. Refresh the page. Every change is still there. Stop the app, start it again, and check once more.
+6. Click a name. Its page opens with its details and linked records, and each link opens its own page. Edit and delete work from the page, and a delete returns you to the list.
 
-Also:
-- Contacts: the status filter (All, Lead, Qualified, Customer) works together with the search.
-- Deals: the contact choice only lists people at the chosen organization. The probability starts at the stage's usual value. Open deals with a past close date show "Late".
-- Click a name to open its page. Linked organizations, contacts and deals open their own pages.
+Also check:
+- **Organizations:** deleting Northwind Logistics says "This also deletes 3 contacts, 4 deals and N activities." After you confirm, its contacts and deals are gone from their lists.
+- **Contacts:** the Lead, Qualified and Customer buttons filter the table (6, 7 and 7 people), and they work together with the search box. Deleting Dana Whitfield says her deals stay with no main contact. The deals are still in the Deals list, with a dash in Main contact.
+- **Deals:** in the new deal form, Main contact is off until you choose an organization, and then lists only the people there. The probability starts at 5% for New and follows the stage you pick (Proposal 45%, Negotiation 70%, Won 100%, Lost 0%). Type your own probability and it stays until you change the stage. Value must be whole dollars. Edit a deal and change its stage, and the table shows the new stage and its usual probability. Three open deals show a red "Late" label next to their close date.
 
 ## Phase 5. Activities and timelines (not built)
 

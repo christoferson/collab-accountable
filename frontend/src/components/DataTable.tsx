@@ -76,7 +76,7 @@ export function DataTable<T>({ columns, data, searchLabel, emptyMessage, emptyAc
     },
   });
 
-  if (data.length === 0) return <EmptyState message={emptyMessage} action={emptyAction} />;
+  if (data.length === 0 && !toolbar) return <EmptyState message={emptyMessage} action={emptyAction} />;
   const rows = table.getRowModel().rows;
 
   return (
@@ -95,6 +95,9 @@ export function DataTable<T>({ columns, data, searchLabel, emptyMessage, emptyAc
         </label>
         {toolbar}
       </div>
+      {data.length === 0 ? (
+        <EmptyState message={emptyMessage} action={emptyAction} />
+      ) : (
       <div className="overflow-x-auto">
         <table className="w-full border-separate border-spacing-y-1 text-left">
           <thead>
@@ -108,7 +111,7 @@ export function DataTable<T>({ columns, data, searchLabel, emptyMessage, emptyAc
                       key={header.id}
                       scope="col"
                       aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined}
-                      className={`px-3 py-2 text-sm font-semibold text-ink-2 ${right ? 'text-right' : ''}`}
+                      className={`px-3 py-2 text-sm font-semibold whitespace-nowrap text-ink-2 ${right ? 'text-right' : ''}`}
                     >
                       {header.column.getCanSort() ? (
                         <button
@@ -153,6 +156,7 @@ export function DataTable<T>({ columns, data, searchLabel, emptyMessage, emptyAc
         </table>
         {rows.length === 0 && <p className="px-3 py-8 text-center text-ink-2">Nothing matches "{search}".</p>}
       </div>
+      )}
     </div>
   );
 }
