@@ -202,6 +202,23 @@ export function Board({
     return () => cancelAnimationFrame(frame);
   }, [items]);
 
+  /** The cards with the held card taken out of `from` and put in `to`: at the end of an empty column, or at the place of the card it is over. */
+  function placeInColumn(previous: Items, from: StageKey, to: StageKey, active: DragOverEvent['active'], over: NonNullable<DragOverEvent['over']>): Items {
+    const target = previous[to];
+    let index = target.length;
+    if (!isColumnId(over.id)) {
+      const overIndex = target.indexOf(over.id as number);
+      const translated = active.rect.current.translated;
+      const below = translated ? translated.top > over.rect.top + over.rect.height : false;
+      index = overIndex >= 0 ? overIndex + (below ? 1 : 0) : target.length;
+    }
+    return {
+      ...previous,
+      [from]: previous[from].filter((id) => id !== active.id),
+      [to]: [...target.slice(0, index), active.id as number, ...target.slice(index)],
+    };
+  }
+
   function handleDragOver({ active, over, activatorEvent }: DragOverEvent) {
     // The keyboard moves one step per key press and cannot loop, so only the mouse waits.
     const byKeyboard = activatorEvent instanceof KeyboardEvent;
@@ -211,34 +228,29 @@ export function Board({
     if (!from || !to || from === to) return;
     justMoved.current = true;
 
-    setItems((previous) => {
-      const target = previous[to];
-      let index = target.length;
-      if (!isColumnId(over.id)) {
-        const overIndex = target.indexOf(over.id as number);
-        const translated = active.rect.current.translated;
-        const below = translated ? translated.top > over.rect.top + over.rect.height : false;
-        index = overIndex >= 0 ? overIndex + (below ? 1 : 0) : target.length;
-      }
-      return {
-        ...previous,
-        [from]: previous[from].filter((id) => id !== active.id),
-        [to]: [...target.slice(0, index), active.id as number, ...target.slice(index)],
-      };
-    });
+    setItems((previous) => placeInColumn(previous, from, to, active, over));
   }
 
   function handleDragEnd({ active, over }: DragEndEvent) {
     const dealId = active.id as number;
     const deal = dealsById.get(dealId);
-    const stage = findStage(active.id);
+    let stage = findStage(active.id);
     let next = items;
 
+    // A drop can come before the board has taken up the last "over" report (the guard in handleDragOver skips reports
+    // for one frame after a move). Then the card is still in its old column, so place it where it was dropped.
+    const overStage = over ? findStage(over.id) : undefined;
+    if (over && stage && overStage && overStage !== stage) {
+      next = placeInColumn(items, stage, overStage, active, over);
+      setItems(next);
+      stage = overStage;
+    }
+
     if (over && stage && !isColumnId(over.id) && findStage(over.id) === stage) {
-      const from = items[stage].indexOf(dealId);
-      const to = items[stage].indexOf(over.id as number);
+      const from = next[stage].indexOf(dealId);
+      const to = next[stage].indexOf(over.id as number);
       if (from !== to && to >= 0) {
-        next = { ...items, [stage]: arrayMove(items[stage], from, to) };
+        next = { ...next, [stage]: arrayMove(next[stage], from, to) };
         setItems(next);
       }
     }

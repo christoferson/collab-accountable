@@ -1,8 +1,10 @@
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vitest/config';
 
+const frontendDir = fileURLToPath(new URL('.', import.meta.url));
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
 const sharedDir = fileURLToPath(new URL('../shared', import.meta.url));
 const backendUrl = process.env.BACKEND_URL ?? 'http://127.0.0.1:8000';
@@ -16,7 +18,8 @@ export default defineConfig({
     host: '127.0.0.1',
     port: Number(process.env.FRONTEND_PORT ?? 5173),
     strictPort: true,
-    fs: { allow: [repoRoot] },
+    // Only the app, the shared files and the installed packages. Not the whole repo, which holds the database.
+    fs: { allow: [frontendDir, sharedDir, path.join(repoRoot, 'node_modules')] },
     proxy: { '/api': backendUrl },
   },
   test: {

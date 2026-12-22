@@ -22,7 +22,7 @@ Each concern says what I assumed in the rest of this spec. Items marked **Decide
 
 8. **Which activities show on a contact's timeline.** The intent says the contact timeline shows everything that has happened with them. I assumed it includes the contact's own activities plus the activities and stage changes of deals where they are the main contact, each labeled with the deal name. Activities are logged against one record only, either a contact or a deal.
 
-9. **Moving people between organizations.** A deal's main contact must belong to the deal's organization. If someone changes a contact's organization while that contact is the main contact on deals, or changes a deal's organization to one that doesn't include its main contact, the rule breaks. I assumed the app refuses the change with a plain message ("Pick another main contact for 2 deals first" or "Choose a contact at the new organization").
+9. **Moving people between organizations.** A deal's main contact must belong to the deal's organization. If someone changes a contact's organization while that contact is the main contact on deals, or changes a deal's organization to one that doesn't include its main contact, the rule breaks. The app refuses the change with a 422 and a plain message beside the field: on the contact form, "This person is the main contact on <deals>. Change or clear the main contact there first."; on the deal form, "Choose a contact at this organization."
 
 10. **Stage-change entries are read-only.** The intent asks for automatic entries like "Moved from Proposal to Negotiation" but says activities can be edited and deleted. I assumed automatic entries can't be edited or deleted by hand (only a note, call or email can), because changing them would make the timeline untrue. They are deleted with their deal.
 
@@ -128,7 +128,7 @@ Each requirement points to the success criteria in the intent (SC 1 to 8).
 
 | ID | Requirement | SC |
 |---|---|---|
-| S1 | The database is filled when it is new, and by `npm run seed`. About 8 organizations in different industries, 20 contacts (6 leads, 7 qualified, 7 customers), 31 deals and about 40 activities. | 1 |
+| S1 | The database is filled when it is new, and by `npm run seed`. About 8 organizations in different industries, 20 contacts (6 leads, 7 qualified, 7 customers), 31 deals and 47 activities (27 stage-change entries and 20 logged ones). | 1 |
 | S2 | Deals: 4 New, 4 Qualified, 4 Proposal, 3 Negotiation, 12 Won spread over the last 6 months with at least one in every month, 4 Lost spread over the last 6 months. Open deals have close dates over the next 3 months, and 3 of them are late. | 1 |
 | S3 | Activities: spread over the last 60 days across contacts and deals. At least 5 follow-ups are due in the next 14 days, at least 3 are overdue, and a few are done. Deals have stage-change entries that fit their current stage. | 1 |
 | S4 | Every screen has data. Every chart shows non-zero data in each of the last 6 months. | 1, 7 |
@@ -232,7 +232,7 @@ A stage change uses `DealRepository` and `ActivityRepository` inside one service
 | Where | What it checks | Example |
 |---|---|---|
 | `schemas/` (Pydantic) | The shape of the request: types, required fields, maximum lengths, date format | A value that isn't a whole number is refused before any service runs. |
-| `domain/` entities | Rules about one record that are always true, checked whenever an entity is built or changed | Name not empty. Probability 0 to 100. Value 0 or more. Stage, status and type are in the allowed list. An activity has exactly one of contact and deal. A follow-up date isn't before the day the activity happened. |
+| `domain/` entities | Rules about one record that are always true, checked whenever an entity is built or changed | Name not empty. Probability 0 to 100. Value 0 or more. Stage, status and type are in the allowed list. An activity has exactly one of contact and deal. A follow-up date isn't before the day the activity happened. The backend allows one day of slack, because the time is stored in UTC and the date is the one the person picked where they are. The form checks the exact local day. |
 | `services/` | Rules that need the database or the current state | The organization and contact exist. A deal's contact belongs to the deal's organization. A contact's or deal's organization can't change if that breaks the rule. A stage-change entry can't be edited or deleted. A move index is within the column. |
 
 Services check for themselves and don't rely on the web layer, because the seed script and any future caller (a command line tool, a background job) go through them too. A failed check raises `ValidationFailed` with a message for each field, `NotFound` or `Conflict`. One error handler in `main.py` turns those into the 422, 404 and 409 responses above, and the forms show the field messages next to their fields. The frontend's own form checks (Zod) are there to answer quickly, and the backend stays the authority.
@@ -390,3 +390,15 @@ Success criterion 8 also needs a person to use the app in Chrome and look at eac
 ## Out of scope
 
 Everything the intent lists as not in the MVP: sign-in and several users, dark mode, phone layouts, AI features, email, calendar and phone integrations, other currencies, extra reports, tags and custom fields, changing the stages, and import or export.
+
+## Additions after the first sign-off
+
+These were asked for by the product owner after the plan was approved. They change how screens look and how tests run, not what the data rules are.
+
+| ID | Addition |
+|---|---|
+| B1 | Each detail page (organization, contact, deal) shows a breadcrumb above its title, such as "Deals > Fleet tracking rollout". Earlier steps are links back to the list, and the current page is plain text. |
+| B2 | The three list pages have more color: a colored icon badge beside the title (Organizations Sea Green, Contacts Coral, Deals Marigold) and a row of summary tiles above the table (organization, contact and deal counts; contacts by status; open and won deal value and late deals). The Organizations list and the organization and contact pages show initials in a colored circle. |
+| B3 | The Dashboard tiles use the same icon and color style as mockup 1. The funnel rows sit close together with a stage chip on the left. The follow-ups panel scrolls inside itself after 420 px, and each item shows a pill ("9 days overdue", "Tomorrow", a date). |
+| B4 | The Pipeline has a summary strip of four tiles: open pipeline, expected revenue, late deals and open value by stage. Closed columns say "Closed deals". |
+| X1 | End-to-end tests run on a fixed date, Monday 15 June 2026 (`ACCOUNTABLE_FIXED_NOW` for the backend, a fixed clock in the browser), and compare each screen at 1440 px with a reference image in `e2e/baseline/`. `npm run test:e2e:update` replaces the images when a change in look is on purpose. The images were taken on Windows with Chrome. |

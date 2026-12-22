@@ -17,4 +17,4 @@ def check_deal_references(conn: Connection, deal: Deal) -> None:
         if contact is None:
             raise ValidationFailed({"contact_id": "Choose a contact that exists."})
         if contact.organization_id != deal.organization_id:
-            raise ValidationFailed({"contact_id": "Choose someone who works at this deal's organization."})
+            raise ValidationFailed({"contact_id": "Choose a contact at this organization."})

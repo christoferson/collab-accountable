@@ -35,3 +35,10 @@ def test_server_listens_on_loopback_only() -> None:
     finally:
         server.should_exit = True
         thread.join(timeout=10)
+
+
+def test_a_request_with_another_host_name_is_refused(client: TestClient) -> None:
+    # A web page that makes its own name point at 127.0.0.1 must not be able to talk to the app.
+    assert client.get("/api/health", headers={"Host": "evil.example"}).status_code == 400
+    assert client.get("/api/health", headers={"Host": "localhost:8000"}).status_code == 200
+    assert client.get("/api/health").status_code == 200

@@ -29,6 +29,9 @@ You need Node.js 22.12 or later, uv and Google Chrome.
 - Phase 6: the Pipeline board with six columns, cards, column and board totals (value and expected revenue), drag and drop with the mouse and the keyboard (between columns and within one), the optimistic update with roll-back and an error message, add a deal in a column, and Late labels on cards.
 - Phase 7: the Dashboard with summary tiles, revenue and deals-won charts for the last 6 months (with exact figures on hover and a hidden table for screen readers), the funnel, follow-ups grouped as overdue and next 14 days with mark done, and the 10 latest activities.
 - Phase 8: the temporary `/shared-pieces` page was removed; a screens test opens every screen at 1280 and 1440 px, checks nothing overflows and nothing is fetched from the internet, and saves screenshots to `docs/screenshots/`; a not-found page and an error-with-retry check were added; the delete from a detail page no longer re-requests the deleted record.
+- After Phase 8, at the product owner's request: the Dashboard and Pipeline were brought closer to mockup 1 (tile icons, funnel, follow-up pills, Pipeline summary strip); the three list pages have colour (icon badges, summary tiles, initials circles); detail pages have a breadcrumb back to the list. These are B1 to B4 in `docs/spec.md`.
+- End-to-end tests run on a fixed date (15 June 2026) and compare each screen with a reference image in `e2e/baseline/` (X1). `npm run test:e2e:update` replaces them.
+- Review fixes: a copy of the database is made (`<name>.bak`) before a pending migration, and a failed migration stops with a plain message; the follow-up date rule allows one day of slack for the UTC date; the drag loop on the Pipeline and a refetch of a just-deleted record were fixed.
 - `docs/testing-guide.md` says how to test each phase.
 - `README.md` has a run guide at the top, above the course notes.
 
@@ -41,6 +44,8 @@ The one raw SQL line for the foreign-key setting is approved, the four spec deci
 - Node here is 22.14, and the stack asks for 24 or later. The frontend tests use jsdom 27 for that reason.
 - Only Windows has been tested.
 - White text on Cerulean (3.96:1) and Raspberry (3.62:1), and Cerulean and Raspberry small text on white, are under 4.5:1. The product owner decided to keep the brand colors as they are.
-- A few end-to-end tests (for example the late-deal drag on the Pipeline) fail now and then in a full run and pass when run again.
+- Some end-to-end tests failed now and then in earlier full runs. Two causes were found and fixed (a drag loop on the Pipeline and a request for a just-deleted record). The last full `npm test` after the review fixes passed: 128 backend, 153 frontend and 63 end-to-end tests.
+- The reference images in `e2e/baseline/` were taken on Windows with Chrome. Other systems will probably need their own.
+- The backend has no login and no Host header check, so it is meant for one person on their own computer.
 
 Next: nothing planned. The MVP is complete and waiting for the product owner's sign-off.

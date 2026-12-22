@@ -2,7 +2,7 @@
 with dataclasses.replace, so an invalid record can't exist."""
 
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from enum import StrEnum
 
 from backend.app.domain.errors import ValidationFailed
@@ -116,6 +116,9 @@ class Activity:
             errors["description"] = "Enter a description."
         if (self.contact_id is None) == (self.deal_id is None):
             errors["contact_id"] = "Log an activity on a contact or on a deal, not both."
-        if self.follow_up_date is not None and self.follow_up_date < self.occurred_at.date():
+        # occurred_at is in UTC but the follow-up is a calendar date the person chose where they are. The two can be
+        # a day apart (21:00 on 15 June in New York is 16 June in UTC), so a follow-up one day earlier is allowed.
+        # The form checks the exact local day before it sends anything.
+        if self.follow_up_date is not None and self.follow_up_date < self.occurred_at.date() - timedelta(days=1):
             errors["follow_up_date"] = "The follow-up can't be before the activity."
         _check(errors)

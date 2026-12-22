@@ -7,11 +7,11 @@ import { expect, test } from './fixtures';
 const SCREENS = [
   { name: 'dashboard', path: '/', heading: 'Dashboard' },
   { name: 'organizations', path: '/organizations', heading: 'Organizations' },
-  { name: 'organization', path: '/organizations/1', heading: /.+/ },
+  { name: 'organization', path: '/organizations/1', heading: 'Northwind Logistics' },
   { name: 'contacts', path: '/contacts', heading: 'Contacts' },
   { name: 'contact', path: '/contacts/1', heading: 'Dana Whitfield' },
   { name: 'deals', path: '/deals', heading: 'Deals' },
-  { name: 'deal', path: '/deals/1', heading: /.+/ },
+  { name: 'deal', path: '/deals/1', heading: 'Site photo archive' },
   { name: 'pipeline', path: '/pipeline', heading: 'Pipeline' },
 ];
 const WIDTHS = [1280, 1440];
@@ -76,9 +76,9 @@ test.describe('error state', () => {
 
 test.describe('breadcrumbs', () => {
   for (const [list, path, heading] of [
-    ['Organizations', '/organizations/1', /.+/],
+    ['Organizations', '/organizations/1', 'Northwind Logistics'],
     ['Contacts', '/contacts/1', 'Dana Whitfield'],
-    ['Deals', '/deals/1', /.+/],
+    ['Deals', '/deals/1', 'Site photo archive'],
   ] as const) {
     test(`${path} has a breadcrumb back to ${list}`, async ({ page }) => {
       await page.goto(path);

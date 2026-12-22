@@ -71,11 +71,35 @@ def test_a_follow_up_before_the_activity_is_refused(client: TestClient, contact:
     response = client.post(
         "/api/activities",
         json={"type": "note", "description": "x", "contact_id": contact["id"], "occurred_at": "2026-06-10T09:00:00Z",
-              "follow_up_date": "2026-06-09"},
+              "follow_up_date": "2026-06-08"},
     )
 
     assert response.status_code == 422
     assert "follow_up_date" in response.json()["errors"]
+
+
+def test_a_follow_up_on_the_local_day_before_the_utc_day_is_accepted(client: TestClient, contact: dict) -> None:
+    # 21:00 on 9 June in New York is 01:00 on 10 June in UTC. A follow-up for "today" is 9 June.
+    response = client.post(
+        "/api/activities",
+        json={"type": "call", "description": "x", "contact_id": contact["id"], "occurred_at": "2026-06-10T01:00:00Z",
+              "follow_up_date": "2026-06-09"},
+    )
+
+    assert response.status_code == 201
+
+
+def test_marking_done_is_not_blocked_by_the_follow_up_rule(client: TestClient, contact: dict) -> None:
+    created = client.post(
+        "/api/activities",
+        json={"type": "call", "description": "x", "contact_id": contact["id"], "occurred_at": "2026-06-10T01:00:00Z",
+              "follow_up_date": "2026-06-09"},
+    ).json()
+
+    response = client.patch(f"/api/activities/{created['id']}", json={"done": True})
+
+    assert response.status_code == 200
+    assert response.json()["done"] is True
 
 
 def test_timeline_is_newest_first(client: TestClient, contact: dict) -> None:

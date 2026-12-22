@@ -4,7 +4,7 @@ This plan turns `docs/spec.md` into work in order. It follows mockup 1 for the l
 
 ## Files that change
 
-All paths are relative to the repo root. Nothing outside this list changes. `README.md` stays as it is: it is the course's own guide, and it has an uncommitted edit that isn't part of this work.
+All paths are relative to the repo root. Nothing outside this list changes. `README.md` keeps the course's own notes at the bottom. At the product owner's request it also has a run guide at the top and a section on the steps of this project (added after the plan was approved).
 
 ### Existing files
 
@@ -117,6 +117,10 @@ Done when: the figures match the data, marking a deal Won or adding a follow-up 
 Check each screen against mockup 1 and the brand, measure the contrast of the white-on-Cerulean and white-on-Raspberry labels, confirm the app works with the network off, fill in empty and error states, finish the run instructions in `docs/STATUS.md`, run every test, then use the app end to end in Chrome with a screenshot of each screen.
 Done when: `npm test` passes, the console shows no errors on any screen, every screen works at 1280 and 1440 px wide, and you have looked at the screens and approved them. (SC 1, SC 7, SC 8; G2, S4, L1 to L3)
 
+**After Phase 8: additions** (B1 to B4, X1 in `docs/spec.md`)
+Breadcrumbs, colour on the list pages, the Dashboard and Pipeline look changes, and the fixed-date reference screenshots were added after sign-off at the product owner's request. New files: `Breadcrumbs.tsx`, `Avatar.tsx`, `StatTiles.tsx`, `e2e/today.ts`, `e2e/baseline/`. Changed: `Panel.tsx` (`PageHeader` takes crumbs and a badge), the three list and detail pages, the Dashboard and Pipeline components, `backend/app/clock.py`, the Playwright config and fixtures.
+Done when: breadcrumbs link back to each list, the screens match their reference images, and `npm test` passes. (B1 to B4, X1)
+
 ## Risks
 
 Items marked **Decided** have your answer. The rest are things I will handle and watch.
@@ -141,7 +145,7 @@ Items marked **Decided** have your answer. The rest are things I will handle and
 
 9. **Chrome for the end-to-end tests.** Chrome is installed at `C:\Program Files (x86)\Google\Chrome\Application\`. Playwright's `channel: 'chrome'` should find it. If it doesn't, I will point the config at that path.
 
-10. **Contrast of white text on Cerulean and Raspberry.** My estimate is about 4 to 1, under the 4.5 target for small text. I use only bold labels of 14 px or more on them and will measure the final colors in Phase 8. If they fail, the fix is a slightly darker shade, which departs from the brand and needs your approval.
+10. **Contrast of white text on Cerulean and Raspberry.** My estimate is about 4 to 1, under the 4.5 target for small text. I use only bold labels of 14 px or more on them and will measure the final colors in Phase 8. If they fail, the fix is a slightly darker shade, which departs from the brand and needs your approval. **Decided:** measured at 3.96:1 (white on Cerulean) and 3.62:1 (white on Raspberry). The product owner chose to keep the brand colors as they are.
 
 11. **"Visually stunning" can't be tested.** Tests check that the charts show the right data, not that they look good. Mockup 1 is the reference, and Phase 7 and Phase 8 each end with you looking at the screens.
 
@@ -165,14 +169,14 @@ Each test uses a temporary database and a fixed "today".
 |---|---|
 | `test_migrations.py` | A new database upgrades to the latest version and every table, constraint and index matches `tables.py` (a table change with no migration fails the test). Upgrade, downgrade, upgrade works. Existing rows survive an upgrade. A backup copy is made before a pending migration runs on an existing database, and none is made when there is nothing to apply. A database that already has a version table isn't treated as new, so it isn't seeded again. |
 | `test_pipeline_rules.py` | The pure reorder function for the top, middle, bottom, the same place and an empty column, with no gaps or ties. Expected revenue against every case in `shared/expected-revenue-cases.json`, including fractional amounts and the round-half-up edge. Each stage's usual probability and open or closed status. |
-| `test_db.py` | Foreign keys are on. Deleting an organization removes its contacts, deals and activities. Deleting a contact clears `contact_id` on its deals and removes its activities. Deleting a deal removes its activities. |
-| `test_validation.py` | Every rule is called through the services, with no web layer. Entities: empty or blank name, probability below 0 and above 100, negative value, unknown stage, status or type, an activity with both or neither of contact and deal, a follow-up before the activity. Services: an organization, contact or deal that doesn't exist, a contact from another organization on a deal, a change of organization that would break that rule, editing or deleting a stage-change entry, and a move index outside the column. Each gives the right error (`ValidationFailed` with a message per field, `NotFound` or `Conflict`) and changes nothing in the database. The seed data passes the same rules. |
-| `test_organizations.py` | Create, read, update and delete. Name is required. List shows contact and deal counts. Delete-impact counts are exact. |
-| `test_contacts.py` | Create, read, update, delete. Status must be lead, qualified or customer. Organization is required. Filter by status. Delete-impact counts. |
-| `test_deals.py` | Create, read, update, delete. Value is 0 or more, probability 0 to 100. A main contact from another organization is refused with a plain message. Changing a contact's or deal's organization that would break the rule is refused. A new deal starts at the top of its stage with the stage's probability. |
-| `test_stage_moves.py` | Move to another column sets the stage, the probability and the position. A hand-set probability survives a move within the same column and is replaced on a stage change. Moving to Won or Lost sets the close date to today. Positions have no gaps or ties in both columns after any move. A move to the top, middle, bottom and the same place works. A move adds a "Moved from X to Y" entry, and a move within a column adds none. A bad stage or index is refused. Editing the stage through the update call behaves the same as a move. |
-| `test_activities.py` | Log a note, call and email with and without a follow-up. Edit, delete and mark done. Stage-change entries cannot be edited or deleted (409). A contact's timeline includes its own entries and its deals' entries, newest first. A deal's timeline has only its own. An entry must have exactly one of contact or deal. |
-| `test_dashboard.py` | On a small known data set: open pipeline value, expected revenue, revenue won this month, overdue count, the six monthly figures including zero months, the funnel values with Lost left out, the follow-up list order and its 14-day edge, done follow-ups left out, and the 10 latest activities. Marking a deal Won changes the figures. |
+| `test_migrations.py` | Foreign keys are on. Deleting an organization removes its contacts, deals and activities. Deleting a contact clears `contact_id` on its deals and removes its activities. Deleting a deal removes its activities. |
+| `test_domain.py` | Every rule is called through the services, with no web layer. Entities: empty or blank name, probability below 0 and above 100, negative value, unknown stage, status or type, an activity with both or neither of contact and deal, a follow-up before the activity. Services: an organization, contact or deal that doesn't exist, a contact from another organization on a deal, a change of organization that would break that rule, editing or deleting a stage-change entry, and a move index outside the column. Each gives the right error (`ValidationFailed` with a message per field, `NotFound` or `Conflict`) and changes nothing in the database. The seed data passes the same rules. |
+| `test_organizations_api.py` | Create, read, update and delete. Name is required. List shows contact and deal counts. Delete-impact counts are exact. |
+| `test_contacts_api.py` | Create, read, update, delete. Status must be lead, qualified or customer. Organization is required. Filter by status. Delete-impact counts. |
+| `test_deals_api.py` | Create, read, update, delete. Value is 0 or more, probability 0 to 100. A main contact from another organization is refused with a plain message. Changing a contact's or deal's organization that would break the rule is refused. A new deal starts at the top of its stage with the stage's probability. |
+| `test_move_api.py`, `test_pipeline_rules.py` | Move to another column sets the stage, the probability and the position. A hand-set probability survives a move within the same column and is replaced on a stage change. Moving to Won or Lost sets the close date to today. Positions have no gaps or ties in both columns after any move. A move to the top, middle, bottom and the same place works. A move adds a "Moved from X to Y" entry, and a move within a column adds none. A bad stage or index is refused. Editing the stage through the update call behaves the same as a move. |
+| `test_activities_api.py` | Log a note, call and email with and without a follow-up. Edit, delete and mark done. Stage-change entries cannot be edited or deleted (409). A contact's timeline includes its own entries and its deals' entries, newest first. A deal's timeline has only its own. An entry must have exactly one of contact or deal. |
+| `test_dashboard_api.py` | On a small known data set: open pipeline value, expected revenue, revenue won this month, overdue count, the six monthly figures including zero months, the funnel values with Lost left out, the follow-up list order and its 14-day edge, done follow-ups left out, and the 10 latest activities. Marking a deal Won changes the figures. |
 | `test_seed.py` | Counts are 8 organizations, 20 contacts (6, 7 and 7 by status), 31 deals (4, 4, 4, 3, 12, 4 by stage) and about 40 activities. 3 open deals are late. At least 5 follow-ups are due in 14 days, at least 3 overdue and some done. Each of the last 6 months has at least one won deal and some won revenue. Running the seed twice gives the same counts. A date other than today gives the same shape. |
 | `test_api.py` | Each route through the test client: status codes, 404 for a missing record, 409 for a blocked action, 422 with `{"errors": {"field": "message"}}` for bad input and for input that fails an entity or service rule, and that the app only binds to `127.0.0.1`. |
 
@@ -199,18 +203,18 @@ Each test uses a temporary database and a fixed "today".
 
 ### End-to-end tests (Playwright in Chrome)
 
-The suite starts the backend and frontend itself with a test database seeded for a fixed date. Every test fails on any console error, and each screen is screenshotted. Each file is written in the phase where its feature lands: `start.spec.ts` in Phase 3 and extended in Phase 8, `organizations`, `contacts`, `deals` and `persistence` in Phase 4, `activities` in Phase 5, `pipeline` in Phase 6, `dashboard` in Phase 7 and `screens` in Phase 8. `docs/plan-traceability.md` maps every spec ID to its phases and tests.
+The suite starts the backend and frontend itself with a test database seeded for a fixed date. Every test fails on any console error, and each screen is screenshotted. Each file is written in the phase where its feature lands: `smoke.spec.ts` in Phase 3 and extended in Phase 8, `organizations`, `contacts`, `deals` and `persistence` in Phase 4, `activities` in Phase 5, `pipeline` in Phase 6, `dashboard` in Phase 7 and `screens` in Phase 8. `docs/plan-traceability.md` maps every spec ID to its phases and tests.
 
 | File | Success criterion | Steps |
 |---|---|---|
-| `start.spec.ts` | SC 1 | Open the app and land on the dashboard. Visit all five sections and see data on each. Block every request that isn't to the local app and check that nothing fails and the fonts still load. |
-| `organizations.spec.ts` | SC 2, 3 | Try to add one with no name and see the backend's message next to the Name field. Add an organization. Search for it. Sort by name both ways. Edit it. Delete one with contacts and deals: the confirmation lists the counts, cancelling changes nothing, confirming removes the organization, its contacts and its deals. Open one and see its contacts and deals. Reload and check. |
-| `contacts.spec.ts` | SC 2, 3 | Add a lead, a qualified contact and a customer. Filter by each status, and with search at the same time. Sort. Edit. Delete a contact who is a main contact: the deal stays and shows no contact. Open a contact and see the organization link and deals. |
-| `deals.spec.ts` | SC 2, 3, 4 | Add a deal. The contact choice shows only people at the chosen organization. Search and sort by value and close date. Edit the stage and see the probability change. A deal with a past close date shows Late, and a Won one doesn't. Delete with confirmation. |
+| `smoke.spec.ts` | SC 1 | Open the app and land on the dashboard. Visit all five sections and see data on each. Block every request that isn't to the local app and check that nothing fails and the fonts still load. |
+| `records.spec.ts` | SC 2, 3 | Try to add one with no name and see the backend's message next to the Name field. Add an organization. Search for it. Sort by name both ways. Edit it. Delete one with contacts and deals: the confirmation lists the counts, cancelling changes nothing, confirming removes the organization, its contacts and its deals. Open one and see its contacts and deals. Reload and check. |
+| `records.spec.ts` | SC 2, 3 | Add a lead, a qualified contact and a customer. Filter by each status, and with search at the same time. Sort. Edit. Delete a contact who is a main contact: the deal stays and shows no contact. Open a contact and see the organization link and deals. |
+| `records.spec.ts` | SC 2, 3, 4 | Add a deal. The contact choice shows only people at the chosen organization. Search and sort by value and close date. Edit the stage and see the probability change. A deal with a past close date shows Late, and a Won one doesn't. Delete with confirmation. |
 | `activities.spec.ts` | SC 5 | Log a call with a follow-up on a deal and a note on a contact. Both show newest first. Edit and delete one. Change a deal's stage and see the "Moved from…" entry with no edit or delete button. The contact's timeline shows its deals' entries. |
 | `pipeline.spec.ts` | SC 4 | Drag a card to another column: stage, probability and totals change at once, and the deals table shows both. Drag a card higher and lower in its own column. Reload and check the order stayed. Drag to Won and see the stage-change entry and the close date. Add a deal in a column: it starts at that stage, at the top. Late cards show the label. Move a card with the keyboard. Force a server error and check the card goes back and a message shows. |
 | `dashboard.spec.ts` | SC 6, 7 | Figures equal the values computed from the seed. The line chart, bar chart and funnel are on the page. Mark a deal Won and check the tiles and charts change. Add a follow-up and check it appears, then mark it done and check it leaves and the overdue count drops. |
-| `persistence.spec.ts` | SC 2 | Make a change, stop and restart the servers, and check the change is still there. Run `npm run seed` and check the sample data is back. |
+| `records.spec.ts`, `pipeline.spec.ts` | SC 2 | Make a change, stop and restart the servers, and check the change is still there. Run `npm run seed` and check the sample data is back. |
 | `screens.spec.ts` | SC 7, 8 | Visit every screen at 1440 px and at 1280 px wide and save a screenshot of each. Check the page doesn't scroll sideways (the pipeline board may scroll inside itself at 1280 px), that each screen has a visible heading, and that an empty search shows the empty state. |
 
 ### Checks by hand (SC 7 and SC 8)
@@ -226,11 +230,11 @@ Tests can't judge these, so before sign-off I will use the app in Chrome and giv
 
 | SC | Where it is proved |
 |---|---|
-| 1 | `start.spec.ts`, `test_seed.py`, manual check |
-| 2 | `organizations.spec.ts`, `contacts.spec.ts`, `deals.spec.ts`, `persistence.spec.ts`, `test_db.py` and the record tests |
-| 3 | `contacts.spec.ts`, `organizations.spec.ts`, `deals.spec.ts` |
-| 4 | `pipeline.spec.ts`, `test_stage_moves.py`, `move.test.ts`, `board.test.ts` |
-| 5 | `activities.spec.ts`, `test_activities.py`, `Timeline.test.tsx` |
-| 6 | `dashboard.spec.ts`, `test_dashboard.py` |
+| 1 | `smoke.spec.ts`, `test_seed.py`, manual check |
+| 2 | `records.spec.ts`, `pipeline.spec.ts`, `test_migrations.py` and the record tests |
+| 3 | `records.spec.ts` |
+| 4 | `pipeline.spec.ts`, `test_move_api.py`, `test_pipeline_rules.py`, `board.test.ts`, `board.test.ts` |
+| 5 | `activities.spec.ts`, `test_activities_api.py`, `Timeline.test.tsx` |
+| 6 | `dashboard.spec.ts`, `test_dashboard_api.py` |
 | 7 | `screens.spec.ts`, `dashboard.spec.ts`, and your review of the screens |
 | 8 | The manual check above, plus every test passing and no console errors |

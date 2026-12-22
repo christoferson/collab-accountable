@@ -30,7 +30,7 @@ def client(database_url: str, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestC
     # A new test database starts empty. test_seed.py covers the sample data.
     monkeypatch.setenv("ACCOUNTABLE_SEED", "0")
     # The context manager runs startup, which migrates the temporary database.
-    with TestClient(create_app(database_url)) as test_client:
+    with TestClient(create_app(database_url), base_url="http://127.0.0.1") as test_client:
         yield test_client
 
 

@@ -18,18 +18,18 @@ def _seeded(database_url: str, today: date = TODAY) -> TestClient:
     with engine.begin() as conn:
         seed_database(conn, today)
     engine.dispose()
-    return TestClient(create_app(database_url))
+    return TestClient(create_app(database_url), base_url="http://127.0.0.1")
 
 
 def test_a_new_database_is_filled_with_sample_data(database_url: str) -> None:
-    with TestClient(create_app(database_url)) as client:  # seeding is on by default
+    with TestClient(create_app(database_url), base_url="http://127.0.0.1") as client:  # seeding is on by default
         assert len(client.get("/api/organizations").json()) == 8
 
 
 def test_an_existing_database_is_not_reseeded(database_url: str) -> None:
-    with TestClient(create_app(database_url)) as first:
+    with TestClient(create_app(database_url), base_url="http://127.0.0.1") as first:
         first.delete("/api/organizations/1")
-    with TestClient(create_app(database_url)) as second:
+    with TestClient(create_app(database_url), base_url="http://127.0.0.1") as second:
         assert len(second.get("/api/organizations").json()) == 7
 
 

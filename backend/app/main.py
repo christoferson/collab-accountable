@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from backend.app import clock, config
 from backend.app.db.engine import make_engine
@@ -71,6 +72,9 @@ def create_app(database_url: str | None = None) -> FastAPI:
         engine.dispose()
 
     app = FastAPI(title="Accountable", lifespan=lifespan)
+    # The app has no login and listens on this computer only. Refusing any other Host header also stops a web page
+    # from reaching it through a name that an attacker points at 127.0.0.1 (DNS rebinding).
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
     _register_error_handlers(app)
     app.include_router(health.router, prefix="/api")
     app.include_router(organizations.router, prefix="/api")

@@ -85,7 +85,9 @@ def test_an_activity_has_exactly_one_of_contact_and_deal() -> None:
 
 def test_a_follow_up_can_not_be_before_the_activity() -> None:
     with pytest.raises(ValidationFailed) as error:
-        _activity(follow_up_date=date(2026, 3, 9))
+        _activity(follow_up_date=date(2026, 3, 8))
 
     assert "follow_up_date" in error.value.errors
     assert _activity(follow_up_date=date(2026, 3, 10)).follow_up_date == date(2026, 3, 10)
+    # One day earlier is allowed, because the UTC day can be a day ahead of the day the person is in.
+    assert _activity(follow_up_date=date(2026, 3, 9)).follow_up_date == date(2026, 3, 9)
