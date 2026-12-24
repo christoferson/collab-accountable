@@ -2,7 +2,7 @@
 
 Each phase has two parts: the automated tests, and a short manual check you do yourself in Chrome. Phases 0 to 2 are backend work, so their manual checks use the API page rather than screens. Screens start in Phase 3.
 
-The steps for phases not yet built come from `docs/plan.md` and may be adjusted when the phase is built. This guide is updated as each phase is finished.
+The steps for phases not yet built come from `docs/changes/mvp/plan.md` and may be adjusted when the phase is built. This guide is updated as each phase is finished.
 
 ## Before you start
 

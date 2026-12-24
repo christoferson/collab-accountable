@@ -1,4 +1,4 @@
-All phases (0 to 8) of `docs/plan.md` are done. The app starts and shows the brand page, with "Backend connected" from the backend's health check. The backend can create, edit and delete organizations, contacts and deals, move deals between stages, log activities and follow-ups, and work out the dashboard figures. A new database is filled with sample data. The app has its shell, the shared pieces, and the organization, contact and deal screens (lists, forms, delete confirmations and detail pages). Contact and deal pages have timelines where you can log, edit, delete and mark done activities. The Pipeline board lets you drag deals between and within columns with the mouse or keyboard. The Dashboard shows four figures, a revenue line chart, a deals bar chart, the pipeline funnel, follow-ups that can be marked done, and recent activity. `docs/testing-guide.md` says how to check each phase.
+All phases (0 to 8) of `docs/changes/mvp/plan.md` are done. The app starts and shows the brand page, with "Backend connected" from the backend's health check. The backend can create, edit and delete organizations, contacts and deals, move deals between stages, log activities and follow-ups, and work out the dashboard figures. A new database is filled with sample data. The app has its shell, the shared pieces, and the organization, contact and deal screens (lists, forms, delete confirmations and detail pages). Contact and deal pages have timelines where you can log, edit, delete and mark done activities. The Pipeline board lets you drag deals between and within columns with the mouse or keyboard. The Dashboard shows four figures, a revenue line chart, a deals bar chart, the pipeline funnel, follow-ups that can be marked done, and recent activity. `docs/testing-guide.md` says how to check each phase.
 
 ## How to run
 
@@ -15,10 +15,10 @@ You need Node.js 22.12 or later, uv and Google Chrome.
 ## Done
 
 - `.gitignore` covers both Python and Node.
-- `docs/intent.md` is written, updated after an interview and reviewed and approved by the product owner.
+- `docs/changes/mvp/intent.md` is written, updated after an interview and reviewed and approved by the product owner.
 - `docs/spec.md` has the requirements and design for the MVP, and is reviewed and approved by the product owner.
 - `docs/mockups/` has three mockups of the dashboard and pipeline. The product owner chose mockup 1 (`mockup-1-calm.html`) as the design to build from.
-- `docs/plan.md` has the files that change, the order of work in nine phases, the risks and the proof (tests), and is reviewed and approved by the product owner. `docs/plan-traceability.md` maps every spec ID to its phase and tests.
+- `docs/changes/mvp/plan.md` has the files that change, the order of work in nine phases, the risks and the proof (tests), and is reviewed and approved by the product owner. `docs/plan-traceability.md` maps every spec ID to its phase and tests.
 - Fonts and colors are defined by the brand skill (Instrument Sans, Instrument Serif, JetBrains Mono).
 - Phase 0: the backend (FastAPI, SQLite, Alembic with an empty first state), the frontend (React, Vite, Tailwind with the brand tokens), the shared stage list, `npm run dev`, and all four test layers passing in `npm test`.
 - Phase 1: the database tables, constraints and first migration; the entities and their rules; repositories and services for organizations, contacts and deals with validation, delete counts and the delete rules; the 422, 404 and 409 error responses; the sample data and `npm run seed`. A new deal starts at its stage's usual probability. Editing a deal can't change its stage yet (Phase 2).
@@ -34,6 +34,7 @@ You need Node.js 22.12 or later, uv and Google Chrome.
 - Review fixes: a copy of the database is made (`<name>.bak`) before a pending migration, and a failed migration stops with a plain message; the follow-up date rule allows one day of slack for the UTC date; the drag loop on the Pipeline and a refetch of a just-deleted record were fixed.
 - `docs/testing-guide.md` says how to test each phase.
 - `README.md` has a run guide at the top, above the course notes.
+- The docs are organized for future changes: `docs/spec.md` describes the whole product as it stands, each change has its `intent.md` and `plan.md` in `docs/changes/<branch name>/` (the MVP's are in `docs/changes/mvp/`), and `docs/REVIEW.md` flags code the spec doesn't describe.
 
 ## Decisions made while planning
 

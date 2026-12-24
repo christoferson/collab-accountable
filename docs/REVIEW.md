@@ -11,6 +11,7 @@ Make a separate pass over every change for each of these:
 - **Bugs:** the code does what it's meant to, including when something goes wrong. Check edge cases, error handling, concurrency, and callers of anything whose behavior changed.
 - **Security:** no secrets or personal data are exposed, including in logs and error messages, and nobody can do what they shouldn't. Check input validation, permission checks and new dependencies.
 - **Matches spec.md and plan.md:** the change does what those documents say, with nothing missing and nothing extra. If the documents are missing, unclear or contradict each other, report that instead of guessing.
+- **Undescribed code:** flag any code that does something spec.md doesn't describe, even if plan.md calls for it.
 - **Tests:** new or changed behavior is covered by tests that would fail if the behavior broke. No test was removed, skipped or weakened without a stated reason.
 
 ## Important

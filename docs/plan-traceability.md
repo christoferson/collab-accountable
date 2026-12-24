@@ -1,6 +1,6 @@
 # Plan traceability
 
-This table lists every requirement ID in `docs/spec.md` (53 in all, plus the five additions B1 to B4 and X1 at the end) and the phase of `docs/plan.md` that delivers it. Where a requirement has a backend part and a screen part, both phases are listed. "Tests" names the files from the Proof section of the plan.
+This table lists every requirement ID in `docs/spec.md` (53 in all, plus the five additions B1 to B4 and X1 at the end) and the phase of `docs/changes/mvp/plan.md` that delivers it. Where a requirement has a backend part and a screen part, both phases are listed. "Tests" names the files from the Proof section of the plan.
 
 Phases: 0 Skeleton and tooling, 1 Data and records (backend), 2 Stage changes, activities and dashboard (backend), 3 App shell and shared pieces, 4 Organizations, contacts and deals screens, 5 Activities and timelines, 6 Pipeline board, 7 Dashboard, 8 Polish and sign-off.
 
@@ -70,12 +70,12 @@ Phases: 0 Skeleton and tooling, 1 Data and records (backend), 2 Stage changes, a
 ## How this was checked
 
 1. I read all 53 requirement IDs out of the tables in `docs/spec.md` with a script, so none was picked by eye.
-2. The same script read the "Done when" lines of each phase in `docs/plan.md` and expanded ranges such as "T1 to T5". Every ID was cited by at least one phase.
-3. A citation shows an ID is mentioned, not that all of it is delivered. I went through each ID and asked whether it has a screen part as well as a backend part. That found gaps in the first version of the plan, listed below, and I fixed them in `docs/plan.md`.
+2. The same script read the "Done when" lines of each phase in `docs/changes/mvp/plan.md` and expanded ranges such as "T1 to T5". Every ID was cited by at least one phase.
+3. A citation shows an ID is mentioned, not that all of it is delivered. I went through each ID and asked whether it has a screen part as well as a backend part. That found gaps in the first version of the plan, listed below, and I fixed them in `docs/changes/mvp/plan.md`.
 
 ## Gaps found and fixed in the plan
 
-| Gap | Fix in `docs/plan.md` |
+| Gap | Fix in `docs/changes/mvp/plan.md` |
 |---|---|
 | O1, C1 and D1 were cited only in Phase 1, but their forms are built in Phase 4. | Phase 4 now cites O1, O3, C1, C4, D1 and D8 and says the forms and delete confirmations show the Phase 1 rules. |
 | D2, D3, D4 and D7 were cited only in Phase 2, but the add-in-column, drag and card label are built in Phase 6. | Phase 6 now cites them. Phase 4 cites D1 to D6 for the deal form and table. |

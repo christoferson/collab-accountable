@@ -1,6 +1,6 @@
 # Plan: building the Accountable MVP
 
-This plan turns `docs/spec.md` into work in order. It follows mockup 1 for the look. No code is written yet. IDs such as G1, D3 and P2 are the requirement IDs from the spec, and SC 1 to 8 are the success criteria in `docs/intent.md`.
+This plan turns `docs/spec.md` into work in order. It follows mockup 1 for the look. No code is written yet. IDs such as G1, D3 and P2 are the requirement IDs from the spec, and SC 1 to 8 are the success criteria in `docs/changes/mvp/intent.md`.
 
 ## Files that change
 
