@@ -8,6 +8,7 @@ Read `docs/spec.md` first: it describes the whole product as it stands today. Wh
 
 - `docs/spec.md`: the product
 - `docs/TECH_STACK.md`: the stack
+- `docs/STANDARDS.md`: the code standards to follow
 - `docs/STATUS.md`: what's done so far
 
 Update `docs/STATUS.md` when you finish a piece of work

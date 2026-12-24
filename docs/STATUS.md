@@ -35,6 +35,7 @@ You need Node.js 22.12 or later, uv and Google Chrome.
 - `docs/testing-guide.md` says how to test each phase.
 - `README.md` has a run guide at the top, above the course notes.
 - The docs are organized for future changes: `docs/spec.md` describes the whole product as it stands, each change has its `intent.md` and `plan.md` in `docs/changes/<branch name>/` (the MVP's are in `docs/changes/mvp/`), and `docs/REVIEW.md` flags code the spec doesn't describe.
+- `docs/STANDARDS.md` has the code standards. `AGENTS.md` points to it, and `docs/REVIEW.md` checks changes against it.
 
 ## Decisions made while planning
 
