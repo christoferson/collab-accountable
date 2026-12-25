@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # gitleaks reads the whole history
+
+      - name: Install gitleaks
+        env:
+          VERSION: '8.30.1'
+        run: |
+          cd "$RUNNER_TEMP"
+          release="https://github.com/gitleaks/gitleaks/releases/download/v$VERSION"
+          curl -sSfLO "$release/gitleaks_${VERSION}_linux_x64.tar.gz"
+          curl -sSfLO "$release/gitleaks_${VERSION}_checksums.txt"
+          sha256sum --check --ignore-missing "gitleaks_${VERSION}_checksums.txt"
+          sudo tar -xzf "gitleaks_${VERSION}_linux_x64.tar.gz" -C /usr/local/bin gitleaks
+
+      - name: Scan for secrets first
+        run: gitleaks git --redact --no-banner .
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: latest
+
+      - name: Install packages
+        run: |
+          npm ci
+          uv sync
+
+      # The committed images were taken on Windows. Until Linux ones replace them, take them here and upload them.
+      # To adopt them: copy the artifact's PNGs into e2e/baseline, add an empty e2e/baseline/LINUX, and commit.
+      - name: Take Linux reference images
+        if: hashFiles('e2e/baseline/LINUX') == ''
+        run: |
+          npm run test:e2e:update -- --update-snapshots=all
+          echo "::warning::Screens were not compared. Commit the linux-baseline images to turn the comparison on."
+
+      - name: Upload Linux reference images
+        if: hashFiles('e2e/baseline/LINUX') == ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: linux-baseline
+          path: e2e/baseline/*.png
+
+      - name: Check
+        run: npm run check
+
+      # The tests print their report to the log; this holds the screenshots and details of each failure.
+      - name: Upload the Playwright results
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: test-results/
+          if-no-files-found: ignore
