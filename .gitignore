@@ -73,3 +73,6 @@ coverage/
 *.log
 .DS_Store
 Thumbs.db
+
+# Course material, kept locally and not part of this project
+/course/
