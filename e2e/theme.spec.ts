@@ -48,6 +48,7 @@ test.describe('before the app starts', () => {
 
     await expect(page.getByRole('switch')).toHaveCount(0);
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(4, 35, 46)');
   });
 });
 
@@ -76,4 +77,16 @@ test('the Lost chip is Midnight in light mode and slate grey in dark mode', asyn
   await page.getByRole('switch', { name: 'Dark mode' }).click();
 
   await expect(chip).toHaveCSS('background-color', 'rgb(74, 102, 114)');
+});
+
+test('in dark mode, a lifted pipeline card casts a dark shadow', async ({ page }) => {
+  await page.goto('/pipeline');
+  await page.getByRole('switch', { name: 'Dark mode' }).click();
+  const column = page.getByRole('region', { name: 'New' });
+
+  await column.getByRole('button').filter({ hasText: 'Warehouse scheduling pilot' }).focus();
+  await page.keyboard.press('Space');
+
+  await expect(page.locator('[class*="shadow-lifted"]')).toHaveCSS('box-shadow', /rgba\(0, 0, 0, 0\.7\)/);
+  await page.keyboard.press('Escape');
 });

@@ -10,8 +10,8 @@ const sources = import.meta.glob<string>(
   },
 );
 
-/** A hex color, a solid white surface or a per-mode override. `bg-white/20` on a brand fill is fine. */
-const STRAY_COLOR = /#(?:[0-9a-f]{3}){1,2}\b|\bbg-white(?![/\w-])|\bdark:/i;
+/** A hex, rgb or hsl color, a solid white surface or a per-mode override. `bg-white/20` on a brand fill is fine. */
+const STRAY_COLOR = /#(?:[0-9a-f]{3}){1,2}\b|(?:rgb|hsl)a?\(|\bbg-white(?![/\w-])|\bdark:/i;
 
 describe('colors', () => {
   it('are only defined as tokens, never in a component', () => {

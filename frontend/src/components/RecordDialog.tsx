@@ -18,7 +18,7 @@ interface RecordDialogProps {
 
 const overlay = 'fixed inset-0 bg-backdrop/40';
 const content =
-  'fixed top-1/2 left-1/2 max-h-[90vh] w-[min(560px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-panel bg-panel p-6 shadow-[0_20px_60px_rgb(7_59_76/0.3)]';
+  'fixed top-1/2 left-1/2 max-h-[90vh] w-[min(560px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-panel bg-panel p-6 shadow-dialog';
 
 /**
  * A centered dialog holding a form, on a dimmed backdrop. It opens with the cursor in the field marked

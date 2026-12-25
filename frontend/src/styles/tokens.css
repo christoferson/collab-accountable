@@ -29,6 +29,10 @@
   --color-chart-cursor: rgb(7 59 76 / 0.05);
   --color-chart-cursor-edge: #cccccc;
   --color-note-tint: #cdd8db;
+  --color-shadow-panel: rgb(7 59 76 / 0.05);
+  --color-shadow-card: rgb(7 59 76 / 0.06);
+  --color-shadow-lifted: rgb(7 59 76 / 0.22);
+  --color-shadow-dialog: rgb(7 59 76 / 0.3);
 
   --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
   --font-serif: 'Instrument Serif', Georgia, serif;
@@ -38,7 +42,11 @@
   --radius-card: 12px;
   --radius-control: 8px;
 
-  --shadow-panel: 0 1px 2px rgb(7 59 76 / 0.05), 0 4px 16px rgb(7 59 76 / 0.05);
+  /* A shadow's color is a token of its own, so that dark mode can change it. */
+  --shadow-panel: 0 1px 2px var(--color-shadow-panel), 0 4px 16px var(--color-shadow-panel);
+  --shadow-card: 0 1px 2px var(--color-shadow-card);
+  --shadow-lifted: 0 14px 30px var(--color-shadow-lifted);
+  --shadow-dialog: 0 20px 60px var(--color-shadow-dialog);
 }
 
 @layer base {
@@ -74,6 +82,10 @@
   --color-chart-cursor: rgb(205 216 219 / 0.08);
   --color-chart-cursor-edge: transparent;
   --color-note-tint: #1f4654;
+  --color-shadow-panel: rgb(0 0 0 / 0.4);
+  --color-shadow-card: rgb(0 0 0 / 0.4);
+  --color-shadow-lifted: rgb(0 0 0 / 0.7);
+  --color-shadow-dialog: rgb(0 0 0 / 0.6);
 
   /* The browser's own placeholder color is too faint on a dark box. */
   ::placeholder {
