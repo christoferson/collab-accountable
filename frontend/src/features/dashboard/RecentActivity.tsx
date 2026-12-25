@@ -6,7 +6,7 @@ import type { FollowUp } from './api';
 
 const ICONS = { note: StickyNote, call: Phone, email: Mail, stage_change: ArrowRightLeft } as const;
 const TONES = {
-  note: 'bg-sea-mist/60',
+  note: 'bg-note-tint/60',
   call: 'bg-cerulean/15',
   email: 'bg-marigold/25',
   stage_change: 'bg-sea-green/20',

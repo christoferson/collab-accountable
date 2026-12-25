@@ -153,7 +153,7 @@ export function DealsWonChart({ months }: { months: Month[] }) {
             <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={monoAxis} width={32} />
             <Tooltip
               content={<Tip render={(n) => `${n} ${n === 1 ? 'deal' : 'deals'} won`} />}
-              cursor={{ fill: 'var(--color-chart-cursor)' }}
+              cursor={{ fill: 'var(--color-chart-cursor)', stroke: 'var(--color-chart-cursor-edge)' }}
             />
             <Bar dataKey="deals_won" fill={SEA_GREEN} radius={[8, 8, 0, 0]} maxBarSize={44} isAnimationActive={false}>
               <LabelList

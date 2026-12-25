@@ -27,6 +27,8 @@
   --color-backdrop: #073b4c;
   --color-chart-dot: #ffffff;
   --color-chart-cursor: rgb(7 59 76 / 0.05);
+  --color-chart-cursor-edge: #cccccc;
+  --color-note-tint: #cdd8db;
 
   --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
   --font-serif: 'Instrument Serif', Georgia, serif;
@@ -46,5 +48,35 @@
     color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Dark mode. Brand fills and the text on them are the same as in light mode, except the Lost chip. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-page: #04232e;
+  --color-column: #0b303d;
+  --color-ink-2: #93a9b1;
+  --color-grid: #1c2f36;
+  --color-green-text: #3ee0b4;
+  --color-marigold-text: #ffd27a;
+
+  --color-panel: #000000;
+  --color-ink: #cdd8db;
+  --color-link: #4cc2e4;
+  --color-danger-text: #ff7a96;
+  --color-hover: #173b48;
+  --color-lost: #4a6672;
+  --color-tooltip: #17404f;
+  --color-backdrop: #000000;
+  --color-chart-dot: #000000;
+  --color-chart-cursor: rgb(205 216 219 / 0.08);
+  --color-chart-cursor-edge: transparent;
+  --color-note-tint: #1f4654;
+
+  /* The browser's own placeholder color is too faint on a dark box. */
+  ::placeholder {
+    color: var(--color-ink-2);
   }
 }
