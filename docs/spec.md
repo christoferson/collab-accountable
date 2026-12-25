@@ -191,8 +191,12 @@ Dates in the sample data are offsets from today, so they change between resets.
 | ID | Requirement |
 |---|---|
 | L1 | Fonts, colors, surfaces and tone follow the brand guidelines, which take priority over any other design guidance. |
-| L2 | Light mode only. Designed for 1280 px wide and up. Nothing is built for phones. |
+| L2 | Light mode and dark mode. Designed for 1280 px wide and up. Nothing is built for phones. |
 | L3 | Every screen has a loading state, an empty state and an error state with a way to try again. |
+| L4 | A labeled "Dark mode" switch at the bottom of the sidebar, under the five sections, turns dark mode on and off on every page. It works with the keyboard and tells screen readers whether it is on. |
+| L5 | Light mode is the default. The device's dark mode setting is not followed. |
+| L6 | The choice is remembered in the browser, not in the database, and survives a reload and a restart. A saved dark choice applies from the first paint, with no flash of light. A different browser, a different address (such as `localhost` or another port) or cleared browser data starts in light mode. |
+| L7 | Every screen follows the mode, including charts, tooltips, dialogs, messages, loading, empty and error states, scrollbars and the browser's own date pickers and dropdowns. |
 
 Every screen should be sharp, modern and professional, and the dashboard visually stunning. The product owner judges this by looking at it in the browser.
 
@@ -208,7 +212,7 @@ Every screen should be sharp, modern and professional, and the dashboard visuall
 
 ## Screens
 
-**Shell.** A white sidebar, 240 px wide, with the name, the tagline "Your sales at a glance." and the five sections, and a content area beside it.
+**Shell.** A sidebar, 240 px wide, with the name, the tagline "Your sales at a glance." and the five sections, with the "Dark mode" switch at the bottom, and a content area beside it.
 
 | Address | Screen |
 |---|---|
@@ -225,7 +229,7 @@ Every screen should be sharp, modern and professional, and the dashboard visuall
 
 **Detail pages.** A header with the breadcrumb, name, edit and delete buttons. Below it, a details panel, panels for linked records, and the timeline with a "Log activity" button on contact and deal pages. A record that doesn't exist says so and offers a way back to the list.
 
-**Pipeline.** The summary strip, then six columns, each a darker tint of the page holding white cards. Columns are at least 176 px wide and the board scrolls sideways when they don't fit. While dragging, the card lifts with a shadow and leaves a gap where it will land.
+**Pipeline.** The summary strip, then six columns holding cards. In light mode each column is a darker tint of the page; in dark mode it is a lighter tint, so the black cards stand out. Columns are at least 176 px wide and the board scrolls sideways when they don't fit. While dragging, the card lifts with a shadow and leaves a gap where it will land.
 
 **Dialogs.** Forms and delete confirmations are centered on a dimmed backdrop. The delete button is Raspberry with white bold text and names the record type ("Delete organization").
 
@@ -233,17 +237,24 @@ Every screen should be sharp, modern and professional, and the dashboard visuall
 
 **Fonts.** Instrument Sans for headings and body. JetBrains Mono for money, counts, percentages, dates in tables and IDs. Instrument Serif only for the tagline. All are installed as npm packages.
 
-**Surfaces.** Page `#F0F4F5`. White sidebar, panels, cards and dialogs with rounded corners, no outlines and a very soft shadow. No single-edge borders. Table rows are separated by spacing and a faint tint on hover.
+**Surfaces.** Sidebar, panels, cards and dialogs have rounded corners, no outlines and a very soft shadow. No single-edge borders. Table rows are separated by spacing and a faint tint on hover.
 
-**Ink.** Midnight `#073B4C`, with a lighter tint for secondary text.
+| | Light mode | Dark mode |
+|---|---|---|
+| Page | `#F0F4F5` | `#04232E` |
+| Sidebar, panels, cards, dialogs | White | Black |
+| Text | Midnight `#073B4C` | Sea Mist `#CDD8DB` |
+| Secondary text | A lighter tint of Midnight | A dimmer shade of Sea Mist |
+
+All colors are defined in one place, as tokens with a value for each mode. Screens use the tokens and don't override colors for dark mode one by one. Brand-colored fills and the text on them are the same in both modes, except the Lost stage chip.
 
 | Use | Color |
 |---|---|
 | Primary button, active navigation item | Sea Green fill, Midnight text |
-| Secondary button | White with a Sea Mist fill on hover |
+| Secondary button | The panel color, with a Sea Mist fill on hover in light mode and a dark tint in dark mode |
 | Links and information | Cerulean |
 | Late, overdue, delete, errors | Raspberry |
-| Success, done | Sea Green, darkened where it colors small text |
+| Success, done | Sea Green, darkened in light mode where it colors small text |
 
 | Stage | Chip, used the same way in the funnel and pipeline |
 |---|---|
@@ -252,11 +263,11 @@ Every screen should be sharp, modern and professional, and the dashboard visuall
 | Proposal | Marigold, Midnight text |
 | Negotiation | Coral, Midnight text |
 | Won | Sea Green, Midnight text |
-| Lost | Midnight, white text |
+| Lost | Midnight, white text. In dark mode, slate grey `#4A6672`, white text |
 
 The stage colors break the brand's usual order so that Raspberry keeps one meaning. Contact status chips use Sea Mist (lead), Cerulean (qualified) and Sea Green (customer).
 
-White text on Cerulean (3.96 to 1) and Raspberry (3.62 to 1) is under the usual 4.5 to 1 contrast target. The product owner chose to keep the brand colors.
+White text on Cerulean (3.96 to 1) and Raspberry (3.62 to 1) is under the usual 4.5 to 1 contrast target. The product owner chose to keep the brand colors, in both modes. These fills are the only exceptions: all other text in dark mode, including links and red warning text, reaches at least 4.5 to 1, using lighter shades of the brand colors where needed.
 
 **Money.** Always shown with its currency, in full (`$48,000 USD`). Chart axes use a short form (`$48k`) with "USD" labeled beside the chart.
 
@@ -294,7 +305,7 @@ docs/
 | Drag and drop | dnd-kit |
 | Forms and validation | React Hook Form with Zod |
 | Dialogs | Radix UI primitives |
-| Styling | Tailwind CSS, with the brand set as design tokens |
+| Styling | Tailwind CSS, with the brand set as design tokens for light and dark |
 | Icons | lucide-react |
 | Dates | date-fns |
 | Fonts | `@fontsource` packages |
@@ -378,6 +389,7 @@ JSON under `/api`. A failed check returns 422 with `{"errors": {"field": "messag
 - Stage names, order and usual probabilities come from `shared/stages.json`.
 - Whether a deal is late is worked out in the browser only.
 - Searching and sorting happen in the browser, which suits tens of records.
+- The dark mode choice is kept in the browser's local storage. The backend and database know nothing of it.
 
 ### Testing
 
@@ -388,10 +400,10 @@ Tests use their own database, so your data is never touched.
 | pytest | Validation, ordering and revenue rules, migrations, stage changes and moves, delete rules, dashboard figures, sample data |
 | Vitest | Formatters, late check, board totals, forms, screens and shared components |
 | API types check | The checked-in frontend types match the backend |
-| Playwright (Chrome) | The main journeys through the real app, failing on any browser console error, plus the screen images (X1) |
+| Playwright (Chrome) | The main journeys through the real app, failing on any browser console error, plus the screen images (X1) and that the dark mode switch works and is remembered after a reload |
 
 Passing tests isn't enough on its own: a person also uses the app in Chrome and looks at each screen.
 
 ## Not part of the product
 
-Sign-in, user accounts or several users; a record of who did what; access from other computers; dark mode or phone layouts; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
+Sign-in, user accounts or several users; a record of who did what; access from other computers; following the device's dark mode setting; phone layouts; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
