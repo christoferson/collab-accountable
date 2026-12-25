@@ -23,7 +23,10 @@ export function OrganizationsPage() {
 
   const columns = useMemo<ColumnDef<Organization>[]>(
     () => [
-      { accessorKey: 'name', header: 'Name', cell: ({ row }) => (
+      {
+        accessorKey: 'name',
+        header: 'Name',
+        cell: ({ row }) => (
           <span className="flex items-center gap-2">
             <Avatar name={row.original.name} id={row.original.id} />
             <RecordLink to={`/organizations/${row.original.id}`}>{row.original.name}</RecordLink>
@@ -32,14 +35,30 @@ export function OrganizationsPage() {
       },
       { accessorKey: 'industry', header: 'Industry' },
       { accessorKey: 'website', header: 'Website' },
-      { accessorKey: 'contact_count', header: 'Contacts', meta: { align: 'right' }, cell: ({ row }) => <span className="font-mono">{row.original.contact_count}</span> },
-      { accessorKey: 'deal_count', header: 'Deals', meta: { align: 'right' }, cell: ({ row }) => <span className="font-mono">{row.original.deal_count}</span> },
+      {
+        accessorKey: 'contact_count',
+        header: 'Contacts',
+        meta: { align: 'right' },
+        cell: ({ row }) => <span className="font-mono">{row.original.contact_count}</span>,
+      },
+      {
+        accessorKey: 'deal_count',
+        header: 'Deals',
+        meta: { align: 'right' },
+        cell: ({ row }) => <span className="font-mono">{row.original.deal_count}</span>,
+      },
       {
         id: 'actions',
         header: () => <span className="sr-only">Actions</span>,
         enableSorting: false,
         enableGlobalFilter: false,
-        cell: ({ row }) => <RowActions name={row.original.name} onEdit={() => setEditing(row.original)} onDelete={() => setDeleting(row.original)} />,
+        cell: ({ row }) => (
+          <RowActions
+            name={row.original.name}
+            onEdit={() => setEditing(row.original)}
+            onDelete={() => setDeleting(row.original)}
+          />
+        ),
       },
     ],
     [],
@@ -54,7 +73,11 @@ export function OrganizationsPage() {
 
   return (
     <>
-      <PageHeader title="Organizations" action={addButton} badge={<SectionBadge icon={Building2} tone="bg-sea-green text-midnight" />} />
+      <PageHeader
+        title="Organizations"
+        action={addButton}
+        badge={<SectionBadge icon={Building2} tone="bg-sea-green text-midnight" />}
+      />
       {organizations.data && (
         <StatRow>
           <StatTile icon={Building2} tone="bg-sea-green text-midnight" label="Organizations">
@@ -72,7 +95,11 @@ export function OrganizationsPage() {
         {organizations.isPending && <LoadingState label="Loading organizations" />}
         {organizations.isError && (
           <ErrorState
-            message={organizations.error instanceof ApiError ? organizations.error.message : 'Could not load the organizations.'}
+            message={
+              organizations.error instanceof ApiError
+                ? organizations.error.message
+                : 'Could not load the organizations.'
+            }
             onRetry={() => void organizations.refetch()}
           />
         )}
@@ -89,7 +116,14 @@ export function OrganizationsPage() {
       </Panel>
 
       {adding && <OrganizationForm open onOpenChange={setAdding} />}
-      {editing && <OrganizationForm key={editing.id} open onOpenChange={(open) => !open && setEditing(null)} organization={editing} />}
+      {editing && (
+        <OrganizationForm
+          key={editing.id}
+          open
+          onOpenChange={(open) => !open && setEditing(null)}
+          organization={editing}
+        />
+      )}
       <DeleteRecord
         path="/organizations"
         id={deleting?.id ?? null}

@@ -35,9 +35,7 @@ class OrganizationRepository:
         """Contact count and deal count for each organization that has any."""
         result: dict[int, list[int]] = {}
         for index, table in enumerate((contacts, deals)):
-            rows = self.conn.execute(
-                select(table.c.organization_id, func.count()).group_by(table.c.organization_id)
-            )
+            rows = self.conn.execute(select(table.c.organization_id, func.count()).group_by(table.c.organization_id))
             for organization_id, count in rows:
                 result.setdefault(organization_id, [0, 0])[index] = count
         return {key: (value[0], value[1]) for key, value in result.items()}
@@ -50,7 +48,7 @@ class OrganizationRepository:
             "notes": organization.notes,
             "created_at": to_db(organization.created_at),
         }
-        new_id = self.conn.execute(insert(organizations).values(**values)).inserted_primary_key[0]
+        new_id = self.conn.execute(insert(organizations).values(**values).returning(organizations.c.id)).scalar_one()
         return replace(organization, id=new_id)
 
     def update(self, organization: Organization) -> None:
@@ -70,17 +68,17 @@ class OrganizationRepository:
         self.conn.execute(delete(organizations).where(organizations.c.id == organization_id))
 
     def delete_impact(self, organization_id: int) -> dict[str, int]:
-        contact_count = self.conn.scalar(
+        contact_count = self.conn.execute(
             select(func.count()).select_from(contacts).where(contacts.c.organization_id == organization_id)
-        )
+        ).scalar_one()
         deal_ids = select(deals.c.id).where(deals.c.organization_id == organization_id)
         contact_ids = select(contacts.c.id).where(contacts.c.organization_id == organization_id)
-        deal_count = self.conn.scalar(
+        deal_count = self.conn.execute(
             select(func.count()).select_from(deals).where(deals.c.organization_id == organization_id)
-        )
-        activity_count = self.conn.scalar(
+        ).scalar_one()
+        activity_count = self.conn.execute(
             select(func.count())
             .select_from(activities)
             .where(activities.c.deal_id.in_(deal_ids) | activities.c.contact_id.in_(contact_ids))
-        )
+        ).scalar_one()
         return {"contacts": contact_count, "deals": deal_count, "activities": activity_count}

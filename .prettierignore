@@ -1,0 +1,5 @@
+# Generated from the backend by `npm run api:types`, which checks its exact contents.
+frontend/src/api/schema.d.ts
+# Build and test output
+dist/
+coverage/

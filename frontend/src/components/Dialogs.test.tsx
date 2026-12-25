@@ -68,8 +68,19 @@ describe('RecordDialog', () => {
   function setup(extra = {}) {
     const onSubmit = vi.fn();
     render(
-      <RecordDialog open onOpenChange={() => {}} title="New organization" submitLabel="Save" onSubmit={onSubmit} {...extra}>
-        <Field label="Name" htmlFor="name" error={extra && 'fieldError' in extra ? String(extra.fieldError) : undefined}>
+      <RecordDialog
+        open
+        onOpenChange={() => {}}
+        title="New organization"
+        submitLabel="Save"
+        onSubmit={onSubmit}
+        {...extra}
+      >
+        <Field
+          label="Name"
+          htmlFor="name"
+          error={extra && 'fieldError' in extra ? String(extra.fieldError) : undefined}
+        >
           <input id="name" className={inputClass} />
         </Field>
       </RecordDialog>,

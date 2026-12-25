@@ -8,6 +8,7 @@ You need Node.js 22.12 or later, uv and Google Chrome.
 - The backend is on http://127.0.0.1:8000 (`/api/health` and `/docs`).
 - `FRONTEND_PORT` and `BACKEND_PORT` change the ports.
 - `npm test` runs the API types check, the backend tests, the frontend tests and the end-to-end tests in Chrome. The end-to-end tests use ports 5273 and 8100 and their own database.
+- `npm run check` needs gitleaks 8 on the PATH.
 - `npm run api:types` regenerates the frontend API types. `npm run db:revision -- "message"` writes a migration.
 - `npm run seed` replaces all data with the sample data (8 organizations, 20 contacts, 31 deals). A brand-new database is filled with it automatically.
 - http://127.0.0.1:8000/docs is an interactive page for trying the API.
@@ -36,6 +37,7 @@ You need Node.js 22.12 or later, uv and Google Chrome.
 - `README.md` has a run guide at the top, above the course notes.
 - The docs are organized for future changes: `docs/spec.md` describes the whole product as it stands, each change has its `intent.md` and `plan.md` in `docs/changes/<branch name>/` (the MVP's are in `docs/changes/mvp/`), and `docs/REVIEW.md` flags code the spec doesn't describe.
 - `docs/STANDARDS.md` has the code standards. `AGENTS.md` points to it, and `docs/REVIEW.md` checks changes against it.
+- `npm run check` runs Prettier, ESLint, ruff, tsc, ty, gitleaks and `npm test` with at least 80% unit test coverage (G7 in `docs/spec.md`). `npm run check:quick` leaves out the end-to-end tests, and `npm run format` fixes the formatting. The last full run passed: 128 backend (92% coverage), 221 frontend (93% or more on every measure) and 63 end-to-end tests.
 
 ## Decisions made while planning
 
@@ -43,6 +45,7 @@ The one raw SQL line for the foreign-key setting is approved, the four spec deci
 
 ## Known limits
 
+- ESLint is on version 9, which is no longer supported, until `eslint-plugin-jsx-a11y` supports version 10.
 - Node here is 22.14, and the stack asks for 24 or later. The frontend tests use jsdom 27 for that reason.
 - Only Windows has been tested.
 - White text on Cerulean (3.96:1) and Raspberry (3.62:1), and Cerulean and Raspberry small text on white, are under 4.5:1. The product owner decided to keep the brand colors as they are.

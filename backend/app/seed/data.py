@@ -1,6 +1,4 @@
-"""Sample data, placed relative to a given "today" so every screen has something to show whenever it runs.
-
-"""
+"""Sample data, placed relative to a given "today" so every screen has something to show whenever it runs."""
 
 import calendar
 from datetime import UTC, date, datetime, time, timedelta
@@ -116,9 +114,25 @@ CAME_FROM = {
 # Logged activities: (belongs to, which one, type, description, days ago, follow-up days from today or None, done)
 # "contact" refers to (organization number, contact number). "deal" refers to a deal name.
 LOGGED = [
-    ("contact", (0, 0), "call", "Went through the dispatch dashboard results. Happy with the weekly report.", 3, 12, False),
+    (
+        "contact",
+        (0, 0),
+        "call",
+        "Went through the dispatch dashboard results. Happy with the weekly report.",
+        3,
+        12,
+        False,
+    ),
     ("contact", (1, 1), "email", "Sent the integration checklist for the reminders add-on.", 5, 2, False),
-    ("deal", "Fleet tracking rollout", "call", "Walked the proposal through with Marcus. Asked about install dates.", 4, 6, False),
+    (
+        "deal",
+        "Fleet tracking rollout",
+        "call",
+        "Walked the proposal through with Marcus. Asked about install dates.",
+        4,
+        6,
+        False,
+    ),
     ("deal", "Clinic booking system", "email", "Sent the revised quote at 36,500 USD.", 6, 4, False),
     ("deal", "Document management", "note", "Legal wants a data export clause. Checking with our side.", 2, 1, False),
     ("contact", (7, 0), "call", "Checked in before the annual plan decision.", 8, 9, False),
@@ -155,7 +169,7 @@ def seed_database(conn: Connection, today: date) -> None:
     organization_ids = [
         organization_service.create_organization(
             conn, {"name": name, "website": website, "industry": industry, "notes": notes}
-        ).id
+        ).saved_id
         for name, website, industry, notes in ORGANIZATIONS
     ]
 
@@ -175,7 +189,7 @@ def seed_database(conn: Connection, today: date) -> None:
                 "job_title": job_title,
             },
         )
-        contact_ids_by_organization.setdefault(organization_number, []).append(contact.id)
+        contact_ids_by_organization.setdefault(organization_number, []).append(contact.saved_id)
 
     def contact_id(organization_number: int, which: int | None) -> int | None:
         if which is None:
@@ -184,8 +198,15 @@ def seed_database(conn: Connection, today: date) -> None:
 
     deals_by_name: dict[str, Deal] = {}
 
-    def add(stage: Stage, organization_number: int, which: int | None, name: str, value: int,
-            probability: int | None, close_date: date) -> None:
+    def add(
+        stage: Stage,
+        organization_number: int,
+        which: int | None,
+        name: str,
+        value: int,
+        probability: int | None,
+        close_date: date,
+    ) -> None:
         data: dict[str, Any] = {
             "name": name,
             "organization_id": organization_ids[organization_number],
@@ -243,10 +264,11 @@ def _add_activities(conn: Connection, today: date, deals_by_name: dict[str, Deal
             "occurred_at": _at(today - timedelta(days=days_ago)),
             "follow_up_date": None if follow_up_in is None else today + timedelta(days=follow_up_in),
         }
-        if belongs_to == "contact":
-            data["contact_id"] = contact_id(*ref)
-        else:
-            data["deal_id"] = deals_by_name[ref].id
+        match belongs_to, ref:
+            case "contact", (organization_number, which):
+                data["contact_id"] = contact_id(organization_number, which)
+            case "deal", str(deal_name):
+                data["deal_id"] = deals_by_name[deal_name].saved_id
         activity = activity_service.log_activity(conn, data)
         if done:
-            activity_service.update_activity(conn, activity.id, {"done": True})
+            activity_service.update_activity(conn, activity.saved_id, {"done": True})

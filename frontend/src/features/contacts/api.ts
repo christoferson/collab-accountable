@@ -14,5 +14,6 @@ export const useContact = (id: number, enabled = true) =>
 
 export const useSaveContact = (id?: number) =>
   useMutation({
-    mutationFn: (input: ContactInput) => (id === undefined ? api.post('/contacts', input) : api.patch(`/contacts/${id}`, input)),
+    mutationFn: (input: ContactInput) =>
+      id === undefined ? api.post('/contacts', input) : api.patch(`/contacts/${id}`, input),
   });

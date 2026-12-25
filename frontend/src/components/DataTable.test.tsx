@@ -21,7 +21,13 @@ const columns: ColumnDef<Row>[] = [
   { accessorKey: 'name', header: 'Name' },
   { accessorKey: 'city', header: 'City' },
   { accessorKey: 'value', header: 'Value', meta: { align: 'right', searchText: (row) => `$${row.value} USD` } },
-  { id: 'actions', header: 'Actions', enableSorting: false, enableGlobalFilter: false, cell: () => <button>Edit</button> },
+  {
+    id: 'actions',
+    header: 'Actions',
+    enableSorting: false,
+    enableGlobalFilter: false,
+    cell: () => <button>Edit</button>,
+  },
 ];
 
 function names(): string[] {
@@ -33,7 +39,13 @@ function names(): string[] {
 
 function renderTable(data = rows) {
   return render(
-    <DataTable columns={columns} data={data} searchLabel="Search rows" emptyMessage="No rows yet." getRowId={(r) => String(r.id)} />,
+    <DataTable
+      columns={columns}
+      data={data}
+      searchLabel="Search rows"
+      emptyMessage="No rows yet."
+      getRowId={(r) => String(r.id)}
+    />,
   );
 }
 

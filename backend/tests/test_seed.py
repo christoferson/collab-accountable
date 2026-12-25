@@ -4,9 +4,8 @@ from datetime import date
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select
 
-from backend.app.db.migrate import upgrade_to_head
 from backend.app.db.engine import make_engine
-from backend.app.db.tables import deals
+from backend.app.db.migrate import upgrade_to_head
 from backend.app.main import create_app
 from backend.app.seed.data import seed_database
 from backend.tests.conftest import TODAY
@@ -45,7 +44,12 @@ def test_the_sample_data_has_the_agreed_shape(database_url: str) -> None:
     assert Counter(c["status"] for c in contacts) == {"lead": 6, "qualified": 7, "customer": 7}
     assert len(rows) == 31
     assert Counter(d["stage"] for d in rows) == {
-        "new": 4, "qualified": 4, "proposal": 4, "negotiation": 3, "won": 12, "lost": 4,
+        "new": 4,
+        "qualified": 4,
+        "proposal": 4,
+        "negotiation": 3,
+        "won": 12,
+        "lost": 4,
     }
 
 
@@ -82,7 +86,9 @@ def test_each_column_is_numbered_from_the_top_with_no_gaps(database_url: str) ->
         rows = client.get("/api/deals").json()
 
     for stage in {d["stage"] for d in rows}:
-        assert [d["position"] for d in rows if d["stage"] == stage] == list(range(len([d for d in rows if d["stage"] == stage])))
+        assert [d["position"] for d in rows if d["stage"] == stage] == list(
+            range(len([d for d in rows if d["stage"] == stage]))
+        )
 
 
 def test_seeding_works_early_in_a_month_and_in_january(database_url: str) -> None:
@@ -116,31 +122,36 @@ def test_the_sample_activities_fill_the_dashboard(database_url: str) -> None:
     assert data["summary"]["overdue_follow_ups"] == len(overdue)
     assert all(m["deals_won"] >= 1 and m["revenue_won"] > 0 for m in data["months"])
     assert [f["value"] for f in data["funnel"]] == sorted((f["value"] for f in data["funnel"]), reverse=True)
-    assert data["summary"]["open_pipeline_value"] == sum(
-        d["value"] for d in deals if d["stage"] not in ("won", "lost")
-    )
+    assert data["summary"]["open_pipeline_value"] == sum(d["value"] for d in deals if d["stage"] not in ("won", "lost"))
 
 
 def test_some_follow_ups_are_done_and_the_total_is_about_forty(database_url: str) -> None:
-    from sqlalchemy import func, select
-
     from backend.app.db.tables import activities
 
-    with _seeded(database_url) as client:
-        with client.app.state.engine.begin() as conn:
-            total = conn.scalar(select(func.count()).select_from(activities))
-            done = conn.scalar(select(func.count()).select_from(activities).where(activities.c.done.is_(True)))
+    with _seeded(database_url), make_engine(database_url).begin() as conn:
+        total = conn.execute(select(func.count()).select_from(activities)).scalar_one()
+        done = conn.execute(
+            select(func.count()).select_from(activities).where(activities.c.done.is_(True))
+        ).scalar_one()
 
     assert 40 <= total <= 55
     assert done >= 2
 
 
 def test_every_deal_past_new_has_a_stage_change_entry_that_fits_its_stage(database_url: str) -> None:
-    names = {"new": "New", "qualified": "Qualified", "proposal": "Proposal", "negotiation": "Negotiation",
-             "won": "Won", "lost": "Lost"}
+    names = {
+        "new": "New",
+        "qualified": "Qualified",
+        "proposal": "Proposal",
+        "negotiation": "Negotiation",
+        "won": "Won",
+        "lost": "Lost",
+    }
     with _seeded(database_url) as client:
         for deal in client.get("/api/deals").json():
-            entries = [a for a in client.get(f"/api/activities?deal_id={deal['id']}").json() if a["type"] == "stage_change"]
+            entries = [
+                a for a in client.get(f"/api/activities?deal_id={deal['id']}").json() if a["type"] == "stage_change"
+            ]
             if deal["stage"] == "new":
                 assert entries == []
             else:

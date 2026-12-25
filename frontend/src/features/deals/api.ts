@@ -15,5 +15,6 @@ export const useDeal = (id: number, enabled = true) =>
 
 export const useSaveDeal = (id?: number) =>
   useMutation({
-    mutationFn: (input: DealCreate | DealUpdate) => (id === undefined ? api.post('/deals', input) : api.patch(`/deals/${id}`, input)),
+    mutationFn: (input: DealCreate | DealUpdate) =>
+      id === undefined ? api.post('/deals', input) : api.patch(`/deals/${id}`, input),
   });

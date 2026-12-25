@@ -5,12 +5,18 @@ import { formatAgo } from '../../utils/dates';
 import type { FollowUp } from './api';
 
 const ICONS = { note: StickyNote, call: Phone, email: Mail, stage_change: ArrowRightLeft } as const;
-const TONES = { note: 'bg-sea-mist/60', call: 'bg-cerulean/15', email: 'bg-marigold/25', stage_change: 'bg-sea-green/20' } as const;
+const TONES = {
+  note: 'bg-sea-mist/60',
+  call: 'bg-cerulean/15',
+  email: 'bg-marigold/25',
+  stage_change: 'bg-sea-green/20',
+} as const;
 const NAMES = { note: 'Note', call: 'Call', email: 'Email', stage_change: 'Stage change' } as const;
 
 /** The 10 latest entries across all records, including stage changes. */
 export function RecentActivity({ items }: { items: FollowUp[] }) {
-  if (items.length === 0) return <EmptyState message="No activity yet. Log a call, email or note on a contact or deal." />;
+  if (items.length === 0)
+    return <EmptyState message="No activity yet. Log a call, email or note on a contact or deal." />;
   return (
     <ul className="gap-x-10 md:columns-2">
       {items.map((item) => {

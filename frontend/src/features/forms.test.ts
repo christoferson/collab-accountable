@@ -9,7 +9,9 @@ function messages(result: { success: boolean; error?: { issues: { path: Property
 
 describe('organization form', () => {
   it('needs a name', () => {
-    expect(messages(organizationSchema.safeParse({ name: '  ', website: '', industry: '', notes: '' }))).toEqual({ name: 'Enter a name.' });
+    expect(messages(organizationSchema.safeParse({ name: '  ', website: '', industry: '', notes: '' }))).toEqual({
+      name: 'Enter a name.',
+    });
   });
 
   it('turns empty optional boxes into no value and trims the rest', () => {
@@ -24,7 +26,12 @@ describe('contact form', () => {
 
   it('accepts a minimal contact and sends numbers as numbers', () => {
     expect(contactPayload(contactSchema.parse(good))).toEqual({
-      name: 'Ada', organization_id: 3, status: 'lead', email: null, phone: null, job_title: null,
+      name: 'Ada',
+      organization_id: 3,
+      status: 'lead',
+      email: null,
+      phone: null,
+      job_title: null,
     });
   });
 
@@ -49,18 +56,37 @@ describe('contact form', () => {
 
 describe('deal form', () => {
   const good = {
-    name: 'Big deal', organization_id: '1', contact_id: '', stage: 'proposal', value: '5000', probability: '45', close_date: '2026-07-01',
+    name: 'Big deal',
+    organization_id: '1',
+    contact_id: '',
+    stage: 'proposal',
+    value: '5000',
+    probability: '45',
+    close_date: '2026-07-01',
   };
 
   it('accepts a good deal and sends numbers as numbers, with no main contact when blank', () => {
     expect(dealPayload(dealSchema.parse(good))).toEqual({
-      name: 'Big deal', organization_id: 1, contact_id: null, stage: 'proposal', value: 5000, probability: 45, close_date: '2026-07-01',
+      name: 'Big deal',
+      organization_id: 1,
+      contact_id: null,
+      stage: 'proposal',
+      value: 5000,
+      probability: 45,
+      close_date: '2026-07-01',
     });
     expect(dealPayload(dealSchema.parse({ ...good, contact_id: '7' })).contact_id).toBe(7);
   });
 
   it('gives a message for each bad field', () => {
-    const result = dealSchema.safeParse({ ...good, name: '', organization_id: '', value: '-5', probability: '101', close_date: '' });
+    const result = dealSchema.safeParse({
+      ...good,
+      name: '',
+      organization_id: '',
+      value: '-5',
+      probability: '101',
+      close_date: '',
+    });
 
     expect(messages(result)).toEqual({
       name: 'Enter a name.',
@@ -83,6 +109,8 @@ describe('deal form', () => {
   });
 
   it("starts the probability at the stage's usual value", () => {
-    expect(['new', 'qualified', 'proposal', 'negotiation', 'won', 'lost'].map((s) => usualProbability(s as 'new'))).toEqual(['5', '20', '45', '70', '100', '0']);
+    expect(
+      ['new', 'qualified', 'proposal', 'negotiation', 'won', 'lost'].map((s) => usualProbability(s as 'new')),
+    ).toEqual(['5', '20', '45', '70', '100', '0']);
   });
 });

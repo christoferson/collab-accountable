@@ -14,8 +14,10 @@ const TYPE_NAMES = { note: 'Note', call: 'Call', email: 'Email', stage_change: '
 
 function FollowUpStatus({ activity }: { activity: Activity }) {
   if (!activity.follow_up_date) return null;
-  if (activity.done) return <span className="font-semibold text-green-text">Done, was due {formatDate(activity.follow_up_date)}</span>;
-  if (activity.overdue) return <span className="font-semibold text-raspberry">Overdue, was due {formatDate(activity.follow_up_date)}</span>;
+  if (activity.done)
+    return <span className="font-semibold text-green-text">Done, was due {formatDate(activity.follow_up_date)}</span>;
+  if (activity.overdue)
+    return <span className="font-semibold text-raspberry">Overdue, was due {formatDate(activity.follow_up_date)}</span>;
   return <span className="text-ink-2">Follow up by {formatDate(activity.follow_up_date)}</span>;
 }
 
@@ -68,10 +70,22 @@ function Entry({ activity, onEdit, onDelete }: { activity: Activity; onEdit: () 
       </div>
       {!automatic && (
         <span className="flex gap-1">
-          <button type="button" aria-label={`Edit ${TYPE_NAMES[activity.type].toLowerCase()}: ${activity.description}`} title="Edit" onClick={onEdit} className="grid size-9 place-items-center rounded-control hover:bg-page">
+          <button
+            type="button"
+            aria-label={`Edit ${TYPE_NAMES[activity.type].toLowerCase()}: ${activity.description}`}
+            title="Edit"
+            onClick={onEdit}
+            className="grid size-9 place-items-center rounded-control hover:bg-page"
+          >
             <Pencil className="size-4" aria-hidden />
           </button>
-          <button type="button" aria-label={`Delete ${TYPE_NAMES[activity.type].toLowerCase()}: ${activity.description}`} title="Delete" onClick={onDelete} className="grid size-9 place-items-center rounded-control text-raspberry hover:bg-page">
+          <button
+            type="button"
+            aria-label={`Delete ${TYPE_NAMES[activity.type].toLowerCase()}: ${activity.description}`}
+            title="Delete"
+            onClick={onDelete}
+            className="grid size-9 place-items-center rounded-control text-raspberry hover:bg-page"
+          >
             <Trash2 className="size-4" aria-hidden />
           </button>
         </span>
@@ -121,18 +135,35 @@ export function Timeline({ owner }: { owner: TimelineOwner }) {
         {logButton}
       </div>
       {timeline.isPending && <LoadingState label="Loading timeline" />}
-      {timeline.isError && <ErrorState message="Could not load the timeline." onRetry={() => void timeline.refetch()} />}
-      {timeline.data && timeline.data.length === 0 && <EmptyState message="Nothing logged yet. Log the first call, email or note." />}
+      {timeline.isError && (
+        <ErrorState message="Could not load the timeline." onRetry={() => void timeline.refetch()} />
+      )}
+      {timeline.data && timeline.data.length === 0 && (
+        <EmptyState message="Nothing logged yet. Log the first call, email or note." />
+      )}
       {timeline.data && timeline.data.length > 0 && (
         <ul className="divide-y-0">
           {timeline.data.map((activity) => (
-            <Entry key={activity.id} activity={activity} onEdit={() => setEditing(activity)} onDelete={() => setDeleting(activity)} />
+            <Entry
+              key={activity.id}
+              activity={activity}
+              onEdit={() => setEditing(activity)}
+              onDelete={() => setDeleting(activity)}
+            />
           ))}
         </ul>
       )}
 
       {logging && <ActivityForm open onOpenChange={setLogging} owner={owner} />}
-      {editing && <ActivityForm key={editing.id} open onOpenChange={(open) => !open && setEditing(null)} owner={owner} activity={editing} />}
+      {editing && (
+        <ActivityForm
+          key={editing.id}
+          open
+          onOpenChange={(open) => !open && setEditing(null)}
+          owner={owner}
+          activity={editing}
+        />
+      )}
       <DeleteActivity activity={deleting} onClose={() => setDeleting(null)} />
     </Panel>
   );

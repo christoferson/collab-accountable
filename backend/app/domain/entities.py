@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from enum import StrEnum
 
-from backend.app.domain.errors import ValidationFailed
+from backend.app.domain.errors import NotFound, ValidationFailed
 from backend.app.domain.stages import Stage
 
 
@@ -31,14 +31,25 @@ def _blank(text: str | None) -> bool:
     return text is None or not text.strip()
 
 
+@dataclass(frozen=True, kw_only=True)
+class _Stored:
+    id: int | None = None
+
+    @property
+    def saved_id(self) -> int:
+        """The id of a record that has been saved. A record that hasn't been saved has none."""
+        if self.id is None:
+            raise NotFound("That record has not been saved.")
+        return self.id
+
+
 @dataclass(frozen=True)
-class Organization:
+class Organization(_Stored):
     name: str
     website: str | None = None
     industry: str | None = None
     notes: str | None = None
     created_at: datetime | None = None
-    id: int | None = None
 
     def __post_init__(self) -> None:
         errors: dict[str, str] = {}
@@ -48,7 +59,7 @@ class Organization:
 
 
 @dataclass(frozen=True)
-class Contact:
+class Contact(_Stored):
     name: str
     organization_id: int
     status: ContactStatus
@@ -56,7 +67,6 @@ class Contact:
     phone: str | None = None
     job_title: str | None = None
     created_at: datetime | None = None
-    id: int | None = None
 
     def __post_init__(self) -> None:
         errors: dict[str, str] = {}
@@ -70,7 +80,7 @@ class Contact:
 
 
 @dataclass(frozen=True)
-class Deal:
+class Deal(_Stored):
     name: str
     organization_id: int
     stage: Stage
@@ -80,7 +90,6 @@ class Deal:
     contact_id: int | None = None
     position: int = 0
     created_at: datetime | None = None
-    id: int | None = None
 
     def __post_init__(self) -> None:
         errors: dict[str, str] = {}
@@ -98,7 +107,7 @@ class Deal:
 
 
 @dataclass(frozen=True)
-class Activity:
+class Activity(_Stored):
     type: ActivityType
     description: str
     occurred_at: datetime
@@ -106,7 +115,6 @@ class Activity:
     deal_id: int | None = None
     follow_up_date: date | None = None
     done: bool = False
-    id: int | None = None
 
     def __post_init__(self) -> None:
         errors: dict[str, str] = {}

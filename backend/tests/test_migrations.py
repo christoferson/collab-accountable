@@ -2,11 +2,11 @@ from datetime import date, datetime
 from pathlib import Path
 
 import pytest
-from sqlalchemy import create_engine, inspect, insert
+from sqlalchemy import create_engine, insert, inspect
 from sqlalchemy.exc import IntegrityError
 
-from backend.app.db.engine import make_engine
 from backend.app.db import migrate
+from backend.app.db.engine import make_engine
 from backend.app.db.migrate import MigrationFailed, backup_path, has_pending_migration, is_new_database, upgrade_to_head
 from backend.app.db.tables import activities, contacts, deals, organizations
 
@@ -46,28 +46,31 @@ def test_the_database_refuses_values_the_rules_forbid(tmp_path: Path) -> None:
     now = datetime(2026, 1, 1)
     with _connect(url) as conn:
         conn.execute(insert(organizations).values(name="Org", created_at=now))
-        base = {"name": "d", "organization_id": 1, "stage": "new", "value": 1, "probability": 5,
-                "close_date": date(2026, 1, 1), "position": 0, "created_at": now}
+        base = {
+            "name": "d",
+            "organization_id": 1,
+            "stage": "new",
+            "value": 1,
+            "probability": 5,
+            "close_date": date(2026, 1, 1),
+            "position": 0,
+            "created_at": now,
+        }
         for bad in ({"stage": "maybe"}, {"probability": 101}, {"value": -1}):
-            with pytest.raises(IntegrityError):
-                with conn.begin_nested():
-                    conn.execute(insert(deals).values(**{**base, **bad}))
+            with pytest.raises(IntegrityError), conn.begin_nested():
+                conn.execute(insert(deals).values(**{**base, **bad}))
         for parents in ({}, {"contact_id": 1, "deal_id": 1}):
-            with pytest.raises(IntegrityError):
-                with conn.begin_nested():
-                    conn.execute(
-                        insert(activities).values(type="note", description="x", occurred_at=now, **parents)
-                    )
+            with pytest.raises(IntegrityError), conn.begin_nested():
+                conn.execute(insert(activities).values(type="note", description="x", occurred_at=now, **parents))
 
 
 def test_foreign_keys_are_enforced(tmp_path: Path) -> None:
     url = f"sqlite:///{(tmp_path / 'fk.db').as_posix()}"
     upgrade_to_head(url)
-    with _connect(url) as conn:
-        with pytest.raises(IntegrityError):
-            conn.execute(
-                insert(contacts).values(name="x", status="lead", organization_id=99, created_at=datetime(2026, 1, 1))
-            )
+    with _connect(url) as conn, pytest.raises(IntegrityError):
+        conn.execute(
+            insert(contacts).values(name="x", status="lead", organization_id=99, created_at=datetime(2026, 1, 1))
+        )
 
 
 def test_a_version_table_with_no_migration_recorded_is_still_new(tmp_path: Path) -> None:
@@ -82,6 +85,7 @@ def test_a_version_table_with_no_migration_recorded_is_still_new(tmp_path: Path)
 
 
 # ---- the backup taken before a pending migration
+
 
 def _database_one_migration_behind(tmp_path: Path) -> tuple[str, Path]:
     """A migrated database whose recorded version is not the newest, as one made by an older release would be."""
@@ -124,7 +128,9 @@ def test_a_pending_migration_copies_the_file_first(tmp_path: Path, monkeypatch: 
     assert backup_path(file).read_bytes() == original
 
 
-def test_a_failed_migration_stops_with_a_plain_message_and_keeps_the_backup(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_failed_migration_stops_with_a_plain_message_and_keeps_the_backup(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     url, file = _database_one_migration_behind(tmp_path)
     original = file.read_bytes()
 

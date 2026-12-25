@@ -24,6 +24,10 @@ def _entity(row: Row) -> Deal:
     )
 
 
+# Named here because inside the class, `list` means the method of that name.
+DealIds = list[int]
+
+
 class DealRepository:
     def __init__(self, conn: Connection) -> None:
         self.conn = conn
@@ -56,7 +60,7 @@ class DealRepository:
             "position": 0,
             "created_at": to_db(deal.created_at),
         }
-        new_id = self.conn.execute(insert(deals).values(**values)).inserted_primary_key[0]
+        new_id = self.conn.execute(insert(deals).values(**values).returning(deals.c.id)).scalar_one()
         return replace(deal, id=new_id, position=0)
 
     def add_at_end(self, deal: Deal) -> Deal:
@@ -74,17 +78,17 @@ class DealRepository:
             "position": position,
             "created_at": to_db(deal.created_at),
         }
-        new_id = self.conn.execute(insert(deals).values(**values)).inserted_primary_key[0]
+        new_id = self.conn.execute(insert(deals).values(**values).returning(deals.c.id)).scalar_one()
         return replace(deal, id=new_id, position=position)
 
-    def column(self, stage: Stage) -> "list[int]":
+    def column(self, stage: Stage) -> DealIds:
         """The ids in one stage, top first."""
         rows = self.conn.execute(
             select(deals.c.id).where(deals.c.stage == stage.value).order_by(deals.c.position, deals.c.id)
         )
         return [row.id for row in rows]
 
-    def place_column(self, stage: Stage, ids: "list[int]") -> None:
+    def place_column(self, stage: Stage, ids: DealIds) -> None:
         """Puts these deals in this stage, numbered from 0 in the order given."""
         for position, deal_id in enumerate(ids):
             self.conn.execute(update(deals).where(deals.c.id == deal_id).values(stage=stage.value, position=position))
@@ -109,5 +113,6 @@ class DealRepository:
         self.conn.execute(delete(deals).where(deals.c.id == deal_id))
 
     def delete_impact(self, deal_id: int) -> dict[str, int]:
-        count = self.conn.scalar(select(func.count()).select_from(activities).where(activities.c.deal_id == deal_id))
+        query = select(func.count()).select_from(activities).where(activities.c.deal_id == deal_id)
+        count = self.conn.execute(query).scalar_one()
         return {"activities": count}

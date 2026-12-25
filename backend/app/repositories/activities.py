@@ -61,7 +61,7 @@ class ActivityRepository:
         return [_entity(row) for row in self.conn.execute(query)]
 
     def overdue_count(self, today: date) -> int:
-        return self.conn.scalar(
+        query = (
             select(func.count())
             .select_from(activities)
             .where(
@@ -70,6 +70,7 @@ class ActivityRepository:
                 activities.c.follow_up_date < today,
             )
         )
+        return self.conn.execute(query).scalar_one()
 
     def recent(self, limit: int) -> list[Activity]:
         query = select(activities).order_by(*_NEWEST_FIRST).limit(limit)
@@ -85,7 +86,7 @@ class ActivityRepository:
             "follow_up_date": activity.follow_up_date,
             "done": activity.done,
         }
-        new_id = self.conn.execute(insert(activities).values(**values)).inserted_primary_key[0]
+        new_id = self.conn.execute(insert(activities).values(**values).returning(activities.c.id)).scalar_one()
         return replace(activity, id=new_id)
 
     def update(self, activity: Activity) -> None:

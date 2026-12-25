@@ -18,7 +18,17 @@ interface DeleteConfirmProps {
 }
 
 /** Nothing is deleted until the person confirms here. */
-export function DeleteConfirm({ open, onOpenChange, kind, name, consequences, onConfirm, deleting, confirmDisabled, error }: DeleteConfirmProps) {
+export function DeleteConfirm({
+  open,
+  onOpenChange,
+  kind,
+  name,
+  consequences,
+  onConfirm,
+  deleting,
+  confirmDisabled,
+  error,
+}: DeleteConfirmProps) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -41,7 +51,12 @@ export function DeleteConfirm({ open, onOpenChange, kind, name, consequences, on
           )}
           <div className="mt-6 flex justify-end gap-3">
             <Dialog.Close className={buttonClass('secondary')}>Cancel</Dialog.Close>
-            <button type="button" onClick={onConfirm} disabled={deleting || confirmDisabled} className={buttonClass('danger')}>
+            <button
+              type="button"
+              onClick={onConfirm}
+              disabled={deleting || confirmDisabled}
+              className={buttonClass('danger')}
+            >
               {deleting ? 'Deleting' : `Delete ${kind}`}
             </button>
           </div>

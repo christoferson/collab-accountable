@@ -59,7 +59,9 @@ test.describe('organizations', () => {
     await page.getByRole('button', { name: 'Delete Northwind Logistics' }).click();
 
     await expect(
-      page.getByText(`This also deletes ${impact.contacts} contacts, ${impact.deals} deals and ${impact.activities} activities.`),
+      page.getByText(
+        `This also deletes ${impact.contacts} contacts, ${impact.deals} deals and ${impact.activities} activities.`,
+      ),
     ).toBeVisible();
     await page.getByRole('button', { name: 'Delete organization' }).click();
     await expect(row(page, 'Northwind Logistics')).toHaveCount(0);
@@ -140,7 +142,7 @@ test.describe('contacts', () => {
     await expect(row(page, 'Quinn Archer')).toHaveCount(0);
   });
 
-  test("deleting a contact keeps their deals, with no main contact, and says so first", async ({ page }) => {
+  test('deleting a contact keeps their deals, with no main contact, and says so first', async ({ page }) => {
     const impact = await (await page.request.get('/api/contacts/1/delete-impact')).json();
     expect(impact.deals_cleared).toBeGreaterThan(0);
 
@@ -152,7 +154,9 @@ test.describe('contacts', () => {
 
     const deals = await (await page.request.get('/api/deals')).json();
     expect(deals).toHaveLength(31);
-    expect(deals.filter((deal: { contact_id: number | null }) => deal.contact_id === null).length).toBeGreaterThanOrEqual(impact.deals_cleared);
+    expect(
+      deals.filter((deal: { contact_id: number | null }) => deal.contact_id === null).length,
+    ).toBeGreaterThanOrEqual(impact.deals_cleared);
   });
 });
 
@@ -169,7 +173,9 @@ test.describe('deals', () => {
     await expect(row(page, 'Dispatch dashboard')).not.toContainText('Late'); // Won
   });
 
-  test('add a deal: the contact choice follows the organization and the probability follows the stage', async ({ page }) => {
+  test('add a deal: the contact choice follows the organization and the probability follows the stage', async ({
+    page,
+  }) => {
     await page.goto('/deals');
     await page.getByRole('button', { name: 'New deal' }).click();
     await expect(page.getByLabel('Probability (%)')).toHaveValue('5');

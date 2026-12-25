@@ -10,20 +10,40 @@ import { DashboardPage } from './DashboardPage';
 afterEach(() => vi.unstubAllGlobals());
 
 const item = (id: number, extra = {}) => ({
-  id, type: 'call', contact_id: 1, deal_id: null, description: `Entry ${id}`, occurred_at: '2026-06-10T12:00:00Z',
-  follow_up_date: null, done: false, contact_name: 'Ada Lovelace', deal_name: null, overdue: false, ...extra,
+  id,
+  type: 'call',
+  contact_id: 1,
+  deal_id: null,
+  description: `Entry ${id}`,
+  occurred_at: '2026-06-10T12:00:00Z',
+  follow_up_date: null,
+  done: false,
+  contact_name: 'Ada Lovelace',
+  deal_name: null,
+  overdue: false,
+  ...extra,
 });
 
 const months = ['2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06'].map((month, i) => ({
-  month, revenue_won: i * 1000, deals_won: i,
+  month,
+  revenue_won: i * 1000,
+  deals_won: i,
 }));
 
 const data = (extra = {}) => ({
-  summary: { open_pipeline_value: 125000, expected_revenue: 48500, revenue_won_this_month: 7000, overdue_follow_ups: 2 },
+  summary: {
+    open_pipeline_value: 125000,
+    expected_revenue: 48500,
+    revenue_won_this_month: 7000,
+    overdue_follow_ups: 2,
+  },
   months,
   funnel: [
-    { stage: 'new', value: 200000 }, { stage: 'qualified', value: 150000 }, { stage: 'proposal', value: 100000 },
-    { stage: 'negotiation', value: 50000 }, { stage: 'won', value: 20000 },
+    { stage: 'new', value: 200000 },
+    { stage: 'qualified', value: 150000 },
+    { stage: 'proposal', value: 100000 },
+    { stage: 'negotiation', value: 50000 },
+    { stage: 'won', value: 20000 },
   ],
   follow_ups: [
     item(1, { description: 'Send contract', follow_up_date: '2026-06-10', overdue: true }),
@@ -89,7 +109,8 @@ describe('DashboardPage', () => {
   it('marks a follow-up done and reloads the dashboard', async () => {
     let done = false;
     const calls = mockApi({
-      'GET /dashboard': () => (done ? data({ follow_ups: [item(2, { description: 'Call back', follow_up_date: '2026-06-20' })] }) : data()),
+      'GET /dashboard': () =>
+        done ? data({ follow_ups: [item(2, { description: 'Call back', follow_up_date: '2026-06-20' })] }) : data(),
       'PATCH /activities/1': () => {
         done = true;
         return item(1, { done: true });

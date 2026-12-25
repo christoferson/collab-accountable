@@ -128,7 +128,9 @@ for (const [name, port, variable] of [
   ['frontend', frontendPort, 'FRONTEND_PORT'],
 ]) {
   if (!(await portIsFree(port))) {
-    fail(`Port ${port} is already in use, so the ${name} can't start. Stop the other program, or set ${variable} to a different port.`);
+    fail(
+      `Port ${port} is already in use, so the ${name} can't start. Stop the other program, or set ${variable} to a different port.`,
+    );
   }
 }
 

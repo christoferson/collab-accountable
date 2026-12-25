@@ -45,7 +45,15 @@ interface DataTableProps<T> {
 }
 
 /** A sortable table with a search box that filters as you type, across every column. */
-export function DataTable<T>({ columns, data, searchLabel, emptyMessage, emptyAction, toolbar, getRowId }: DataTableProps<T>) {
+export function DataTable<T>({
+  columns,
+  data,
+  searchLabel,
+  emptyMessage,
+  emptyAction,
+  toolbar,
+  getRowId,
+}: DataTableProps<T>) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [search, setSearch] = useState('');
 
@@ -65,14 +73,12 @@ export function DataTable<T>({ columns, data, searchLabel, emptyMessage, emptyAc
     globalFilterFn: (row, _columnId, query: string) => {
       const needle = query.trim().toLowerCase();
       if (!needle) return true;
-      return row
-        .getAllCells()
-        .some((cell) => {
-          const column = cell.column;
-          if (column.columnDef.enableGlobalFilter === false) return false;
-          const text = column.columnDef.meta?.searchText?.(row.original) ?? cell.getValue();
-          return text !== null && text !== undefined && String(text).toLowerCase().includes(needle);
-        });
+      return row.getAllCells().some((cell) => {
+        const column = cell.column;
+        if (column.columnDef.enableGlobalFilter === false) return false;
+        const text = column.columnDef.meta?.searchText?.(row.original) ?? cell.getValue();
+        return text !== null && text !== undefined && String(text).toLowerCase().includes(needle);
+      });
     },
   });
 
@@ -84,7 +90,10 @@ export function DataTable<T>({ columns, data, searchLabel, emptyMessage, emptyAc
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <label className="relative block w-full max-w-sm">
           <span className="sr-only">{searchLabel}</span>
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-2" aria-hidden />
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-2"
+            aria-hidden
+          />
           <input
             type="search"
             value={search}
@@ -98,64 +107,64 @@ export function DataTable<T>({ columns, data, searchLabel, emptyMessage, emptyAc
       {data.length === 0 ? (
         <EmptyState message={emptyMessage} action={emptyAction} />
       ) : (
-      <div className="relative overflow-x-auto">
-        <table className="w-full border-separate border-spacing-y-1 text-left">
-          <thead>
-            {table.getHeaderGroups().map((group) => (
-              <tr key={group.id}>
-                {group.headers.map((header) => {
-                  const sorted = header.column.getIsSorted();
-                  const right = header.column.columnDef.meta?.align === 'right';
-                  return (
-                    <th
-                      key={header.id}
-                      scope="col"
-                      aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined}
-                      className={`px-3 py-2 text-sm font-semibold whitespace-nowrap text-ink-2 ${right ? 'text-right' : ''}`}
+        <div className="relative overflow-x-auto">
+          <table className="w-full border-separate border-spacing-y-1 text-left">
+            <thead>
+              {table.getHeaderGroups().map((group) => (
+                <tr key={group.id}>
+                  {group.headers.map((header) => {
+                    const sorted = header.column.getIsSorted();
+                    const right = header.column.columnDef.meta?.align === 'right';
+                    return (
+                      <th
+                        key={header.id}
+                        scope="col"
+                        aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined}
+                        className={`px-3 py-2 text-sm font-semibold whitespace-nowrap text-ink-2 ${right ? 'text-right' : ''}`}
+                      >
+                        {header.column.getCanSort() ? (
+                          <button
+                            type="button"
+                            onClick={header.column.getToggleSortingHandler()}
+                            className={`inline-flex items-center gap-1.5 rounded-md hover:text-midnight focus-visible:outline-2 focus-visible:outline-cerulean ${right ? 'flex-row-reverse' : ''}`}
+                          >
+                            {flexRender(header.column.columnDef.header, header.getContext())}
+                            {sorted === 'asc' ? (
+                              <ArrowUp className="size-4 text-midnight" aria-hidden />
+                            ) : sorted === 'desc' ? (
+                              <ArrowDown className="size-4 text-midnight" aria-hidden />
+                            ) : (
+                              <ArrowUpDown className="size-4 opacity-40" aria-hidden />
+                            )}
+                          </button>
+                        ) : (
+                          flexRender(header.column.columnDef.header, header.getContext())
+                        )}
+                      </th>
+                    );
+                  })}
+                </tr>
+              ))}
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr key={row.id} className="group">
+                  {row.getVisibleCells().map((cell) => (
+                    <td
+                      key={cell.id}
+                      className={`px-3 py-3 group-hover:bg-page first:rounded-l-control last:rounded-r-control ${
+                        cell.column.columnDef.meta?.align === 'right' ? 'text-right' : ''
+                      }`}
                     >
-                      {header.column.getCanSort() ? (
-                        <button
-                          type="button"
-                          onClick={header.column.getToggleSortingHandler()}
-                          className={`inline-flex items-center gap-1.5 rounded-md hover:text-midnight focus-visible:outline-2 focus-visible:outline-cerulean ${right ? 'flex-row-reverse' : ''}`}
-                        >
-                          {flexRender(header.column.columnDef.header, header.getContext())}
-                          {sorted === 'asc' ? (
-                            <ArrowUp className="size-4 text-midnight" aria-hidden />
-                          ) : sorted === 'desc' ? (
-                            <ArrowDown className="size-4 text-midnight" aria-hidden />
-                          ) : (
-                            <ArrowUpDown className="size-4 opacity-40" aria-hidden />
-                          )}
-                        </button>
-                      ) : (
-                        flexRender(header.column.columnDef.header, header.getContext())
-                      )}
-                    </th>
-                  );
-                })}
-              </tr>
-            ))}
-          </thead>
-          <tbody>
-            {rows.map((row) => (
-              <tr key={row.id} className="group">
-                {row.getVisibleCells().map((cell) => (
-                  <td
-                    key={cell.id}
-                    className={`px-3 py-3 group-hover:bg-page first:rounded-l-control last:rounded-r-control ${
-                      cell.column.columnDef.meta?.align === 'right' ? 'text-right' : ''
-                    }`}
-                  >
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        {rows.length === 0 && <p className="px-3 py-8 text-center text-ink-2">Nothing matches "{search}".</p>}
-      </div>
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {rows.length === 0 && <p className="px-3 py-8 text-center text-ink-2">Nothing matches "{search}".</p>}
+        </div>
       )}
     </div>
   );

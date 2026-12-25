@@ -8,7 +8,11 @@ import { ApiError } from '../api/client';
  * and any other failure is returned as a message about the whole form.
  */
 export function useRecordForm<Values extends FieldValues>(schema: ZodType<Values>, defaults: DefaultValues<Values>) {
-  const form = useForm<Values>({ resolver: zodResolver(schema as never) as unknown as Resolver<Values>, defaultValues: defaults, mode: 'onSubmit' });
+  const form = useForm<Values>({
+    resolver: zodResolver(schema as never) as unknown as Resolver<Values>,
+    defaultValues: defaults,
+    mode: 'onSubmit',
+  });
 
   /** Returns the message for the whole form, if the failure was not about a single field. */
   function showServerError(error: unknown): string | undefined {

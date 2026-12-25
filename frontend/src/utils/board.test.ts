@@ -62,23 +62,39 @@ describe('boardTotals', () => {
 
 describe('applyMove', () => {
   const make = (id: number, stage: StageKey, position: number, extra = {}) => ({
-    id, stage, position, probability: 5, close_date: '2026-09-01', ...extra,
+    id,
+    stage,
+    position,
+    probability: 5,
+    close_date: '2026-09-01',
+    ...extra,
   });
   const today = '2026-06-15';
   const board = [
-    make(1, 'new', 0), make(2, 'new', 1), make(3, 'new', 2),
-    make(4, 'proposal', 0, { probability: 60 }), make(5, 'proposal', 1, { probability: 45 }),
+    make(1, 'new', 0),
+    make(2, 'new', 1),
+    make(3, 'new', 2),
+    make(4, 'proposal', 0, { probability: 60 }),
+    make(5, 'proposal', 1, { probability: 45 }),
     make(6, 'won', 0, { probability: 100, close_date: '2026-05-01' }),
   ];
   const column = (deals: ReturnType<typeof applyMove<(typeof board)[number]>>, stage: StageKey) =>
     dealsInStage(deals, stage).map((d) => [d.id, d.position]);
 
   it('moves a card down within its column and renumbers with no gaps', () => {
-    expect(column(applyMove(board, 1, 'new', 2, today), 'new')).toEqual([[2, 0], [3, 1], [1, 2]]);
+    expect(column(applyMove(board, 1, 'new', 2, today), 'new')).toEqual([
+      [2, 0],
+      [3, 1],
+      [1, 2],
+    ]);
   });
 
   it('moves a card up within its column', () => {
-    expect(column(applyMove(board, 3, 'new', 0, today), 'new')).toEqual([[3, 0], [1, 1], [2, 2]]);
+    expect(column(applyMove(board, 3, 'new', 0, today), 'new')).toEqual([
+      [3, 0],
+      [1, 1],
+      [2, 2],
+    ]);
   });
 
   it('does not touch probability or close date for a move within a column', () => {
@@ -91,11 +107,18 @@ describe('applyMove', () => {
   it('moves a card to another column at any place, closing the gap behind it', () => {
     const next = applyMove(board, 2, 'proposal', 1, today);
 
-    expect(column(next, 'proposal')).toEqual([[4, 0], [2, 1], [5, 2]]);
-    expect(column(next, 'new')).toEqual([[1, 0], [3, 1]]);
+    expect(column(next, 'proposal')).toEqual([
+      [4, 0],
+      [2, 1],
+      [5, 2],
+    ]);
+    expect(column(next, 'new')).toEqual([
+      [1, 0],
+      [3, 1],
+    ]);
   });
 
-  it('takes the new stage\'s usual probability and keeps the close date for an open stage', () => {
+  it("takes the new stage's usual probability and keeps the close date for an open stage", () => {
     const moved = applyMove(board, 1, 'proposal', 0, today).find((d) => d.id === 1)!;
 
     expect(moved.probability).toBe(45);

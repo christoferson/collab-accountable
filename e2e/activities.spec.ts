@@ -58,7 +58,7 @@ test('an overdue follow-up is marked as overdue', async ({ page }) => {
   await expect(timeline(page)).toContainText('Overdue, was due');
 });
 
-test('changing a deal\'s stage by editing it adds an entry that can not be edited or deleted', async ({ page }) => {
+test("changing a deal's stage by editing it adds an entry that can not be edited or deleted", async ({ page }) => {
   await page.goto('/deals');
   await page.getByRole('link', { name: 'Fleet tracking rollout' }).click();
   const panel = timeline(page);

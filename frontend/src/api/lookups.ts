@@ -6,7 +6,10 @@ import { api, type Schemas } from './client';
  * They share one cache entry per list, so they load once and every table and form sees the same data.
  */
 export const useOrganizationList = () =>
-  useQuery({ queryKey: ['organizations'], queryFn: () => api.get<Schemas['OrganizationListItem'][]>('/organizations') });
+  useQuery({
+    queryKey: ['organizations'],
+    queryFn: () => api.get<Schemas['OrganizationListItem'][]>('/organizations'),
+  });
 
 export const useContactList = () =>
   useQuery({ queryKey: ['contacts'], queryFn: () => api.get<Schemas['ContactListItem'][]>('/contacts') });

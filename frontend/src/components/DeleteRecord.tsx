@@ -15,7 +15,15 @@ interface DeleteRecordProps<Impact> {
 }
 
 /** Asks the server what a delete would remove, says so, and deletes only when confirmed. */
-export function DeleteRecord<Impact>({ path, id, kind, name, impactText, onClose, onDeleted }: DeleteRecordProps<Impact>) {
+export function DeleteRecord<Impact>({
+  path,
+  id,
+  kind,
+  name,
+  impactText,
+  onClose,
+  onDeleted,
+}: DeleteRecordProps<Impact>) {
   const open = id !== null;
   const queryClient = useQueryClient();
   const impact = useQuery({

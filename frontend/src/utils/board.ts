@@ -58,7 +58,10 @@ export interface MovableDeal {
 }
 
 /** The deals in one stage, top first. */
-export function dealsInStage<T extends { stage: StageKey; position: number }>(deals: readonly T[], stage: StageKey): T[] {
+export function dealsInStage<T extends { stage: StageKey; position: number }>(
+  deals: readonly T[],
+  stage: StageKey,
+): T[] {
   return deals.filter((deal) => deal.stage === stage).sort((a, b) => a.position - b.position);
 }
 
@@ -70,7 +73,13 @@ export function dealsInStage<T extends { stage: StageKey; position: number }>(de
  *
  * `index` counts the cards in the column other than the one being moved, as the backend does.
  */
-export function applyMove<T extends MovableDeal>(deals: readonly T[], dealId: number, stage: StageKey, index: number, today: string): T[] {
+export function applyMove<T extends MovableDeal>(
+  deals: readonly T[],
+  dealId: number,
+  stage: StageKey,
+  index: number,
+  today: string,
+): T[] {
   const moving = deals.find((deal) => deal.id === dealId);
   if (!moving) return [...deals];
 

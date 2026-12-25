@@ -23,7 +23,10 @@ export const routes = [
       { path: '/deals', element: <DealsPage /> },
       { path: '/deals/:id', element: <DealDetailPage /> },
       { path: '/pipeline', element: <PipelinePage /> },
-      { path: '*', element: <ComingSoon title="Page not found" detail="That address doesn't exist. Use the sidebar to go back." /> },
+      {
+        path: '*',
+        element: <ComingSoon title="Page not found" detail="That address doesn't exist. Use the sidebar to go back." />,
+      },
     ],
   },
 ];

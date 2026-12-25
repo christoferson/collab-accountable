@@ -65,6 +65,7 @@ Text is trimmed, and an empty optional box means no value.
 | G3 | Every create, edit, delete, move and mark-done change is saved to the database at once and survives a refresh and a restart. |
 | G4 | `npm run seed` replaces all data with the sample data. |
 | G5 | `npm test` runs the API types check and the backend, frontend and end-to-end tests, and fails if any fails. Tests use their own database. |
+| G7 | `npm run check` fails if any of these fails: Prettier and ESLint (recommended TypeScript, React Hooks and accessibility rules), ruff format and ruff check, a cyclomatic complexity over 15 in any function, tsc, ty, gitleaks, `npm test`, or unit test coverage under 80%. `npm run check:quick` runs the same without the end-to-end tests, and `npm run format` fixes the formatting. |
 | G6 | There is no sign-in, so the data must not be reachable from elsewhere. The backend listens on `127.0.0.1` only, and refuses requests whose Host header is not `127.0.0.1` or `localhost`. |
 
 The supported browser is the latest Chrome on a laptop or desktop. Other browsers are not checked.

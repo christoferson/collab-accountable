@@ -4,7 +4,14 @@ from backend.tests.conftest import deal_body
 
 
 def test_a_new_deal_starts_at_its_stages_usual_probability(client: TestClient, organization: dict) -> None:
-    for stage, expected in [("new", 5), ("qualified", 20), ("proposal", 45), ("negotiation", 70), ("won", 100), ("lost", 0)]:
+    for stage, expected in [
+        ("new", 5),
+        ("qualified", 20),
+        ("proposal", 45),
+        ("negotiation", 70),
+        ("won", 100),
+        ("lost", 0),
+    ]:
         deal = client.post("/api/deals", json=deal_body(organization["id"], stage=stage)).json()
         assert deal["probability"] == expected
 
@@ -87,7 +94,12 @@ def test_edit_keeps_stage_and_position(client: TestClient, organization: dict) -
 
     updated = client.patch(f"/api/deals/{deal['id']}", json={"value": 5000, "probability": 60}).json()
 
-    assert (updated["value"], updated["probability"], updated["stage"], updated["position"]) == (5000, 60, "proposal", 0)
+    assert (updated["value"], updated["probability"], updated["stage"], updated["position"]) == (
+        5000,
+        60,
+        "proposal",
+        0,
+    )
 
 
 def test_the_main_contact_can_be_cleared(client: TestClient, organization: dict, contact: dict) -> None:

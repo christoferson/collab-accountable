@@ -38,9 +38,9 @@ def test_log_on_a_deal_with_a_date_and_follow_up(client: TestClient, organizatio
 def test_an_activity_needs_a_description_and_one_parent(client: TestClient, contact: dict, organization: dict) -> None:
     deal = client.post("/api/deals", json=deal_body(organization["id"])).json()
 
-    assert client.post("/api/activities", json={"type": "note", "description": "", "contact_id": contact["id"]}).json() == {
-        "errors": {"description": "This is required."}
-    }
+    assert client.post(
+        "/api/activities", json={"type": "note", "description": "", "contact_id": contact["id"]}
+    ).json() == {"errors": {"description": "This is required."}}
     neither = client.post("/api/activities", json={"type": "note", "description": "x"})
     both = client.post(
         "/api/activities", json={"type": "note", "description": "x", "contact_id": contact["id"], "deal_id": deal["id"]}
@@ -70,8 +70,13 @@ def test_the_contact_or_deal_must_exist(client: TestClient) -> None:
 def test_a_follow_up_before_the_activity_is_refused(client: TestClient, contact: dict) -> None:
     response = client.post(
         "/api/activities",
-        json={"type": "note", "description": "x", "contact_id": contact["id"], "occurred_at": "2026-06-10T09:00:00Z",
-              "follow_up_date": "2026-06-08"},
+        json={
+            "type": "note",
+            "description": "x",
+            "contact_id": contact["id"],
+            "occurred_at": "2026-06-10T09:00:00Z",
+            "follow_up_date": "2026-06-08",
+        },
     )
 
     assert response.status_code == 422
@@ -82,8 +87,13 @@ def test_a_follow_up_on_the_local_day_before_the_utc_day_is_accepted(client: Tes
     # 21:00 on 9 June in New York is 01:00 on 10 June in UTC. A follow-up for "today" is 9 June.
     response = client.post(
         "/api/activities",
-        json={"type": "call", "description": "x", "contact_id": contact["id"], "occurred_at": "2026-06-10T01:00:00Z",
-              "follow_up_date": "2026-06-09"},
+        json={
+            "type": "call",
+            "description": "x",
+            "contact_id": contact["id"],
+            "occurred_at": "2026-06-10T01:00:00Z",
+            "follow_up_date": "2026-06-09",
+        },
     )
 
     assert response.status_code == 201
@@ -92,8 +102,13 @@ def test_a_follow_up_on_the_local_day_before_the_utc_day_is_accepted(client: Tes
 def test_marking_done_is_not_blocked_by_the_follow_up_rule(client: TestClient, contact: dict) -> None:
     created = client.post(
         "/api/activities",
-        json={"type": "call", "description": "x", "contact_id": contact["id"], "occurred_at": "2026-06-10T01:00:00Z",
-              "follow_up_date": "2026-06-09"},
+        json={
+            "type": "call",
+            "description": "x",
+            "contact_id": contact["id"],
+            "occurred_at": "2026-06-10T01:00:00Z",
+            "follow_up_date": "2026-06-09",
+        },
     ).json()
 
     response = client.patch(f"/api/activities/{created['id']}", json={"done": True})
@@ -114,7 +129,9 @@ def test_timeline_is_newest_first(client: TestClient, contact: dict) -> None:
 def test_a_contacts_timeline_includes_the_entries_of_their_deals(
     client: TestClient, organization: dict, contact: dict
 ) -> None:
-    theirs = client.post("/api/deals", json=deal_body(organization["id"], contact_id=contact["id"], name="Theirs")).json()
+    theirs = client.post(
+        "/api/deals", json=deal_body(organization["id"], contact_id=contact["id"], name="Theirs")
+    ).json()
     others = client.post("/api/deals", json=deal_body(organization["id"], name="Not theirs")).json()
     _log(client, contact_id=contact["id"], description="on contact", occurred_at="2026-06-01T09:00:00Z")
     _log(client, deal_id=theirs["id"], description="on their deal", occurred_at="2026-06-02T09:00:00Z")
@@ -136,9 +153,7 @@ def test_a_timeline_needs_exactly_one_of_contact_and_deal(client: TestClient, co
 
 
 def test_edit_and_mark_done(client: TestClient, contact: dict) -> None:
-    activity = _log(
-        client, contact_id=contact["id"], follow_up_date="2026-06-10", occurred_at="2026-06-01T09:00:00Z"
-    )
+    activity = _log(client, contact_id=contact["id"], follow_up_date="2026-06-10", occurred_at="2026-06-01T09:00:00Z")
     assert activity["overdue"] is True
 
     done = client.patch(f"/api/activities/{activity['id']}", json={"done": True, "description": "Updated"}).json()

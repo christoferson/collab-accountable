@@ -21,6 +21,39 @@ const FILTERS: { value: Filter; label: string }[] = [
   { value: 'customer', label: 'Customer' },
 ];
 
+function ContactStats({ contacts }: { contacts: Contact[] }) {
+  const countOf = (status: Contact['status']) => contacts.filter((contact) => contact.status === status).length;
+  return (
+    <StatRow>
+      <StatTile icon={Users} tone="bg-coral text-midnight" label="Contacts">
+        <span className="font-mono">{contacts.length}</span>
+      </StatTile>
+      <StatTile icon={UserPlus} tone="bg-sea-mist text-midnight" label="Leads">
+        <span className="font-mono">{countOf('lead')}</span>
+      </StatTile>
+      <StatTile icon={UserCheck} tone="bg-cerulean text-white" label="Qualified">
+        <span className="font-mono">{countOf('qualified')}</span>
+      </StatTile>
+      <StatTile icon={BadgeCheck} tone="bg-sea-green text-midnight" label="Customers">
+        <span className="font-mono">{countOf('customer')}</span>
+      </StatTile>
+    </StatRow>
+  );
+}
+
+function DeleteContact({ contact, onClose }: { contact: Contact | null; onClose: () => void }) {
+  return (
+    <DeleteRecord
+      path="/contacts"
+      id={contact?.id ?? null}
+      kind="contact"
+      name={contact?.name ?? ''}
+      impactText={contactImpactText}
+      onClose={onClose}
+    />
+  );
+}
+
 export function ContactsPage() {
   const contacts = useContacts();
   const [filter, setFilter] = useState<Filter>('all');
@@ -30,24 +63,54 @@ export function ContactsPage() {
 
   const columns = useMemo<ColumnDef<Contact>[]>(
     () => [
-      { accessorKey: 'name', header: 'Name', cell: ({ row }) => <RecordLink to={`/contacts/${row.original.id}`}>{row.original.name}</RecordLink> },
-      { accessorKey: 'organization_name', header: 'Organization', cell: ({ row }) => <RecordLink to={`/organizations/${row.original.organization_id}`}>{row.original.organization_name}</RecordLink> },
+      {
+        accessorKey: 'name',
+        header: 'Name',
+        cell: ({ row }) => <RecordLink to={`/contacts/${row.original.id}`}>{row.original.name}</RecordLink>,
+      },
+      {
+        accessorKey: 'organization_name',
+        header: 'Organization',
+        cell: ({ row }) => (
+          <RecordLink to={`/organizations/${row.original.organization_id}`}>
+            {row.original.organization_name}
+          </RecordLink>
+        ),
+      },
       { accessorKey: 'job_title', header: 'Job title' },
       { accessorKey: 'email', header: 'Email' },
-      { accessorKey: 'phone', header: 'Phone', cell: ({ row }) => <span className="font-mono whitespace-nowrap">{row.original.phone}</span> },
-      { accessorKey: 'status', header: 'Status', cell: ({ row }) => <StatusChip status={row.original.status} />, meta: { searchText: (contact) => contact.status } },
+      {
+        accessorKey: 'phone',
+        header: 'Phone',
+        cell: ({ row }) => <span className="font-mono whitespace-nowrap">{row.original.phone}</span>,
+      },
+      {
+        accessorKey: 'status',
+        header: 'Status',
+        cell: ({ row }) => <StatusChip status={row.original.status} />,
+        meta: { searchText: (contact) => contact.status },
+      },
       {
         id: 'actions',
         header: () => <span className="sr-only">Actions</span>,
         enableSorting: false,
         enableGlobalFilter: false,
-        cell: ({ row }) => <RowActions name={row.original.name} onEdit={() => setEditing(row.original)} onDelete={() => setDeleting(row.original)} />,
+        cell: ({ row }) => (
+          <RowActions
+            name={row.original.name}
+            onEdit={() => setEditing(row.original)}
+            onDelete={() => setDeleting(row.original)}
+          />
+        ),
       },
     ],
     [],
   );
 
-  const shown = useMemo(() => (contacts.data ?? []).filter((contact) => filter === 'all' || contact.status === filter), [contacts.data, filter]);
+  const shown = useMemo(
+    () => (contacts.data ?? []).filter((contact) => filter === 'all' || contact.status === filter),
+    [contacts.data, filter],
+  );
 
   const addButton = (
     <button type="button" className={buttonClass('primary')} onClick={() => setAdding(true)}>
@@ -76,27 +139,19 @@ export function ContactsPage() {
 
   return (
     <>
-      <PageHeader title="Contacts" action={addButton} badge={<SectionBadge icon={Users} tone="bg-coral text-midnight" />} />
-      {contacts.data && (
-        <StatRow>
-          <StatTile icon={Users} tone="bg-coral text-midnight" label="Contacts">
-            <span className="font-mono">{contacts.data.length}</span>
-          </StatTile>
-          <StatTile icon={UserPlus} tone="bg-sea-mist text-midnight" label="Leads">
-            <span className="font-mono">{contacts.data.filter((c) => c.status === 'lead').length}</span>
-          </StatTile>
-          <StatTile icon={UserCheck} tone="bg-cerulean text-white" label="Qualified">
-            <span className="font-mono">{contacts.data.filter((c) => c.status === 'qualified').length}</span>
-          </StatTile>
-          <StatTile icon={BadgeCheck} tone="bg-sea-green text-midnight" label="Customers">
-            <span className="font-mono">{contacts.data.filter((c) => c.status === 'customer').length}</span>
-          </StatTile>
-        </StatRow>
-      )}
+      <PageHeader
+        title="Contacts"
+        action={addButton}
+        badge={<SectionBadge icon={Users} tone="bg-coral text-midnight" />}
+      />
+      {contacts.data && <ContactStats contacts={contacts.data} />}
       <Panel>
         {contacts.isPending && <LoadingState label="Loading contacts" />}
         {contacts.isError && (
-          <ErrorState message={contacts.error instanceof ApiError ? contacts.error.message : 'Could not load the contacts.'} onRetry={() => void contacts.refetch()} />
+          <ErrorState
+            message={contacts.error instanceof ApiError ? contacts.error.message : 'Could not load the contacts.'}
+            onRetry={() => void contacts.refetch()}
+          />
         )}
         {contacts.data && (
           <DataTable
@@ -112,8 +167,10 @@ export function ContactsPage() {
       </Panel>
 
       {adding && <ContactForm open onOpenChange={setAdding} />}
-      {editing && <ContactForm key={editing.id} open onOpenChange={(open) => !open && setEditing(null)} contact={editing} />}
-      <DeleteRecord path="/contacts" id={deleting?.id ?? null} kind="contact" name={deleting?.name ?? ''} impactText={contactImpactText} onClose={() => setDeleting(null)} />
+      {editing && (
+        <ContactForm key={editing.id} open onOpenChange={(open) => !open && setEditing(null)} contact={editing} />
+      )}
+      <DeleteContact contact={deleting} onClose={() => setDeleting(null)} />
     </>
   );
 }

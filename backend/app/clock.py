@@ -11,7 +11,7 @@ def _fixed_now() -> datetime | None:
     value = os.environ.get("ACCOUNTABLE_FIXED_NOW")
     if not value:
         return None
-    return datetime.fromisoformat(value.replace("Z", "+00:00")).astimezone(UTC)
+    return datetime.fromisoformat(value).astimezone(UTC)
 
 
 def today() -> date:

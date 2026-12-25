@@ -11,7 +11,19 @@ import { FollowUps } from './FollowUps';
 import { Funnel } from './Funnel';
 import { RecentActivity } from './RecentActivity';
 
-function Tile({ icon: Icon, label, value, note, tone }: { icon: LucideIcon; label: string; value: string; note: string; tone: string }) {
+function Tile({
+  icon: Icon,
+  label,
+  value,
+  note,
+  tone,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+  note: string;
+  tone: string;
+}) {
   return (
     <Panel className="col-span-3 flex flex-col gap-3.5 !p-[22px]">
       <div className="flex items-center gap-3 font-medium text-ink-2">
@@ -35,13 +47,26 @@ function wonNote(month: { month: string; deals_won: number } | undefined): strin
 }
 
 function overdueNote(followUps: { overdue: boolean; follow_up_date?: string | null }[]): string {
-  const dates = followUps.filter((item) => item.overdue && item.follow_up_date).map((item) => item.follow_up_date as string).sort();
+  const dates = followUps
+    .filter((item) => item.overdue && item.follow_up_date)
+    .map((item) => item.follow_up_date as string)
+    .sort();
   if (dates.length === 0) return 'Nothing is overdue';
   const days = differenceInCalendarDays(new Date(), parseISO(dates[0]));
   return `Oldest is ${days} ${days === 1 ? 'day' : 'days'} late`;
 }
 
-function Card({ title, subtitle, span, children }: { title: string; subtitle: string; span: string; children: ReactNode }) {
+function Card({
+  title,
+  subtitle,
+  span,
+  children,
+}: {
+  title: string;
+  subtitle: string;
+  span: string;
+  children: ReactNode;
+}) {
   return (
     <Panel className={`${span} flex flex-col`}>
       <h2 className="text-[17px] font-semibold">{title}</h2>
@@ -66,9 +91,27 @@ export function DashboardPage() {
       )}
       {dashboard.data && (
         <div className="grid grid-cols-12 gap-5">
-          <Tile icon={Target} label="Open pipeline" value={formatMoney(dashboard.data.summary.open_pipeline_value)} note="Deals from New to Negotiation" tone="bg-sea-green text-midnight" />
-          <Tile icon={TrendingUp} label="Expected revenue" value={formatMoney(dashboard.data.summary.expected_revenue)} note="Value times probability, open deals" tone="bg-marigold text-midnight" />
-          <Tile icon={Trophy} label="Won this month" value={formatMoney(dashboard.data.summary.revenue_won_this_month)} note={wonNote(dashboard.data.months.at(-1))} tone="bg-coral text-midnight" />
+          <Tile
+            icon={Target}
+            label="Open pipeline"
+            value={formatMoney(dashboard.data.summary.open_pipeline_value)}
+            note="Deals from New to Negotiation"
+            tone="bg-sea-green text-midnight"
+          />
+          <Tile
+            icon={TrendingUp}
+            label="Expected revenue"
+            value={formatMoney(dashboard.data.summary.expected_revenue)}
+            note="Value times probability, open deals"
+            tone="bg-marigold text-midnight"
+          />
+          <Tile
+            icon={Trophy}
+            label="Won this month"
+            value={formatMoney(dashboard.data.summary.revenue_won_this_month)}
+            note={wonNote(dashboard.data.months.at(-1))}
+            tone="bg-coral text-midnight"
+          />
           <Tile
             icon={AlarmClock}
             label="Overdue follow-ups"
@@ -84,14 +127,22 @@ export function DashboardPage() {
             <DealsWonChart months={dashboard.data.months} />
           </Card>
 
-          <Card title="Pipeline funnel" subtitle="Value of deals at each stage or later, Lost deals left out" span="col-span-7">
+          <Card
+            title="Pipeline funnel"
+            subtitle="Value of deals at each stage or later, Lost deals left out"
+            span="col-span-7"
+          >
             <Funnel steps={dashboard.data.funnel} />
           </Card>
           <Card title="Follow-ups" subtitle="Overdue first, then the next 14 days" span="col-span-5">
             <FollowUps items={dashboard.data.follow_ups} />
           </Card>
 
-          <Card title="Recent activity" subtitle="The 10 latest notes, calls, emails and stage changes" span="col-span-12">
+          <Card
+            title="Recent activity"
+            subtitle="The 10 latest notes, calls, emails and stage changes"
+            span="col-span-12"
+          >
             <RecentActivity items={dashboard.data.recent_activity} />
           </Card>
         </div>

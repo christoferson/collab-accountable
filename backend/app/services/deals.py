@@ -32,6 +32,8 @@ def list_deals(conn: Connection) -> list[tuple[Deal, str, str | None]]:
 def get_deal(conn: Connection, deal_id: int) -> tuple[Deal, Organization, Contact | None]:
     deal = _require(conn, deal_id)
     organization = OrganizationRepository(conn).get(deal.organization_id)
+    if organization is None:
+        raise NotFound("That organization does not exist.")
     contact = ContactRepository(conn).get(deal.contact_id) if deal.contact_id is not None else None
     return deal, organization, contact
 

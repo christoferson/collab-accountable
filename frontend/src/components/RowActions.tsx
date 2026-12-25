@@ -6,10 +6,22 @@ import type { ReactNode } from 'react';
 export function RowActions({ name, onEdit, onDelete }: { name: string; onEdit: () => void; onDelete: () => void }) {
   return (
     <span className="flex justify-end gap-1">
-      <button type="button" aria-label={`Edit ${name}`} title="Edit" onClick={onEdit} className="grid size-9 place-items-center rounded-control hover:bg-white">
+      <button
+        type="button"
+        aria-label={`Edit ${name}`}
+        title="Edit"
+        onClick={onEdit}
+        className="grid size-9 place-items-center rounded-control hover:bg-white"
+      >
         <Pencil className="size-4" aria-hidden />
       </button>
-      <button type="button" aria-label={`Delete ${name}`} title="Delete" onClick={onDelete} className="grid size-9 place-items-center rounded-control text-raspberry hover:bg-white">
+      <button
+        type="button"
+        aria-label={`Delete ${name}`}
+        title="Delete"
+        onClick={onDelete}
+        className="grid size-9 place-items-center rounded-control text-raspberry hover:bg-white"
+      >
         <Trash2 className="size-4" aria-hidden />
       </button>
     </span>

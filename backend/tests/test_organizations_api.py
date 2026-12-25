@@ -1,12 +1,11 @@
 from fastapi.testclient import TestClient
 
+from backend.app.db.engine import make_engine
 from backend.tests.conftest import deal_body
 
 
 def test_create_then_read_back(client: TestClient) -> None:
-    created = client.post(
-        "/api/organizations", json={"name": "  Acme Ltd ", "website": "", "industry": "Software"}
-    )
+    created = client.post("/api/organizations", json={"name": "  Acme Ltd ", "website": "", "industry": "Software"})
 
     assert created.status_code == 201
     body = created.json()
@@ -59,14 +58,14 @@ def test_a_missing_organization_is_404(client: TestClient) -> None:
     assert client.get("/api/organizations/999/delete-impact").status_code == 404
 
 
-def test_delete_impact_counts_everything_a_delete_removes(client: TestClient, organization: dict) -> None:
+def test_delete_impact_counts_everything_a_delete_removes(
+    client: TestClient, organization: dict, database_url: str
+) -> None:
     org_id = organization["id"]
-    person = client.post(
-        "/api/contacts", json={"name": "Ada", "organization_id": org_id, "status": "lead"}
-    ).json()
+    person = client.post("/api/contacts", json={"name": "Ada", "organization_id": org_id, "status": "lead"}).json()
     deal = client.post("/api/deals", json=deal_body(org_id)).json()
     # Activities arrive through the API in the next phase, so this adds them to the database directly.
-    _add_activities(client, contact_id=person["id"], deal_id=deal["id"])
+    _add_activities(database_url, contact_id=person["id"], deal_id=deal["id"])
 
     impact = client.get(f"/api/organizations/{org_id}/delete-impact").json()
 
@@ -74,21 +73,19 @@ def test_delete_impact_counts_everything_a_delete_removes(client: TestClient, or
 
 
 def test_deleting_an_organization_deletes_its_contacts_deals_and_activities(
-    client: TestClient, organization: dict
+    client: TestClient, organization: dict, database_url: str
 ) -> None:
     org_id = organization["id"]
-    person = client.post(
-        "/api/contacts", json={"name": "Ada", "organization_id": org_id, "status": "lead"}
-    ).json()
+    person = client.post("/api/contacts", json={"name": "Ada", "organization_id": org_id, "status": "lead"}).json()
     deal = client.post("/api/deals", json=deal_body(org_id)).json()
     other = client.post("/api/organizations", json={"name": "Other"}).json()
-    _add_activities(client, contact_id=person["id"], deal_id=deal["id"])
+    _add_activities(database_url, contact_id=person["id"], deal_id=deal["id"])
 
     assert client.delete(f"/api/organizations/{org_id}").status_code == 204
 
     assert client.get(f"/api/contacts/{person['id']}").status_code == 404
     assert client.get(f"/api/deals/{deal['id']}").status_code == 404
-    assert _count_activities(client) == 0
+    assert _count_activities(database_url) == 0
     assert client.get(f"/api/organizations/{other['id']}").status_code == 200
 
 
@@ -101,23 +98,23 @@ def test_organization_page_lists_its_contacts_and_deals(client: TestClient, orga
     assert [d["name"] for d in page["deals"]] == ["Big deal"]
 
 
-def _add_activities(client: TestClient, contact_id: int, deal_id: int) -> None:
+def _add_activities(database_url: str, contact_id: int, deal_id: int) -> None:
     from datetime import datetime
 
     from sqlalchemy import insert
 
     from backend.app.db.tables import activities
 
-    with client.app.state.engine.begin() as conn:
+    with make_engine(database_url).begin() as conn:
         now = datetime(2026, 6, 1)
         conn.execute(insert(activities).values(type="note", description="a", occurred_at=now, contact_id=contact_id))
         conn.execute(insert(activities).values(type="note", description="b", occurred_at=now, deal_id=deal_id))
 
 
-def _count_activities(client: TestClient) -> int:
+def _count_activities(database_url: str) -> int:
     from sqlalchemy import func, select
 
     from backend.app.db.tables import activities
 
-    with client.app.state.engine.begin() as conn:
-        return conn.scalar(select(func.count()).select_from(activities))
+    with make_engine(database_url).begin() as conn:
+        return conn.execute(select(func.count()).select_from(activities)).scalar_one()

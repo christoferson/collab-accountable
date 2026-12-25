@@ -27,7 +27,9 @@ for (const width of WIDTHS) {
       await page.evaluate(() => document.fonts.ready);
 
       // Nothing sticks out sideways. (The pipeline board scrolls inside its own area, not the page.)
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
       expect(overflow).toBeLessThanOrEqual(0);
 
       if (width === 1440) {
@@ -44,7 +46,8 @@ test('the app makes no request to the internet, so it works with the network off
   const outside: string[] = [];
   page.on('request', (request) => {
     const { hostname, protocol } = new URL(request.url());
-    if (protocol.startsWith('http') && hostname !== '127.0.0.1' && hostname !== 'localhost') outside.push(request.url());
+    if (protocol.startsWith('http') && hostname !== '127.0.0.1' && hostname !== 'localhost')
+      outside.push(request.url());
   });
   for (const screen of SCREENS) {
     await page.goto(screen.path);
@@ -65,7 +68,9 @@ test.describe('error state', () => {
   test.use({ allowedConsoleErrors: [/500/] });
 
   test('the backend being down shows an error with a retry, not a blank screen', async ({ page }) => {
-    await page.route('**/api/deals', (route) => route.fulfill({ status: 500, json: { message: 'Something went wrong on our side.' } }));
+    await page.route('**/api/deals', (route) =>
+      route.fulfill({ status: 500, json: { message: 'Something went wrong on our side.' } }),
+    );
     await page.goto('/deals');
     await expect(page.getByRole('button', { name: /try again|retry/i })).toBeVisible();
     await page.unroute('**/api/deals');

@@ -2,7 +2,17 @@ import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 /** A small figure with a colored icon, shown above a list. */
-export function StatTile({ icon: Icon, tone, label, children }: { icon: LucideIcon; tone: string; label: string; children: ReactNode }) {
+export function StatTile({
+  icon: Icon,
+  tone,
+  label,
+  children,
+}: {
+  icon: LucideIcon;
+  tone: string;
+  label: string;
+  children: ReactNode;
+}) {
   return (
     <div className="flex items-center gap-3.5 rounded-panel bg-white px-5 py-4 shadow-panel">
       <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${tone}`}>

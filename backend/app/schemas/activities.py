@@ -1,10 +1,10 @@
 from datetime import date
 from enum import StrEnum
 
-from pydantic import AwareDatetime, Field, field_validator
+from pydantic import AwareDatetime, Field
 
 from backend.app.domain.entities import ActivityType
-from backend.app.schemas.common import PatchBody, RequestBody, ResponseBody, UtcDateTime, blank_to_none
+from backend.app.schemas.common import PatchBody, RequestBody, ResponseBody, UtcDateTime
 
 
 class LoggedType(StrEnum):

@@ -1,6 +1,6 @@
 import * as Dialog from '@radix-ui/react-dialog';
 import { X } from 'lucide-react';
-import type { FormEvent, ReactNode } from 'react';
+import { useRef, type FormEvent, type ReactNode } from 'react';
 import { buttonClass } from './States';
 
 interface RecordDialogProps {
@@ -20,8 +20,27 @@ const overlay = 'fixed inset-0 bg-midnight/40';
 const content =
   'fixed top-1/2 left-1/2 max-h-[90vh] w-[min(560px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-panel bg-white p-6 shadow-[0_20px_60px_rgb(7_59_76/0.3)]';
 
-/** A centered dialog holding a form, on a dimmed backdrop. */
-export function RecordDialog({ open, onOpenChange, title, submitLabel, onSubmit, submitting, error, children }: RecordDialogProps) {
+/**
+ * A centered dialog holding a form, on a dimmed backdrop. It opens with the cursor in the field marked
+ * `data-autofocus`, rather than on the Close button.
+ */
+export function RecordDialog({
+  open,
+  onOpenChange,
+  title,
+  submitLabel,
+  onSubmit,
+  submitting,
+  error,
+  children,
+}: RecordDialogProps) {
+  const formRef = useRef<HTMLFormElement>(null);
+  function focusFirstField(event: Event) {
+    const field = formRef.current?.querySelector<HTMLElement>('[data-autofocus]');
+    if (!field) return;
+    event.preventDefault();
+    field.focus();
+  }
   function handleSubmit(event: FormEvent) {
     event.preventDefault();
     onSubmit();
@@ -30,14 +49,14 @@ export function RecordDialog({ open, onOpenChange, title, submitLabel, onSubmit,
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
         <Dialog.Overlay className={overlay} />
-        <Dialog.Content className={content} aria-describedby={undefined}>
+        <Dialog.Content className={content} aria-describedby={undefined} onOpenAutoFocus={focusFirstField}>
           <div className="mb-5 flex items-center justify-between">
             <Dialog.Title className="text-xl font-bold">{title}</Dialog.Title>
             <Dialog.Close className="grid size-9 place-items-center rounded-control hover:bg-page" aria-label="Close">
               <X className="size-5" aria-hidden />
             </Dialog.Close>
           </div>
-          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+          <form ref={formRef} onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
             {children}
             {error && (
               <p role="alert" className="font-semibold text-raspberry">

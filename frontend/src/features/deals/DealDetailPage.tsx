@@ -71,8 +71,14 @@ export function DealDetailPage() {
                 </span>
               ),
             },
-            { label: 'Organization', value: <RecordLink to={`/organizations/${d.organization.id}`}>{d.organization.name}</RecordLink> },
-            { label: 'Main contact', value: d.contact ? <RecordLink to={`/contacts/${d.contact.id}`}>{d.contact.name}</RecordLink> : null },
+            {
+              label: 'Organization',
+              value: <RecordLink to={`/organizations/${d.organization.id}`}>{d.organization.name}</RecordLink>,
+            },
+            {
+              label: 'Main contact',
+              value: d.contact ? <RecordLink to={`/contacts/${d.contact.id}`}>{d.contact.name}</RecordLink> : null,
+            },
           ]}
         />
       </Panel>
@@ -81,10 +87,18 @@ export function DealDetailPage() {
       </div>
 
       {editing && <DealForm key={d.id} open onOpenChange={setEditing} deal={d} />}
-      <DeleteRecord path="/deals" id={deleting ? d.id : null} kind="deal" name={d.name} impactText={dealImpactText} onClose={() => setDeleting(false)} onDeleted={() => {
+      <DeleteRecord
+        path="/deals"
+        id={deleting ? d.id : null}
+        kind="deal"
+        name={d.name}
+        impactText={dealImpactText}
+        onClose={() => setDeleting(false)}
+        onDeleted={() => {
           setGone(true);
           navigate('/deals');
-        }} />
+        }}
+      />
     </>
   );
 }

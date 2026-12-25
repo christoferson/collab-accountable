@@ -17,7 +17,7 @@ def _timeline(client: TestClient, deal_id: int) -> list[str]:
 
 
 def test_moving_within_a_column_only_changes_order(client: TestClient, organization: dict) -> None:
-    a, b, c = (_make(client, organization["id"], n) for n in "abc")  # column reads c, b, a
+    a, _, c = (_make(client, organization["id"], n) for n in "abc")  # column reads c, b, a
     before = client.get(f"/api/deals/{a['id']}").json()
 
     response = client.post(f"/api/deals/{c['id']}/move", json={"stage": "new", "index": 2})

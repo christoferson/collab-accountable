@@ -10,7 +10,11 @@ export const useOrganizations = useOrganizationList;
 
 /** Pass enabled=false once the record is deleted, so the page does not ask for it again while it closes. */
 export const useOrganization = (id: number, enabled = true) =>
-  useQuery({ enabled, queryKey: ['organizations', id], queryFn: () => api.get<OrganizationDetail>(`/organizations/${id}`) });
+  useQuery({
+    enabled,
+    queryKey: ['organizations', id],
+    queryFn: () => api.get<OrganizationDetail>(`/organizations/${id}`),
+  });
 
 export const useSaveOrganization = (id?: number) =>
   useMutation({

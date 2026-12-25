@@ -26,7 +26,9 @@ describe('activity form rules', () => {
   });
 
   it('refuses a follow-up before the day it happened, and accepts the same day', () => {
-    expect(messages({ ...good, follow_up_date: '2026-06-09' })).toEqual({ follow_up_date: "The follow-up can't be before the activity." });
+    expect(messages({ ...good, follow_up_date: '2026-06-09' })).toEqual({
+      follow_up_date: "The follow-up can't be before the activity.",
+    });
     expect(activitySchema.safeParse({ ...good, follow_up_date: '2026-06-10' }).success).toBe(true);
   });
 });
@@ -41,7 +43,9 @@ describe('activity payload', () => {
   });
 
   it('keeps a follow-up date as a plain date', () => {
-    expect(activityPayload(activitySchema.parse({ ...good, follow_up_date: '2026-06-20' })).follow_up_date).toBe('2026-06-20');
+    expect(activityPayload(activitySchema.parse({ ...good, follow_up_date: '2026-06-20' })).follow_up_date).toBe(
+      '2026-06-20',
+    );
   });
 
   it('shows a server moment in a datetime box in local time', () => {

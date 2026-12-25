@@ -24,18 +24,20 @@ def _refuse_if_automatic(activity: Activity, action: str) -> None:
         raise Conflict(f"Stage changes are recorded automatically, so they can't be {action}.")
 
 
-def timeline(conn: Connection, contact_id: int | None, deal_id: int | None) -> list[tuple[Activity, str | None, str | None]]:
+def timeline(
+    conn: Connection, contact_id: int | None, deal_id: int | None
+) -> list[tuple[Activity, str | None, str | None]]:
     """Newest first. A contact's timeline also holds the entries of the deals they are main contact on."""
-    if (contact_id is None) == (deal_id is None):
-        raise ValidationFailed({"contact_id": "Ask for the timeline of a contact or of a deal."})
     repo = ActivityRepository(conn)
-    if contact_id is not None:
+    if contact_id is not None and deal_id is None:
         if ContactRepository(conn).get(contact_id) is None:
             raise NotFound("That contact does not exist.")
         return names_for(conn, repo.for_contact_and_their_deals(contact_id))
-    if DealRepository(conn).get(deal_id) is None:
-        raise NotFound("That deal does not exist.")
-    return names_for(conn, repo.for_deal(deal_id))
+    if deal_id is not None and contact_id is None:
+        if DealRepository(conn).get(deal_id) is None:
+            raise NotFound("That deal does not exist.")
+        return names_for(conn, repo.for_deal(deal_id))
+    raise ValidationFailed({"contact_id": "Ask for the timeline of a contact or of a deal."})
 
 
 def log_activity(conn: Connection, data: dict[str, Any]) -> Activity:

@@ -1,6 +1,6 @@
 import json
 from dataclasses import replace
-from datetime import date, datetime, UTC
+from datetime import UTC, date, datetime
 
 import pytest
 
@@ -11,9 +11,13 @@ from backend.app.domain.stages import Stage, is_open, stage_order, usual_probabi
 
 
 def _deal(**overrides) -> Deal:
-    values = {"name": "d", "organization_id": 1, "stage": Stage.NEW, "value": 0, "probability": 5,
-              "close_date": date(2026, 1, 1)}
-    return Deal(**{**values, **overrides})
+    deal = Deal(name="d", organization_id=1, stage=Stage.NEW, value=0, probability=5, close_date=date(2026, 1, 1))
+    return replace(deal, **overrides)
+
+
+def _contact(**overrides) -> Contact:
+    contact = Contact(name="A", organization_id=1, status=ContactStatus.LEAD)
+    return replace(contact, **overrides)
 
 
 def test_stages_match_the_shared_file() -> None:
@@ -21,7 +25,12 @@ def test_stages_match_the_shared_file() -> None:
 
     assert [stage.value for stage in sorted(Stage, key=stage_order)] == [s["key"] for s in shared]
     assert {s["key"]: usual_probability(Stage(s["key"])) for s in shared} == {
-        "new": 5, "qualified": 20, "proposal": 45, "negotiation": 70, "won": 100, "lost": 0,
+        "new": 5,
+        "qualified": 20,
+        "proposal": 45,
+        "negotiation": 70,
+        "won": 100,
+        "lost": 0,
     }
     assert [is_open(stage) for stage in sorted(Stage, key=stage_order)] == [True] * 4 + [False] * 2
 
@@ -42,15 +51,21 @@ def test_a_contact_needs_a_name_and_a_sensible_email() -> None:
 
 def test_a_contact_status_must_be_known() -> None:
     with pytest.raises(ValidationFailed) as error:
-        Contact(name="A", organization_id=1, status="vip")
+        _contact(status="vip")
 
     assert set(error.value.errors) == {"status"}
 
 
 @pytest.mark.parametrize(
     ("overrides", "field"),
-    [({"name": ""}, "name"), ({"value": -1}, "value"), ({"probability": 101}, "probability"),
-     ({"probability": -1}, "probability"), ({"stage": "maybe"}, "stage"), ({"position": -1}, "position")],
+    [
+        ({"name": ""}, "name"),
+        ({"value": -1}, "value"),
+        ({"probability": 101}, "probability"),
+        ({"probability": -1}, "probability"),
+        ({"stage": "maybe"}, "stage"),
+        ({"position": -1}, "position"),
+    ],
 )
 def test_a_deal_refuses_bad_values(overrides: dict, field: str) -> None:
     with pytest.raises(ValidationFailed) as error:
@@ -70,9 +85,10 @@ def test_changing_an_entity_checks_the_rules_again() -> None:
 
 
 def _activity(**overrides) -> Activity:
-    values = {"type": ActivityType.NOTE, "description": "Called", "occurred_at": datetime(2026, 3, 10, 9, tzinfo=UTC),
-              "contact_id": 1}
-    return Activity(**{**values, **overrides})
+    activity = Activity(
+        type=ActivityType.NOTE, description="Called", occurred_at=datetime(2026, 3, 10, 9, tzinfo=UTC), contact_id=1
+    )
+    return replace(activity, **overrides)
 
 
 def test_an_activity_has_exactly_one_of_contact_and_deal() -> None:

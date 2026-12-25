@@ -1,6 +1,7 @@
 import { z } from 'zod';
+import { todayIso } from '../../utils/dates';
 import { STAGES, stageByKey, type StageKey } from '../../utils/stages';
-import type { DealCreate } from './api';
+import type { Deal, DealCreate } from './api';
 
 const stageKeys = STAGES.map((stage) => stage.key) as [StageKey, ...StageKey[]];
 
@@ -28,6 +29,23 @@ export type DealValues = z.infer<typeof dealSchema>;
 /** A new deal starts at its stage's usual probability, and so does a deal whose stage changes. */
 export function usualProbability(stage: StageKey): string {
   return String(stageByKey(stage).usualProbability);
+}
+
+export type EditableDeal = Pick<
+  Deal,
+  'id' | 'name' | 'organization_id' | 'contact_id' | 'stage' | 'value' | 'probability' | 'close_date'
+>;
+
+export function dealDefaults(stage: StageKey, deal?: EditableDeal): DealValues {
+  return {
+    name: deal?.name ?? '',
+    organization_id: deal ? String(deal.organization_id) : '',
+    contact_id: deal?.contact_id ? String(deal.contact_id) : '',
+    stage,
+    value: deal ? String(deal.value) : '',
+    probability: deal ? String(deal.probability) : usualProbability(stage),
+    close_date: deal?.close_date ?? todayIso(),
+  };
 }
 
 export function dealPayload(values: DealValues): DealCreate {

@@ -1,0 +1,13 @@
+# For the folder scan only (`gitleaks dir` in check:secrets).
+# The history scan uses the built-in rules with no allowlist, so a committed .env still fails the check.
+# Keep this file from being named .gitleaks.toml, which `gitleaks git` would load by itself.
+[extend]
+useDefault = true
+
+# Git-ignored places that are not part of the repo: the local secrets file, installed packages and browser logs.
+[[allowlists]]
+description = "git-ignored .env, installed packages and Playwright MCP logs"
+paths = [
+  '''(^|[\\/])\.env$''',
+  '''(^|[\\/])(\.venv|node_modules|\.playwright-mcp)[\\/]''',
+]

@@ -33,7 +33,7 @@ def get_contact(contact_id: int, conn: DbConnection):
     contact, organization, deals = service.get_contact(conn, contact_id)
     return ContactDetail(
         **ContactOut.model_validate(contact).model_dump(),
-        organization=OrganizationLink(id=organization.id, name=organization.name),
+        organization=OrganizationLink(id=organization.saved_id, name=organization.name),
         deals=deals,
     )
 

@@ -9,7 +9,5 @@ def to_db(moment: datetime | None) -> datetime | None:
     return moment.astimezone(UTC).replace(tzinfo=None)
 
 
-def from_db(moment: datetime | None) -> datetime | None:
-    if moment is None:
-        return None
+def from_db(moment: datetime) -> datetime:
     return moment.replace(tzinfo=UTC)

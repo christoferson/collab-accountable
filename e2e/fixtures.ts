@@ -18,16 +18,17 @@ function resetDatabase() {
 export const test = base.extend<{ allowedConsoleErrors: RegExp[] }>({
   // Console messages a test expects, such as the browser noting a 409 it provoked on purpose.
   allowedConsoleErrors: [[], { option: true }],
-  page: async ({ page, allowedConsoleErrors }, use) => {
+  page: async ({ page, allowedConsoleErrors }, provide) => {
     resetDatabase();
     // The browser agrees with the backend about what day it is.
     await page.clock.setFixedTime(new Date(FIXED_NOW));
     const errors: string[] = [];
     page.on('console', (message) => {
-      if (message.type() === 'error' && !allowedConsoleErrors.some((allowed) => allowed.test(message.text()))) errors.push(message.text());
+      if (message.type() === 'error' && !allowedConsoleErrors.some((allowed) => allowed.test(message.text())))
+        errors.push(message.text());
     });
     page.on('pageerror', (error) => errors.push(String(error)));
-    await use(page);
+    await provide(page);
     expect(errors, 'browser console errors').toEqual([]);
   },
 });

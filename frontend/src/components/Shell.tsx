@@ -15,7 +15,10 @@ export function Shell() {
     <div className="grid min-h-screen grid-cols-[256px_1fr]">
       <aside className="sticky top-4 m-4 mr-0 flex h-[calc(100vh-2rem)] flex-col gap-7 rounded-panel bg-white px-4 py-6 shadow-panel">
         <div className="flex items-center gap-3 px-2">
-          <div className="grid size-10 place-items-center rounded-xl bg-sea-green text-xl font-bold text-midnight" aria-hidden>
+          <div
+            className="grid size-10 place-items-center rounded-xl bg-sea-green text-xl font-bold text-midnight"
+            aria-hidden
+          >
             A
           </div>
           <span className="text-[21px] font-bold tracking-tight">Accountable</span>

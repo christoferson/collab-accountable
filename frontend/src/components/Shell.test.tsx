@@ -43,7 +43,13 @@ describe('the app shell', () => {
 
     const links = within(screen.getByRole('navigation', { name: 'Main' })).getAllByRole('link');
 
-    expect(links.map((link) => link.textContent)).toEqual(['Dashboard', 'Organizations', 'Contacts', 'Deals', 'Pipeline']);
+    expect(links.map((link) => link.textContent)).toEqual([
+      'Dashboard',
+      'Organizations',
+      'Contacts',
+      'Deals',
+      'Pipeline',
+    ]);
   });
 
   it.each(['/organizations/3', '/contacts/4', '/deals/5'])('opens the detail page %s inside the shell', (path) => {

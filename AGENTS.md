@@ -17,8 +17,14 @@ Update `docs/STATUS.md` when you finish a piece of work
 
 Each change has a folder, `docs/changes/<branch name>/`, with its `intent.md` (what the change is for) and `plan.md` (how it will be done). Read only the folder for the current change, the one named after the branch you're on. The other folders are history.
 
+## Checks
+
+Run `npm run check` before you say a piece of work is done, and fix what it finds until it passes. It runs Prettier, ESLint, ruff, tsc, ty and gitleaks, then `npm test` with unit test coverage of at least 80%. It needs gitleaks on the PATH. While working, `npm run check:quick` runs the same without the end-to-end tests, and `npm run format` fixes the formatting.
+
+Do not weaken a rule or silence a finding to make it pass. If a rule doesn't suit this project, ask first.
+
 ## Tests
 
-Run `npm test` before you say a piece of work is done. It runs the API types check, the backend tests (pytest), the frontend tests (type check and Vitest) and the end-to-end tests (Playwright in Chrome), one after the other, and stops with a non-zero exit code if any of them fails. Fix failures until it passes. Do not skip or delete a test to make it pass.
+`npm test` runs the API types check, the backend tests (pytest), the frontend tests (type check and Vitest) and the end-to-end tests (Playwright in Chrome), one after the other, and stops with a non-zero exit code if any of them fails. Fix failures until it passes. Do not skip or delete a test to make it pass.
 
 The end-to-end tests compare each screen with a reference image in `e2e/baseline/`. If you change how a screen looks on purpose, run `npm run test:e2e:update`, check the new images, and stage them with the change. Never update them just to make a failing test pass.

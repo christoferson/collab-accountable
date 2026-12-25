@@ -15,7 +15,8 @@ export function timelinePath(owner: TimelineOwner): string {
 export const useTimeline = (owner: TimelineOwner) =>
   useQuery({ queryKey: ['activities', owner], queryFn: () => api.get<Activity[]>(timelinePath(owner)) });
 
-export const useLogActivity = () => useMutation({ mutationFn: (input: ActivityCreate) => api.post<Activity>('/activities', input) });
+export const useLogActivity = () =>
+  useMutation({ mutationFn: (input: ActivityCreate) => api.post<Activity>('/activities', input) });
 
 export const useEditActivity = (id: number) =>
   useMutation({ mutationFn: (changes: ActivityUpdate) => api.patch<Activity>(`/activities/${id}`, changes) });

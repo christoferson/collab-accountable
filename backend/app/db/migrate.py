@@ -71,5 +71,7 @@ def upgrade_to_head(url: str) -> None:
     try:
         command.upgrade(alembic_config(url), "head")
     except Exception as error:
-        where = f" Your data was copied to {backup} before the change; put that file back to restore it." if backup else ""
+        where = (
+            f" Your data was copied to {backup} before the change; put that file back to restore it." if backup else ""
+        )
         raise MigrationFailed(f"The database could not be updated to the latest version.{where} ({error})") from error

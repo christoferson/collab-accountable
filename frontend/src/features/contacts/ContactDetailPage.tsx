@@ -64,7 +64,12 @@ export function ContactDetailPage() {
           <DetailList
             items={[
               { label: 'Status', value: <StatusChip status={person.status} /> },
-              { label: 'Organization', value: <RecordLink to={`/organizations/${person.organization.id}`}>{person.organization.name}</RecordLink> },
+              {
+                label: 'Organization',
+                value: (
+                  <RecordLink to={`/organizations/${person.organization.id}`}>{person.organization.name}</RecordLink>
+                ),
+              },
               { label: 'Email', value: person.email },
               { label: 'Phone', value: person.phone ? <span className="font-mono">{person.phone}</span> : null },
               { label: 'Job title', value: person.job_title },
@@ -95,10 +100,18 @@ export function ContactDetailPage() {
       </div>
 
       {editing && <ContactForm key={person.id} open onOpenChange={setEditing} contact={person} />}
-      <DeleteRecord path="/contacts" id={deleting ? person.id : null} kind="contact" name={person.name} impactText={contactImpactText} onClose={() => setDeleting(false)} onDeleted={() => {
+      <DeleteRecord
+        path="/contacts"
+        id={deleting ? person.id : null}
+        kind="contact"
+        name={person.name}
+        impactText={contactImpactText}
+        onClose={() => setDeleting(false)}
+        onDeleted={() => {
           setGone(true);
           navigate('/contacts');
-        }} />
+        }}
+      />
     </>
   );
 }

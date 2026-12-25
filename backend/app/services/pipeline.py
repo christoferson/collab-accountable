@@ -30,7 +30,7 @@ def _place(conn: Connection, deal: Deal, stage: Stage, index: int) -> Deal:
     if not 0 <= index <= len(others):
         raise ValidationFailed({"index": f"Choose a place from 0 to {len(others)}."})
 
-    repo.place_column(stage, reorder(target, deal.id, index))
+    repo.place_column(stage, reorder(target, deal.saved_id, index))
     if stage != deal.stage:
         # No gaps are left behind in the column the deal came from.
         repo.place_column(deal.stage, [other for other in repo.column(deal.stage) if other != deal.id])

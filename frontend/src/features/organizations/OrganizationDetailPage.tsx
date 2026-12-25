@@ -28,7 +28,9 @@ export function OrganizationDetailPage() {
     const notFound = organization.error instanceof ApiError && organization.error.status === 404;
     return (
       <ErrorState
-        message={notFound ? 'That organization does not exist. It may have been deleted.' : 'Could not load the organization.'}
+        message={
+          notFound ? 'That organization does not exist. It may have been deleted.' : 'Could not load the organization.'
+        }
         onRetry={notFound ? () => navigate('/organizations') : () => void organization.refetch()}
       />
     );

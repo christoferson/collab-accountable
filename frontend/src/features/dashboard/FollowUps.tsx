@@ -27,7 +27,13 @@ function WhoLink({ item }: { item: FollowUp }) {
 /** "3 days overdue" in Raspberry, or "Due today", "Tomorrow" and the date for what is coming. */
 function DuePill({ item }: { item: FollowUp }) {
   const days = item.follow_up_date ? differenceInCalendarDays(parseISO(item.follow_up_date), new Date()) : 0;
-  const text = item.overdue ? `${-days} ${-days === 1 ? 'day' : 'days'} overdue` : days === 0 ? 'Due today' : days === 1 ? 'Tomorrow' : formatDate(item.follow_up_date);
+  const text = item.overdue
+    ? `${-days} ${-days === 1 ? 'day' : 'days'} overdue`
+    : days === 0
+      ? 'Due today'
+      : days === 1
+        ? 'Tomorrow'
+        : formatDate(item.follow_up_date);
   const tone = item.overdue ? 'bg-raspberry text-white' : 'bg-page text-midnight';
   return <span className={`rounded-full px-3 py-1 text-[13px] font-bold whitespace-nowrap ${tone}`}>{text}</span>;
 }
@@ -70,13 +76,21 @@ export function FollowUps({ items }: { items: FollowUp[] }) {
       {overdue.length > 0 && (
         <section aria-label="Overdue">
           <h3 className="mt-1 text-[13px] font-bold tracking-wide text-raspberry uppercase">Overdue</h3>
-          <ul>{overdue.map((item) => <Row key={item.id} item={item} />)}</ul>
+          <ul>
+            {overdue.map((item) => (
+              <Row key={item.id} item={item} />
+            ))}
+          </ul>
         </section>
       )}
       {upcoming.length > 0 && (
         <section aria-label="Coming up">
           <h3 className="mt-1 text-[13px] font-bold tracking-wide text-ink-2 uppercase">Coming up</h3>
-          <ul>{upcoming.map((item) => <Row key={item.id} item={item} />)}</ul>
+          <ul>
+            {upcoming.map((item) => (
+              <Row key={item.id} item={item} />
+            ))}
+          </ul>
         </section>
       )}
     </div>

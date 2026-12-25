@@ -1,4 +1,16 @@
-import { Bar, BarChart, CartesianGrid, LabelList, Line, ResponsiveContainer, Tooltip, XAxis, YAxis, Area, ComposedChart } from 'recharts';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  LabelList,
+  Line,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+  Area,
+  ComposedChart,
+} from 'recharts';
 import { format, parse } from 'date-fns';
 import { formatMoney } from '../../utils/money';
 import type { Dashboard } from './api';
@@ -21,7 +33,17 @@ function compactMoney(amount: number): string {
   return `$${amount}`;
 }
 
-function Tip({ active, payload, label, render }: { active?: boolean; payload?: { value: number }[]; label?: string; render: (value: number) => string }) {
+function Tip({
+  active,
+  payload,
+  label,
+  render,
+}: {
+  active?: boolean;
+  payload?: { value: number }[];
+  label?: string;
+  render: (value: number) => string;
+}) {
   if (!active || !payload?.length || label === undefined) return null;
   return (
     <div className="rounded-control bg-midnight px-3 py-2 text-sm text-white shadow-panel">
@@ -35,7 +57,17 @@ const axisText = { fontSize: 13, fill: INK_2 };
 const monoAxis = { fontSize: 12, fill: INK_2, fontFamily: 'JetBrains Mono Variable, monospace' };
 
 /** The same figures as the chart, as a table for screen readers. */
-function ChartTable({ caption, months, column, show }: { caption: string; months: Month[]; column: string; show: (m: Month) => string }) {
+function ChartTable({
+  caption,
+  months,
+  column,
+  show,
+}: {
+  caption: string;
+  months: Month[];
+  column: string;
+  show: (m: Month) => string;
+}) {
   return (
     <table className="sr-only">
       <caption>{caption}</caption>
@@ -64,19 +96,43 @@ export function RevenueChart({ months }: { months: Month[] }) {
       <p className="mb-1 pl-1 text-[13px] font-semibold text-ink-2" aria-hidden>
         USD
       </p>
-      <div role="img" aria-label="Line chart of revenue won each month, in US dollars. The same figures are in the table below." className="h-[260px]">
+      <div
+        role="img"
+        aria-label="Line chart of revenue won each month, in US dollars. The same figures are in the table below."
+        className="h-[260px]"
+      >
         <ResponsiveContainer width="100%" height="100%">
           <ComposedChart data={months} margin={{ top: 16, right: 16, bottom: 4, left: 0 }}>
             <CartesianGrid vertical={false} stroke={GRID} />
             <XAxis dataKey="month" tickFormatter={shortMonth} tickLine={false} axisLine={false} tick={axisText} />
             <YAxis tickFormatter={compactMoney} tickLine={false} axisLine={false} tick={monoAxis} width={56} />
             <Tooltip content={<Tip render={formatMoney} />} cursor={{ stroke: GRID }} />
-            <Area type="linear" dataKey="revenue_won" stroke="none" fill={CERULEAN} fillOpacity={0.14} isAnimationActive={false} />
-            <Line type="linear" dataKey="revenue_won" stroke={CERULEAN} strokeWidth={3.5} dot={{ r: 5, fill: '#fff', stroke: CERULEAN, strokeWidth: 3 }} activeDot={{ r: 7, fill: CERULEAN }} isAnimationActive={false} />
+            <Area
+              type="linear"
+              dataKey="revenue_won"
+              stroke="none"
+              fill={CERULEAN}
+              fillOpacity={0.14}
+              isAnimationActive={false}
+            />
+            <Line
+              type="linear"
+              dataKey="revenue_won"
+              stroke={CERULEAN}
+              strokeWidth={3.5}
+              dot={{ r: 5, fill: '#fff', stroke: CERULEAN, strokeWidth: 3 }}
+              activeDot={{ r: 7, fill: CERULEAN }}
+              isAnimationActive={false}
+            />
           </ComposedChart>
         </ResponsiveContainer>
       </div>
-      <ChartTable caption="Revenue won by month" months={months} column="Revenue won" show={(m) => formatMoney(m.revenue_won)} />
+      <ChartTable
+        caption="Revenue won by month"
+        months={months}
+        column="Revenue won"
+        show={(m) => formatMoney(m.revenue_won)}
+      />
     </div>
   );
 }
@@ -85,15 +141,26 @@ export function RevenueChart({ months }: { months: Month[] }) {
 export function DealsWonChart({ months }: { months: Month[] }) {
   return (
     <div>
-      <div role="img" aria-label="Bar chart of deals won each month. The same figures are in the table below." className="h-[280px]">
+      <div
+        role="img"
+        aria-label="Bar chart of deals won each month. The same figures are in the table below."
+        className="h-[280px]"
+      >
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={months} margin={{ top: 28, right: 8, bottom: 4, left: 0 }}>
             <CartesianGrid vertical={false} stroke={GRID} />
             <XAxis dataKey="month" tickFormatter={shortMonth} tickLine={false} axisLine={false} tick={axisText} />
             <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={monoAxis} width={32} />
-            <Tooltip content={<Tip render={(n) => `${n} ${n === 1 ? 'deal' : 'deals'} won`} />} cursor={{ fill: 'rgb(7 59 76 / 0.05)' }} />
+            <Tooltip
+              content={<Tip render={(n) => `${n} ${n === 1 ? 'deal' : 'deals'} won`} />}
+              cursor={{ fill: 'rgb(7 59 76 / 0.05)' }}
+            />
             <Bar dataKey="deals_won" fill={SEA_GREEN} radius={[8, 8, 0, 0]} maxBarSize={44} isAnimationActive={false}>
-              <LabelList dataKey="deals_won" position="top" style={{ fontSize: 14, fontWeight: 700, fill: INK, fontFamily: 'JetBrains Mono Variable, monospace' }} />
+              <LabelList
+                dataKey="deals_won"
+                position="top"
+                style={{ fontSize: 14, fontWeight: 700, fill: INK, fontFamily: 'JetBrains Mono Variable, monospace' }}
+              />
             </Bar>
           </BarChart>
         </ResponsiveContainer>
@@ -102,4 +169,3 @@ export function DealsWonChart({ months }: { months: Month[] }) {
     </div>
   );
 }
-

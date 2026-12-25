@@ -2,7 +2,12 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
 type Dashboard = {
-  summary: { open_pipeline_value: number; expected_revenue: number; revenue_won_this_month: number; overdue_follow_ups: number };
+  summary: {
+    open_pipeline_value: number;
+    expected_revenue: number;
+    revenue_won_this_month: number;
+    overdue_follow_ups: number;
+  };
   months: { month: string; revenue_won: number; deals_won: number }[];
   funnel: { stage: string; value: number }[];
   follow_ups: { id: number; description: string; overdue: boolean }[];
@@ -60,7 +65,8 @@ test('a follow-up can be marked done from the dashboard', async ({ page }) => {
   await expect(page.getByRole('checkbox', { name: `Mark done: ${first.description}` })).toHaveCount(0);
   const after = await fromApi(page);
   expect(after.follow_ups.some((f) => f.id === first.id)).toBe(false);
-  if (first.overdue) await expect(tile(page, 'Overdue follow-ups')).toHaveText(String(before.summary.overdue_follow_ups - 1));
+  if (first.overdue)
+    await expect(tile(page, 'Overdue follow-ups')).toHaveText(String(before.summary.overdue_follow_ups - 1));
 });
 
 test('moving a deal to Won changes the figures', async ({ page }) => {

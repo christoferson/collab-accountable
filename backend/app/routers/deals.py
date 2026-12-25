@@ -40,8 +40,8 @@ def get_deal(deal_id: int, conn: DbConnection):
     deal, organization, contact = service.get_deal(conn, deal_id)
     return DealDetail(
         **DealOut.model_validate(deal).model_dump(),
-        organization=OrganizationLink(id=organization.id, name=organization.name),
-        contact=ContactLink(id=contact.id, name=contact.name) if contact else None,
+        organization=OrganizationLink(id=organization.saved_id, name=organization.name),
+        contact=ContactLink(id=contact.saved_id, name=contact.name) if contact else None,
     )
 
 

@@ -45,7 +45,7 @@ class ContactRepository:
             "organization_id": contact.organization_id,
             "created_at": to_db(contact.created_at),
         }
-        new_id = self.conn.execute(insert(contacts).values(**values)).inserted_primary_key[0]
+        new_id = self.conn.execute(insert(contacts).values(**values).returning(contacts.c.id)).scalar_one()
         return replace(contact, id=new_id)
 
     def update(self, contact: Contact) -> None:
@@ -67,10 +67,10 @@ class ContactRepository:
         self.conn.execute(delete(contacts).where(contacts.c.id == contact_id))
 
     def delete_impact(self, contact_id: int) -> dict[str, int]:
-        activity_count = self.conn.scalar(
+        activity_count = self.conn.execute(
             select(func.count()).select_from(activities).where(activities.c.contact_id == contact_id)
-        )
-        cleared = self.conn.scalar(
+        ).scalar_one()
+        cleared = self.conn.execute(
             select(func.count()).select_from(deals).where(deals.c.contact_id == contact_id)
-        )
+        ).scalar_one()
         return {"activities": activity_count, "deals_cleared": cleared}

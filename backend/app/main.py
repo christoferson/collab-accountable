@@ -1,4 +1,4 @@
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -60,7 +60,7 @@ def create_app(database_url: str | None = None) -> FastAPI:
     url = database_url or config.database_url()
 
     @asynccontextmanager
-    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
         is_new = is_new_database(url)
         upgrade_to_head(url)
         engine = make_engine(url)

@@ -10,8 +10,18 @@ import { Timeline } from './Timeline';
 afterEach(() => vi.unstubAllGlobals());
 
 const entry = (id: number, extra = {}) => ({
-  id, type: 'call', contact_id: 1, deal_id: null, description: `Entry ${id}`, occurred_at: '2026-06-10T12:00:00Z',
-  follow_up_date: null, done: false, contact_name: 'Ada', deal_name: null, overdue: false, ...extra,
+  id,
+  type: 'call',
+  contact_id: 1,
+  deal_id: null,
+  description: `Entry ${id}`,
+  occurred_at: '2026-06-10T12:00:00Z',
+  follow_up_date: null,
+  done: false,
+  contact_name: 'Ada',
+  deal_name: null,
+  overdue: false,
+  ...extra,
 });
 
 function show(owner: { contactId: number } | { dealId: number } = { contactId: 1 }) {
@@ -97,7 +107,9 @@ describe('Timeline', () => {
 
   it('has no edit or delete buttons on a stage change, and nothing to mark done', async () => {
     mockApi({
-      'GET /activities?deal_id=7': [entry(1, { type: 'stage_change', contact_id: null, deal_id: 7, description: 'Moved from New to Qualified' })],
+      'GET /activities?deal_id=7': [
+        entry(1, { type: 'stage_change', contact_id: null, deal_id: 7, description: 'Moved from New to Qualified' }),
+      ],
     });
     show({ dealId: 7 });
 
@@ -127,7 +139,10 @@ describe('Timeline', () => {
 
     await waitFor(() => expect(calls.find((call) => call.method === 'POST')).toBeDefined());
     expect(calls.find((call) => call.method === 'POST')?.body).toMatchObject({
-      type: 'email', description: 'Sent the quote', contact_id: 1, follow_up_date: '2099-02-03',
+      type: 'email',
+      description: 'Sent the quote',
+      contact_id: 1,
+      follow_up_date: '2099-02-03',
     });
     expect(calls.find((call) => call.method === 'POST')?.body).not.toHaveProperty('deal_id');
   });
@@ -140,13 +155,18 @@ describe('Timeline', () => {
     await userEvent.type(screen.getByLabelText('Description'), 'Called');
     await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Log activity' }));
 
-    await waitFor(() => expect(calls.find((call) => call.method === 'POST')?.body).toMatchObject({ deal_id: 7, type: 'call' }));
+    await waitFor(() =>
+      expect(calls.find((call) => call.method === 'POST')?.body).toMatchObject({ deal_id: 7, type: 'call' }),
+    );
   });
 
   it('shows the server message for the follow-up beside the field', async () => {
     mockApi({
       'GET /activities?contact_id=1': [],
-      'POST /activities': { status: 422, body: { errors: { follow_up_date: "The follow-up can't be before the activity." } } },
+      'POST /activities': {
+        status: 422,
+        body: { errors: { follow_up_date: "The follow-up can't be before the activity." } },
+      },
     });
     show();
     await userEvent.click(await screen.findByRole('button', { name: 'Log activity' }));
@@ -159,7 +179,9 @@ describe('Timeline', () => {
 
   it('edits an entry with its values filled in', async () => {
     const calls = mockApi({
-      'GET /activities?contact_id=1': [entry(1, { type: 'note', description: 'Old text', follow_up_date: '2099-01-01' })],
+      'GET /activities?contact_id=1': [
+        entry(1, { type: 'note', description: 'Old text', follow_up_date: '2099-01-01' }),
+      ],
       'PATCH /activities/1': entry(1),
     });
     show();
@@ -173,7 +195,12 @@ describe('Timeline', () => {
     await userEvent.type(within(dialog).getByLabelText('Description'), 'New text');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save changes' }));
 
-    await waitFor(() => expect(calls.find((call) => call.method === 'PATCH')?.body).toMatchObject({ description: 'New text', type: 'note' }));
+    await waitFor(() =>
+      expect(calls.find((call) => call.method === 'PATCH')?.body).toMatchObject({
+        description: 'New text',
+        type: 'note',
+      }),
+    );
   });
 
   it('deletes an entry only when confirmed', async () => {
@@ -187,6 +214,8 @@ describe('Timeline', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Delete call' }));
 
-    await waitFor(() => expect(calls.some((call) => call.method === 'DELETE' && call.path === '/activities/1')).toBe(true));
+    await waitFor(() =>
+      expect(calls.some((call) => call.method === 'DELETE' && call.path === '/activities/1')).toBe(true),
+    );
   });
 });

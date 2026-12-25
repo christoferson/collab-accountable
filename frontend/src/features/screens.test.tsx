@@ -20,14 +20,41 @@ function open(path: string) {
 }
 
 const org = (id: number, name: string, extra = {}) => ({
-  id, name, website: null, industry: 'Software', notes: null, created_at: '2026-01-01T00:00:00Z', contact_count: 2, deal_count: 1, ...extra,
+  id,
+  name,
+  website: null,
+  industry: 'Software',
+  notes: null,
+  created_at: '2026-01-01T00:00:00Z',
+  contact_count: 2,
+  deal_count: 1,
+  ...extra,
 });
 const person = (id: number, name: string, status: string, organization_id = 1) => ({
-  id, name, email: null, phone: null, job_title: 'Manager', status, organization_id, organization_name: 'Acme', created_at: '2026-01-01T00:00:00Z',
+  id,
+  name,
+  email: null,
+  phone: null,
+  job_title: 'Manager',
+  status,
+  organization_id,
+  organization_name: 'Acme',
+  created_at: '2026-01-01T00:00:00Z',
 });
 const deal = (id: number, name: string, extra = {}) => ({
-  id, name, organization_id: 1, contact_id: null, stage: 'proposal', value: 5000, probability: 45, close_date: '2099-01-01', position: 0,
-  created_at: '2026-01-01T00:00:00Z', organization_name: 'Acme', contact_name: null, ...extra,
+  id,
+  name,
+  organization_id: 1,
+  contact_id: null,
+  stage: 'proposal',
+  value: 5000,
+  probability: 45,
+  close_date: '2099-01-01',
+  position: 0,
+  created_at: '2026-01-01T00:00:00Z',
+  organization_name: 'Acme',
+  contact_name: null,
+  ...extra,
 });
 
 describe('organizations screen', () => {
@@ -85,7 +112,12 @@ describe('organizations screen', () => {
 
     expect(await screen.findByRole('link', { name: 'Newco' })).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).toBeNull();
-    expect(calls.find((call) => call.method === 'POST')?.body).toEqual({ name: 'Newco', website: null, industry: null, notes: null });
+    expect(calls.find((call) => call.method === 'POST')?.body).toEqual({
+      name: 'Newco',
+      website: null,
+      industry: null,
+      notes: null,
+    });
   });
 
   it("shows the server's message beside the field when it refuses", async () => {
@@ -132,7 +164,9 @@ describe('organizations screen', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Delete organization' }));
 
-    await waitFor(() => expect(calls.some((call) => call.method === 'DELETE' && call.path === '/organizations/1')).toBe(true));
+    await waitFor(() =>
+      expect(calls.some((call) => call.method === 'DELETE' && call.path === '/organizations/1')).toBe(true),
+    );
   });
 
   it('cancelling the delete deletes nothing', async () => {
@@ -150,7 +184,11 @@ describe('organizations screen', () => {
 
 describe('contacts screen', () => {
   const lists = {
-    'GET /contacts': [person(1, 'Ada Lovelace', 'lead'), person(2, 'Grace Hopper', 'customer'), person(3, 'Alan Turing', 'customer')],
+    'GET /contacts': [
+      person(1, 'Ada Lovelace', 'lead'),
+      person(2, 'Grace Hopper', 'customer'),
+      person(3, 'Alan Turing', 'customer'),
+    ],
     'GET /organizations': [org(1, 'Acme')],
   };
 
@@ -188,7 +226,9 @@ describe('contacts screen', () => {
     open('/contacts');
     await userEvent.click(await screen.findByRole('button', { name: 'Delete Ada Lovelace' }));
 
-    expect(await screen.findByText('This also deletes 2 activities. 1 deal will stay, with no main contact.')).toBeInTheDocument();
+    expect(
+      await screen.findByText('This also deletes 2 activities. 1 deal will stay, with no main contact.'),
+    ).toBeInTheDocument();
   });
 
   it('needs an organization for a new contact', async () => {
@@ -252,12 +292,20 @@ describe('deals screen', () => {
     expect(contact).toBeDisabled();
 
     await userEvent.selectOptions(screen.getByLabelText('Organization'), 'Acme');
-    expect(within(contact).getAllByRole('option').map((o) => o.textContent)).toEqual(['No main contact', 'Ada']);
+    expect(
+      within(contact)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['No main contact', 'Ada']);
 
     await userEvent.selectOptions(contact, 'Ada');
     await userEvent.selectOptions(screen.getByLabelText('Organization'), 'Zeta');
     expect(contact).toHaveValue('');
-    expect(within(contact).getAllByRole('option').map((o) => o.textContent)).toEqual(['No main contact', 'Zed']);
+    expect(
+      within(contact)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['No main contact', 'Zed']);
   });
 
   it('gives a message for each field and sends nothing until they are fixed', async () => {
@@ -283,7 +331,12 @@ describe('deals screen', () => {
     await userEvent.selectOptions(screen.getByLabelText('Stage'), 'negotiation');
     await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
 
-    await waitFor(() => expect(calls.find((call) => call.method === 'PATCH')?.body).toMatchObject({ stage: 'negotiation', probability: 70 }));
+    await waitFor(() =>
+      expect(calls.find((call) => call.method === 'PATCH')?.body).toMatchObject({
+        stage: 'negotiation',
+        probability: 70,
+      }),
+    );
   });
 });
 
@@ -291,7 +344,9 @@ describe('detail pages', () => {
   it('shows an organization with its contacts and deals as links', async () => {
     mockApi({
       'GET /organizations/1': {
-        ...org(1, 'Acme'), website: 'acme.example.com', contacts: [{ id: 5, name: 'Ada', job_title: 'CEO', email: null, status: 'lead' }],
+        ...org(1, 'Acme'),
+        website: 'acme.example.com',
+        contacts: [{ id: 5, name: 'Ada', job_title: 'CEO', email: null, status: 'lead' }],
         deals: [{ id: 9, name: 'Big deal', stage: 'new', value: 100, probability: 5, close_date: '2099-01-01' }],
       },
     });
@@ -306,7 +361,8 @@ describe('detail pages', () => {
   it('shows a contact with a link to their organization and their deals', async () => {
     mockApi({
       'GET /contacts/5': {
-        ...person(5, 'Ada', 'lead'), organization: { id: 1, name: 'Acme' },
+        ...person(5, 'Ada', 'lead'),
+        organization: { id: 1, name: 'Acme' },
         deals: [{ id: 9, name: 'Big deal', stage: 'new', value: 100, probability: 5, close_date: '2099-01-01' }],
       },
     });
@@ -320,7 +376,9 @@ describe('detail pages', () => {
   it('shows a deal with its organization and main contact, and Late when it is', async () => {
     mockApi({
       'GET /deals/9': {
-        ...deal(9, 'Big deal', { close_date: '2000-01-01' }), organization: { id: 1, name: 'Acme' }, contact: { id: 5, name: 'Ada' },
+        ...deal(9, 'Big deal', { close_date: '2000-01-01' }),
+        organization: { id: 1, name: 'Acme' },
+        contact: { id: 5, name: 'Ada' },
       },
     });
     open('/deals/9');
