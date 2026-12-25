@@ -11,7 +11,12 @@ Read `docs/spec.md` first: it describes the whole product as it stands today. Wh
 - `docs/STANDARDS.md`: the code standards to follow
 - `docs/STATUS.md`: what's done so far
 
-Update `docs/STATUS.md` when you finish a piece of work
+When a piece of work seems finished, ask the person whether it is, then update `docs/STATUS.md`. Do not put test counts in it: they go out of date with the next test.
+
+## Handing over
+
+- The person commits and pushes. Stage only when asked, and give the git commands with the branch they run on.
+- Say what the person will now see in the app. If nothing looks different yet, say that first.
 
 ## Changes
 
@@ -24,6 +29,10 @@ Run `npm run check` before you say a piece of work is done, and fix what it find
 Do not weaken a rule or silence a finding to make it pass. If a rule doesn't suit this project, ask first.
 
 ## Tests
+
+See a new test fail without the change it covers before you count it. Have it check what the person sees, such as the color on screen, not a flag or attribute behind it.
+
+While working, run only the tests that cover what you changed, and `npm run check` once at the end. Say before starting anything that takes more than a few minutes.
 
 `npm test` runs the API types check, the backend tests (pytest), the frontend tests (type check and Vitest) and the end-to-end tests (Playwright in Chrome), one after the other, and stops with a non-zero exit code if any of them fails. Fix failures until it passes. Do not skip or delete a test to make it pass.
 

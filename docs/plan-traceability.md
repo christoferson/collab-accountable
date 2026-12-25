@@ -1,5 +1,7 @@
 # Plan traceability
 
+This is a record of the MVP as planned. It is not updated by later changes; `docs/spec.md` describes the product today.
+
 This table lists every requirement ID in `docs/spec.md` (53 in all, plus the five additions B1 to B4 and X1 at the end) and the phase of `docs/changes/mvp/plan.md` that delivers it. Where a requirement has a backend part and a screen part, both phases are listed. "Tests" names the files from the Proof section of the plan.
 
 Phases: 0 Skeleton and tooling, 1 Data and records (backend), 2 Stage changes, activities and dashboard (backend), 3 App shell and shared pieces, 4 Organizations, contacts and deals screens, 5 Activities and timelines, 6 Pipeline board, 7 Dashboard, 8 Polish and sign-off.
