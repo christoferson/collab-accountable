@@ -52,7 +52,7 @@ export function ContactDetailPage() {
               Edit
             </button>
             <button type="button" className={buttonClass('secondary')} onClick={() => setDeleting(true)}>
-              <Trash2 className="size-4 text-raspberry" aria-hidden />
+              <Trash2 className="size-4 text-danger-text" aria-hidden />
               Delete
             </button>
           </div>

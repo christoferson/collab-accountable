@@ -27,8 +27,8 @@ export function EmptyState({ message, action }: { message: string; action?: Reac
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
     <div className={box} role="alert">
-      <TriangleAlert className="size-7 text-raspberry" aria-hidden />
-      <p className="font-semibold text-raspberry">{message}</p>
+      <TriangleAlert className="size-7 text-danger-text" aria-hidden />
+      <p className="font-semibold text-danger-text">{message}</p>
       {onRetry && (
         <button type="button" onClick={onRetry} className={buttonClass('secondary')}>
           Try again
@@ -43,5 +43,5 @@ export function buttonClass(kind: 'primary' | 'secondary' | 'danger'): string {
     'inline-flex h-10 items-center justify-center gap-2 rounded-control px-4 font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cerulean disabled:opacity-60';
   if (kind === 'primary') return `${base} bg-sea-green text-midnight hover:brightness-95`;
   if (kind === 'danger') return `${base} bg-raspberry font-bold text-white hover:brightness-95`;
-  return `${base} bg-white text-midnight hover:bg-sea-mist`;
+  return `${base} bg-panel text-ink hover:bg-hover`;
 }

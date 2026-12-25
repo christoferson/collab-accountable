@@ -16,9 +16,9 @@ interface RecordDialogProps {
   children: ReactNode;
 }
 
-const overlay = 'fixed inset-0 bg-midnight/40';
+const overlay = 'fixed inset-0 bg-backdrop/40';
 const content =
-  'fixed top-1/2 left-1/2 max-h-[90vh] w-[min(560px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-panel bg-white p-6 shadow-[0_20px_60px_rgb(7_59_76/0.3)]';
+  'fixed top-1/2 left-1/2 max-h-[90vh] w-[min(560px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-panel bg-panel p-6 shadow-[0_20px_60px_rgb(7_59_76/0.3)]';
 
 /**
  * A centered dialog holding a form, on a dimmed backdrop. It opens with the cursor in the field marked
@@ -59,7 +59,7 @@ export function RecordDialog({
           <form ref={formRef} onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
             {children}
             {error && (
-              <p role="alert" className="font-semibold text-raspberry">
+              <p role="alert" className="font-semibold text-danger-text">
                 {error}
               </p>
             )}
@@ -95,7 +95,7 @@ export function Field({
       </label>
       {children}
       {error && (
-        <p id={`${htmlFor}-error`} className="text-sm font-semibold text-raspberry">
+        <p id={`${htmlFor}-error`} className="text-sm font-semibold text-danger-text">
           {error}
         </p>
       )}

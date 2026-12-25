@@ -80,7 +80,7 @@ describe('Timeline', () => {
     show();
 
     expect(await screen.findByText('Follow up by 1 Jan 2099')).toBeInTheDocument();
-    expect(screen.getByText('Overdue, was due 1 Jan 2000')).toHaveClass('text-raspberry');
+    expect(screen.getByText('Overdue, was due 1 Jan 2000')).toHaveClass('text-danger-text');
     expect(screen.getByText('Done, was due 1 Jan 2000')).toBeInTheDocument();
     expect(screen.getByLabelText('Mark done: Entry 3')).toBeChecked();
     expect(screen.getByLabelText('Mark done: Entry 1')).not.toBeChecked();

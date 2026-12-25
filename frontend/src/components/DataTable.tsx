@@ -126,13 +126,13 @@ export function DataTable<T>({
                           <button
                             type="button"
                             onClick={header.column.getToggleSortingHandler()}
-                            className={`inline-flex items-center gap-1.5 rounded-md hover:text-midnight focus-visible:outline-2 focus-visible:outline-cerulean ${right ? 'flex-row-reverse' : ''}`}
+                            className={`inline-flex items-center gap-1.5 rounded-md hover:text-ink focus-visible:outline-2 focus-visible:outline-cerulean ${right ? 'flex-row-reverse' : ''}`}
                           >
                             {flexRender(header.column.columnDef.header, header.getContext())}
                             {sorted === 'asc' ? (
-                              <ArrowUp className="size-4 text-midnight" aria-hidden />
+                              <ArrowUp className="size-4 text-ink" aria-hidden />
                             ) : sorted === 'desc' ? (
-                              <ArrowDown className="size-4 text-midnight" aria-hidden />
+                              <ArrowDown className="size-4 text-ink" aria-hidden />
                             ) : (
                               <ArrowUpDown className="size-4 opacity-40" aria-hidden />
                             )}

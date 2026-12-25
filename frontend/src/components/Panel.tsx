@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Breadcrumbs, type Crumb } from './Breadcrumbs';
 
 export function Panel({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <section className={`min-w-0 rounded-panel bg-white p-6 shadow-panel ${className}`}>{children}</section>;
+  return <section className={`min-w-0 rounded-panel bg-panel p-6 shadow-panel ${className}`}>{children}</section>;
 }
 
 interface PageHeaderProps {

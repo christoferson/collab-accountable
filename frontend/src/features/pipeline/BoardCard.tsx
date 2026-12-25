@@ -9,7 +9,7 @@ import type { Deal } from './api';
 export function BoardCard({ deal, today, lifted = false }: { deal: Deal; today: string; lifted?: boolean }) {
   return (
     <div
-      className={`flex flex-col gap-1 rounded-card bg-white p-3 shadow-[0_1px_2px_rgb(7_59_76/0.06)] ${
+      className={`flex flex-col gap-1 rounded-card bg-panel p-3 shadow-[0_1px_2px_rgb(7_59_76/0.06)] ${
         lifted ? 'rotate-[2.5deg] shadow-[0_14px_30px_rgb(7_59_76/0.22)]' : ''
       }`}
     >

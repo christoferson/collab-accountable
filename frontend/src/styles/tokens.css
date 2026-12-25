@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 /* Brand tokens. Colors, fonts and surfaces come from the brand skill and mockup 1. */
-@theme {
+@theme static {
   --color-sea-green: #06d6a0;
   --color-marigold: #ffc145;
   --color-coral: #f78c6b;
@@ -15,6 +15,18 @@
   --color-grid: #e3eaec;
   --color-green-text: #037a5b;
   --color-marigold-text: #8a5a00;
+
+  /* Named for the job they do. */
+  --color-panel: #ffffff;
+  --color-ink: #073b4c;
+  --color-link: #118ab2;
+  --color-danger-text: #ef476f;
+  --color-hover: #cdd8db;
+  --color-lost: #073b4c;
+  --color-tooltip: #073b4c;
+  --color-backdrop: #073b4c;
+  --color-chart-dot: #ffffff;
+  --color-chart-cursor: rgb(7 59 76 / 0.05);
 
   --font-sans: 'Instrument Sans Variable', system-ui, sans-serif;
   --font-serif: 'Instrument Serif', Georgia, serif;
@@ -31,7 +43,7 @@
   body {
     margin: 0;
     background: var(--color-page);
-    color: var(--color-midnight);
+    color: var(--color-ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }

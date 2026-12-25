@@ -9,14 +9,14 @@ import type { FollowUp } from './api';
 function WhoLink({ item }: { item: FollowUp }) {
   if (item.deal_name && item.deal_id !== null) {
     return (
-      <Link to={`/deals/${item.deal_id}`} className="font-medium text-cerulean hover:underline">
+      <Link to={`/deals/${item.deal_id}`} className="font-medium text-link hover:underline">
         {item.deal_name}
       </Link>
     );
   }
   if (item.contact_name && item.contact_id !== null) {
     return (
-      <Link to={`/contacts/${item.contact_id}`} className="font-medium text-cerulean hover:underline">
+      <Link to={`/contacts/${item.contact_id}`} className="font-medium text-link hover:underline">
         {item.contact_name}
       </Link>
     );
@@ -34,7 +34,7 @@ function DuePill({ item }: { item: FollowUp }) {
       : days === 1
         ? 'Tomorrow'
         : formatDate(item.follow_up_date);
-  const tone = item.overdue ? 'bg-raspberry text-white' : 'bg-page text-midnight';
+  const tone = item.overdue ? 'bg-raspberry text-white' : 'bg-page text-ink';
   return <span className={`rounded-full px-3 py-1 text-[13px] font-bold whitespace-nowrap ${tone}`}>{text}</span>;
 }
 
@@ -56,7 +56,7 @@ function Row({ item }: { item: FollowUp }) {
           <WhoLink item={item} />
         </p>
         {edit.error instanceof ApiError && (
-          <p role="alert" className="text-sm font-semibold text-raspberry">
+          <p role="alert" className="text-sm font-semibold text-danger-text">
             {edit.error.message}
           </p>
         )}
@@ -75,7 +75,7 @@ export function FollowUps({ items }: { items: FollowUp[] }) {
     <div className="flex max-h-[420px] flex-col overflow-y-auto pr-1">
       {overdue.length > 0 && (
         <section aria-label="Overdue">
-          <h3 className="mt-1 text-[13px] font-bold tracking-wide text-raspberry uppercase">Overdue</h3>
+          <h3 className="mt-1 text-[13px] font-bold tracking-wide text-danger-text uppercase">Overdue</h3>
           <ul>
             {overdue.map((item) => (
               <Row key={item.id} item={item} />

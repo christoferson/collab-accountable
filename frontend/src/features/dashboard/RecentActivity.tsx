@@ -36,7 +36,7 @@ export function RecentActivity({ items }: { items: FollowUp[] }) {
               <p className="font-semibold break-words">{item.description}</p>
               {link && (
                 <p className="text-sm text-ink-2">
-                  <Link to={link.to} className="font-medium text-cerulean hover:underline">
+                  <Link to={link.to} className="font-medium text-link hover:underline">
                     {link.name}
                   </Link>
                 </p>

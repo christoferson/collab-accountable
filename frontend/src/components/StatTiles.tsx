@@ -14,7 +14,7 @@ export function StatTile({
   children: ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-3.5 rounded-panel bg-white px-5 py-4 shadow-panel">
+    <div className="flex items-center gap-3.5 rounded-panel bg-panel px-5 py-4 shadow-panel">
       <span className={`grid size-11 shrink-0 place-items-center rounded-xl ${tone}`}>
         <Icon className="size-5" aria-hidden />
       </span>

@@ -16,11 +16,11 @@ export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
           <li key={crumb.label} className="flex items-center gap-1.5">
             {index > 0 && <ChevronRight className="size-4" aria-hidden />}
             {crumb.to ? (
-              <Link to={crumb.to} className="font-medium text-cerulean hover:underline">
+              <Link to={crumb.to} className="font-medium text-link hover:underline">
                 {crumb.label}
               </Link>
             ) : (
-              <span aria-current="page" className="font-medium text-midnight">
+              <span aria-current="page" className="font-medium text-ink">
                 {crumb.label}
               </span>
             )}

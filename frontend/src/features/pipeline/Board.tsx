@@ -48,7 +48,7 @@ function SummaryTile({
   children: ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-3.5 rounded-panel bg-white px-5 py-4 shadow-panel">
+    <div className="flex items-center gap-3.5 rounded-panel bg-panel px-5 py-4 shadow-panel">
       <span className={`grid size-11 place-items-center rounded-xl ${tone}`}>
         <Icon className="size-5" aria-hidden />
       </span>
@@ -165,7 +165,7 @@ function Column({
             onClick={() => onAdd(stage)}
             aria-label={`Add a deal to ${name}`}
             title={`Add a deal to ${name}`}
-            className="ml-auto grid size-[30px] place-items-center rounded-[10px] bg-white hover:bg-sea-mist"
+            className="ml-auto grid size-[30px] place-items-center rounded-[10px] bg-panel hover:bg-hover"
           >
             <Plus className="size-4" aria-hidden />
           </button>
@@ -320,7 +320,7 @@ export function Board({
             {deals.filter((deal) => isLate(deal, today)).length}
           </span>
         </SummaryTile>
-        <div className="rounded-panel bg-white px-5 py-4 shadow-panel">
+        <div className="rounded-panel bg-panel px-5 py-4 shadow-panel">
           <p className="mb-2.5 text-sm font-medium text-ink-2">Open value by stage</p>
           <div className="flex h-3 gap-0.5 overflow-hidden rounded-full" aria-hidden>
             {openStages.map((stage) => (

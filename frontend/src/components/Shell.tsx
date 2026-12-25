@@ -1,5 +1,6 @@
 import { Building2, Columns3, Handshake, LayoutDashboard, Users } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
+import { ThemeSwitch } from './ThemeSwitch';
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -13,7 +14,7 @@ const NAV = [
 export function Shell() {
   return (
     <div className="grid min-h-screen grid-cols-[256px_1fr]">
-      <aside className="sticky top-4 m-4 mr-0 flex h-[calc(100vh-2rem)] flex-col gap-7 rounded-panel bg-white px-4 py-6 shadow-panel">
+      <aside className="sticky top-4 m-4 mr-0 flex h-[calc(100vh-2rem)] flex-col gap-7 rounded-panel bg-panel px-4 py-6 shadow-panel">
         <div className="flex items-center gap-3 px-2">
           <div
             className="grid size-10 place-items-center rounded-xl bg-sea-green text-xl font-bold text-midnight"
@@ -41,6 +42,7 @@ export function Shell() {
             </NavLink>
           ))}
         </nav>
+        <ThemeSwitch />
       </aside>
       <main className="min-w-0 py-8 pr-8 pl-6">
         <Outlet />

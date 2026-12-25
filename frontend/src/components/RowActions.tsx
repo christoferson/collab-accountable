@@ -11,7 +11,7 @@ export function RowActions({ name, onEdit, onDelete }: { name: string; onEdit: (
         aria-label={`Edit ${name}`}
         title="Edit"
         onClick={onEdit}
-        className="grid size-9 place-items-center rounded-control hover:bg-white"
+        className="grid size-9 place-items-center rounded-control hover:bg-panel"
       >
         <Pencil className="size-4" aria-hidden />
       </button>
@@ -20,7 +20,7 @@ export function RowActions({ name, onEdit, onDelete }: { name: string; onEdit: (
         aria-label={`Delete ${name}`}
         title="Delete"
         onClick={onDelete}
-        className="grid size-9 place-items-center rounded-control text-raspberry hover:bg-white"
+        className="grid size-9 place-items-center rounded-control text-danger-text hover:bg-panel"
       >
         <Trash2 className="size-4" aria-hidden />
       </button>
@@ -31,7 +31,7 @@ export function RowActions({ name, onEdit, onDelete }: { name: string; onEdit: (
 /** A link to another record's page. */
 export function RecordLink({ to, children }: { to: string; children: ReactNode }) {
   return (
-    <Link to={to} className="font-medium text-cerulean hover:underline">
+    <Link to={to} className="font-medium text-link hover:underline">
       {children}
     </Link>
   );

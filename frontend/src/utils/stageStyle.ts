@@ -7,7 +7,7 @@ export const STAGE_STYLE: Record<StageKey, { bg: string; text: string }> = {
   proposal: { bg: 'bg-marigold', text: 'text-midnight' },
   negotiation: { bg: 'bg-coral', text: 'text-midnight' },
   won: { bg: 'bg-sea-green', text: 'text-midnight' },
-  lost: { bg: 'bg-midnight', text: 'text-white' },
+  lost: { bg: 'bg-lost', text: 'text-white' },
 };
 
 export const STATUS_STYLE = {

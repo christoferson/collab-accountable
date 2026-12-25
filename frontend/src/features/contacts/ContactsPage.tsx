@@ -127,7 +127,7 @@ export function ContactsPage() {
           type="button"
           aria-pressed={filter === option.value}
           onClick={() => setFilter(option.value)}
-          className={`h-8 rounded-[6px] px-3 font-semibold ${filter === option.value ? 'bg-white shadow-panel' : 'text-ink-2 hover:text-midnight'}`}
+          className={`h-8 rounded-[6px] px-3 font-semibold ${filter === option.value ? 'bg-panel shadow-panel' : 'text-ink-2 hover:text-ink'}`}
         >
           {option.label}
         </button>

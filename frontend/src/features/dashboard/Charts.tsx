@@ -15,11 +15,11 @@ import { format, parse } from 'date-fns';
 import { formatMoney } from '../../utils/money';
 import type { Dashboard } from './api';
 
-const INK = '#073B4C';
-const INK_2 = '#4A6672';
-const GRID = '#E3EAEC';
-const CERULEAN = '#118AB2';
-const SEA_GREEN = '#06D6A0';
+const INK = 'var(--color-ink)';
+const INK_2 = 'var(--color-ink-2)';
+const GRID = 'var(--color-grid)';
+const CERULEAN = 'var(--color-cerulean)';
+const SEA_GREEN = 'var(--color-sea-green)';
 
 type Month = Dashboard['months'][number];
 
@@ -46,7 +46,7 @@ function Tip({
 }) {
   if (!active || !payload?.length || label === undefined) return null;
   return (
-    <div className="rounded-control bg-midnight px-3 py-2 text-sm text-white shadow-panel">
+    <div className="rounded-control bg-tooltip px-3 py-2 text-sm text-white shadow-panel">
       <p className="font-semibold">{longMonth(label)}</p>
       <p className="font-mono">{render(payload[0].value)}</p>
     </div>
@@ -120,7 +120,7 @@ export function RevenueChart({ months }: { months: Month[] }) {
               dataKey="revenue_won"
               stroke={CERULEAN}
               strokeWidth={3.5}
-              dot={{ r: 5, fill: '#fff', stroke: CERULEAN, strokeWidth: 3 }}
+              dot={{ r: 5, fill: 'var(--color-chart-dot)', stroke: CERULEAN, strokeWidth: 3 }}
               activeDot={{ r: 7, fill: CERULEAN }}
               isAnimationActive={false}
             />
@@ -153,7 +153,7 @@ export function DealsWonChart({ months }: { months: Month[] }) {
             <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={monoAxis} width={32} />
             <Tooltip
               content={<Tip render={(n) => `${n} ${n === 1 ? 'deal' : 'deals'} won`} />}
-              cursor={{ fill: 'rgb(7 59 76 / 0.05)' }}
+              cursor={{ fill: 'var(--color-chart-cursor)' }}
             />
             <Bar dataKey="deals_won" fill={SEA_GREEN} radius={[8, 8, 0, 0]} maxBarSize={44} isAnimationActive={false}>
               <LabelList

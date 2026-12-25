@@ -17,7 +17,9 @@ function FollowUpStatus({ activity }: { activity: Activity }) {
   if (activity.done)
     return <span className="font-semibold text-green-text">Done, was due {formatDate(activity.follow_up_date)}</span>;
   if (activity.overdue)
-    return <span className="font-semibold text-raspberry">Overdue, was due {formatDate(activity.follow_up_date)}</span>;
+    return (
+      <span className="font-semibold text-danger-text">Overdue, was due {formatDate(activity.follow_up_date)}</span>
+    );
   return <span className="text-ink-2">Follow up by {formatDate(activity.follow_up_date)}</span>;
 }
 
@@ -29,7 +31,7 @@ function Entry({ activity, onEdit, onDelete }: { activity: Activity; onEdit: () 
   return (
     <li className="grid grid-cols-[38px_1fr_auto] items-start gap-3 py-3">
       <span
-        className={`grid size-[38px] place-items-center rounded-full ${automatic ? 'bg-sea-mist' : 'bg-page'}`}
+        className={`grid size-[38px] place-items-center rounded-full ${automatic ? 'bg-sea-mist text-midnight' : 'bg-page'}`}
         title={TYPE_NAMES[activity.type]}
       >
         <Icon className="size-[18px]" aria-label={TYPE_NAMES[activity.type]} />
@@ -41,7 +43,7 @@ function Entry({ activity, onEdit, onDelete }: { activity: Activity; onEdit: () 
           {activity.deal_name && activity.deal_id !== null && (
             <>
               {' · '}
-              <Link to={`/deals/${activity.deal_id}`} className="font-medium text-cerulean hover:underline">
+              <Link to={`/deals/${activity.deal_id}`} className="font-medium text-link hover:underline">
                 {activity.deal_name}
               </Link>
             </>
@@ -63,7 +65,7 @@ function Entry({ activity, onEdit, onDelete }: { activity: Activity; onEdit: () 
           </p>
         )}
         {edit.error instanceof ApiError && (
-          <p role="alert" className="mt-1 text-sm font-semibold text-raspberry">
+          <p role="alert" className="mt-1 text-sm font-semibold text-danger-text">
             {edit.error.message}
           </p>
         )}
@@ -84,7 +86,7 @@ function Entry({ activity, onEdit, onDelete }: { activity: Activity; onEdit: () 
             aria-label={`Delete ${TYPE_NAMES[activity.type].toLowerCase()}: ${activity.description}`}
             title="Delete"
             onClick={onDelete}
-            className="grid size-9 place-items-center rounded-control text-raspberry hover:bg-page"
+            className="grid size-9 place-items-center rounded-control text-danger-text hover:bg-page"
           >
             <Trash2 className="size-4" aria-hidden />
           </button>
