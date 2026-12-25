@@ -67,6 +67,15 @@ describe('the app shell', () => {
     expect(nav.getByRole('link', { name: 'Dashboard' })).not.toHaveAttribute('aria-current');
   });
 
+  it.each(screens)('has the dark mode switch below the sections on %s', (path) => {
+    open(path);
+
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    const darkSwitch = screen.getByRole('switch', { name: 'Dark mode' });
+
+    expect(nav.compareDocumentPosition(darkSwitch)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+  });
+
   it('changes screen when a sidebar item is clicked, keeping the shell', async () => {
     open('/');
 
