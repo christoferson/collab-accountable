@@ -38,6 +38,8 @@ export default defineConfig({
     cwd: repoRoot,
     url: `http://127.0.0.1:${frontendPort}/api/health`,
     reuseExistingServer: false,
+    // Without this the script is killed outright on Linux and Mac, and the servers it started keep their ports.
+    gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },
     timeout: 180_000,
     env: {
       BACKEND_PORT: String(backendPort),
