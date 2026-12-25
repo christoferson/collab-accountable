@@ -38,6 +38,8 @@ You need Node.js 22.12 or later, uv and Google Chrome.
 - The docs are organized for future changes: `docs/spec.md` describes the whole product as it stands, each change has its `intent.md` and `plan.md` in `docs/changes/<branch name>/` (the MVP's are in `docs/changes/mvp/`), and `docs/REVIEW.md` flags code the spec doesn't describe.
 - `docs/STANDARDS.md` has the code standards. `AGENTS.md` points to it, and `docs/REVIEW.md` checks changes against it.
 - `npm run check` runs Prettier, ESLint, ruff, tsc, ty, gitleaks and `npm test` with at least 80% unit test coverage (G7 in `docs/spec.md`). `npm run check:quick` leaves out the end-to-end tests, and `npm run format` fixes the formatting. The last full run passed: 128 backend (92% coverage), 221 frontend (93% or more on every measure) and 63 end-to-end tests.
+- Hooks (G8 in `docs/spec.md`): a lefthook pre-commit hook formats the staged files and runs lint, types and gitleaks; for the coding agent, one hook runs `npm run check:quick` when a turn ends and another blocks edits to `.env`. `npm install` sets up the git hook.
+- Test fixes: the frontend tests now pass when started from a lowercase drive letter on Windows, and one slow first-render test waits longer.
 
 ## Decisions made while planning
 

@@ -64,7 +64,9 @@ describe('organizations screen', () => {
     mockApi(lists);
     open('/organizations');
 
-    expect(await screen.findByRole('link', { name: 'Acme' })).toHaveAttribute('href', '/organizations/1');
+    // The first test in the file also pays for the first render, which on a busy machine passes the 1 s default.
+    const acme = await screen.findByRole('link', { name: 'Acme' }, { timeout: 4000 });
+    expect(acme).toHaveAttribute('href', '/organizations/1');
     expect(screen.getByRole('link', { name: 'Zeta' })).toBeInTheDocument();
   });
 

@@ -1,0 +1,23 @@
+# Runs on `git commit`. Formats the staged files, then checks the project. No tests, so it stays quick.
+glob_matcher: doublestar
+
+pre-commit:
+  # One after the other, so the checks see the formatted files. A failure skips the rest.
+  piped: true
+  jobs:
+    - name: prettier
+      glob:
+        - '{frontend,e2e,scripts}/**/*'
+        - 'eslint.config.js'
+      run: npx prettier --write --ignore-unknown {staged_files}
+      stage_fixed: true
+    - name: ruff-format
+      glob: 'backend/**/*.py'
+      run: uv run ruff format {staged_files}
+      stage_fixed: true
+    - name: lint
+      run: npm run check:lint
+    - name: types
+      run: npm run check:types
+    - name: gitleaks
+      run: gitleaks git --staged --redact --no-banner .
