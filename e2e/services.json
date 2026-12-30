@@ -1,0 +1,8 @@
+[
+  {
+    "id": "accountable",
+    "name": "Accountable",
+    "page_url": "http://127.0.0.1:8799/page",
+    "api_url": "http://127.0.0.1:8799/api/meta"
+  }
+]

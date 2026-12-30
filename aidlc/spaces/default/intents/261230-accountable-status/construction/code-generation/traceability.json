@@ -1,0 +1,115 @@
+{
+  "stage": "code-generation",
+  "upstream_ids": [
+    "FR1.1",
+    "FR1.2",
+    "FR1.3",
+    "FR1.4",
+    "FR2.1",
+    "FR2.2",
+    "FR2.3",
+    "FR3.1",
+    "FR3.2",
+    "FR3.3",
+    "FR3.4",
+    "FR3.5",
+    "FR4.1",
+    "FR4.2",
+    "NFR1",
+    "NFR2",
+    "NFR3",
+    "NFR4"
+  ],
+  "coverage": [
+    {
+      "id": "FR1.1",
+      "status": "OK",
+      "target": "backend/status_app/checker.py"
+    },
+    {
+      "id": "FR1.2",
+      "status": "OK",
+      "target": "backend/status_app/checker.py"
+    },
+    {
+      "id": "FR1.3",
+      "status": "OK",
+      "target": "backend/status_app/db.py"
+    },
+    {
+      "id": "FR1.4",
+      "status": "OK",
+      "target": "backend/services.json"
+    },
+    {
+      "id": "FR2.1",
+      "status": "OK",
+      "target": "backend/status_app/checker.py"
+    },
+    {
+      "id": "FR2.2",
+      "status": "OK",
+      "target": "backend/status_app/checker.py"
+    },
+    {
+      "id": "FR2.3",
+      "status": "OK",
+      "target": "backend/status_app/main.py"
+    },
+    {
+      "id": "FR3.1",
+      "status": "OK",
+      "target": "frontend/src/App.tsx"
+    },
+    {
+      "id": "FR3.2",
+      "status": "OK",
+      "target": "frontend/src/DailyBars.tsx"
+    },
+    {
+      "id": "FR3.3",
+      "status": "OK",
+      "target": "backend/status_app/uptime.py"
+    },
+    {
+      "id": "FR3.4",
+      "status": "OK",
+      "target": "frontend/src/ResponseChart.tsx"
+    },
+    {
+      "id": "FR3.5",
+      "status": "OK",
+      "target": "frontend/src/api.ts"
+    },
+    {
+      "id": "FR4.1",
+      "status": "OK",
+      "target": "backend/status_app/sample.py"
+    },
+    {
+      "id": "FR4.2",
+      "status": "OK",
+      "target": "backend/status_app/seed.py"
+    },
+    {
+      "id": "NFR1",
+      "status": "OK",
+      "target": "frontend/src/styles.css"
+    },
+    {
+      "id": "NFR2",
+      "status": "OK",
+      "target": "backend/status_app/checker.py"
+    },
+    {
+      "id": "NFR3",
+      "status": "OK",
+      "target": "frontend/src/api.ts"
+    },
+    {
+      "id": "NFR4",
+      "status": "OK",
+      "target": "frontend/src/DailyBars.tsx"
+    }
+  ]
+}

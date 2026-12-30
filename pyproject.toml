@@ -1,0 +1,22 @@
+[project]
+name = "accountable-status"
+version = "0.1.0"
+description = "A status page for the Accountable apps"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.115",
+    "httpx>=0.28",
+    "sqlalchemy>=2.0",
+    "uvicorn>=0.34",
+]
+
+[dependency-groups]
+dev = ["pytest>=8.3"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["backend/tests"]
+pythonpath = ["backend"]
+filterwarnings = ["ignore:Using `httpx` with"]

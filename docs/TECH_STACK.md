@@ -1,6 +1,6 @@
 This project uses the same technical stack as Accountable:
 
-1. Node.js 26, the current LTS (24 or later works) / TypeScript for the frontend, using React and Vite, in `frontend/`
+  1. Node.js 22.12 or later (this computer has 22.14, so everything must run on it) / TypeScript for the frontend, using React and Vite, in `frontend/`
 2. Python 3.12 for the backend using uv, with FastAPI, in `backend/`, with `pyproject.toml` and `uv.lock` at the repo root
 
 The frontend gets its data from the backend's JSON API. The backend uses SQLAlchemy Core with a SQLite file and fills a new database with the sample data. Prefer popular, well-supported libraries to custom code, such as for the charts.

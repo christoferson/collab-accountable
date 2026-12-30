@@ -28,3 +28,12 @@ aidlc/diagnostics/
 .aidlc/base-source-listing.tsv
 .claude/settings.local.json
 # END AI-DLC:gitignore
+
+# Accountable Status: dependencies, database and build output
+node_modules/
+.venv/
+__pycache__/
+data/
+e2e/.data/
+frontend/dist/
+test-results/
