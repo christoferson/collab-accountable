@@ -14,6 +14,7 @@ const SCREENS = [
   { name: 'deals', path: '/deals', heading: 'Deals' },
   { name: 'deal', path: '/deals/1', heading: 'Site photo archive' },
   { name: 'pipeline', path: '/pipeline', heading: 'Pipeline' },
+  { name: 'insights', path: '/insights', heading: 'Insights' },
 ];
 const WIDTHS = [1280, 1440];
 const shots = path.resolve(import.meta.dirname, '..', 'docs', 'screenshots');

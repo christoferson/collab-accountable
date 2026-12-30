@@ -4,6 +4,7 @@ from sqlalchemy.engine import Connection
 
 from backend.app import clock
 from backend.app.domain.entities import Activity
+from backend.app.domain.months import first_of_month
 from backend.app.domain.pipeline import expected_revenue
 from backend.app.domain.stages import Stage, stage_order
 from backend.app.repositories.activities import ActivityRepository
@@ -15,14 +16,9 @@ FOLLOW_UP_DAYS = 14
 RECENT_COUNT = 10
 
 
-def _first_of_month(day: date, months_back: int = 0) -> date:
-    index = day.year * 12 + (day.month - 1) - months_back
-    return date(index // 12, index % 12 + 1, 1)
-
-
 def _last_six_months(today: date) -> list[date]:
     """The first day of each of the last 6 calendar months including this one, oldest first."""
-    return [_first_of_month(today, back) for back in range(MONTHS_SHOWN - 1, -1, -1)]
+    return [first_of_month(today, -back) for back in range(MONTHS_SHOWN - 1, -1, -1)]
 
 
 def _funnel(value_by_stage: dict[Stage, int]) -> list[tuple[Stage, int]]:
@@ -41,13 +37,13 @@ def build_dashboard(conn: Connection) -> dict:
 
     open_deals = queries.open_deals()
     months = _last_six_months(today)
-    won = queries.won_between(months[0], _first_of_month(today, -1))
+    won = queries.won_between(months[0], first_of_month(today, 1))
 
     by_month = [
         {
             "month": month.strftime("%Y-%m"),
-            "revenue_won": sum(value for closed, value in won if _first_of_month(closed) == month),
-            "deals_won": sum(1 for closed, _ in won if _first_of_month(closed) == month),
+            "revenue_won": sum(value for closed, value in won if first_of_month(closed) == month),
+            "deals_won": sum(1 for closed, _ in won if first_of_month(closed) == month),
         }
         for month in months
     ]

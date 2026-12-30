@@ -219,6 +219,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/insights/forecast": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Forecast */
+        get: operations["read_forecast_api_insights_forecast_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me": {
         parameters: {
             query?: never;
@@ -647,6 +664,55 @@ export interface components {
             stage?: components["schemas"]["Stage"] | null;
             /** Value */
             value?: number | null;
+        };
+        /** Forecast */
+        Forecast: {
+            late: components["schemas"]["ForecastGroup"];
+            later: components["schemas"]["ForecastGroup"];
+            /** Months */
+            months: components["schemas"]["ForecastMonth"][];
+            /** Six Months */
+            six_months: number;
+            /** Total */
+            total: number;
+        };
+        /** ForecastDeal */
+        ForecastDeal: {
+            /**
+             * Close Date
+             * Format: date
+             */
+            close_date: string;
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Organization Name */
+            organization_name: string;
+            /** Probability */
+            probability: number;
+            stage: components["schemas"]["Stage"];
+            /** Value */
+            value: number;
+        };
+        /**
+         * ForecastGroup
+         * @description Money is whole US dollars.
+         */
+        ForecastGroup: {
+            /** Deals */
+            deals: components["schemas"]["ForecastDeal"][];
+            /** Expected Revenue */
+            expected_revenue: number;
+        };
+        /** ForecastMonth */
+        ForecastMonth: {
+            /** Deals */
+            deals: components["schemas"]["ForecastDeal"][];
+            /** Expected Revenue */
+            expected_revenue: number;
+            /** Month */
+            month: string;
         };
         /** FunnelStep */
         FunnelStep: {
@@ -1410,6 +1476,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    read_forecast_api_insights_forecast_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Forecast"];
                 };
             };
         };

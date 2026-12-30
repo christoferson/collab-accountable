@@ -26,6 +26,13 @@ export function StatTile({
   );
 }
 
-export function StatRow({ children }: { children: ReactNode }) {
-  return <div className="mb-5 grid grid-cols-[repeat(auto-fit,minmax(210px,1fr))] gap-5">{children}</div>;
+/** `columns` replaces the usual rule for how many tiles go side by side, for a screen with wider figures. */
+export function StatRow({
+  children,
+  columns = 'grid-cols-[repeat(auto-fit,minmax(210px,1fr))]',
+}: {
+  children: ReactNode;
+  columns?: string;
+}) {
+  return <div className={`mb-5 grid gap-5 ${columns}`}>{children}</div>;
 }

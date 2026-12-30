@@ -11,50 +11,16 @@ import {
   Area,
   ComposedChart,
 } from 'recharts';
-import { format, parse } from 'date-fns';
+import { axisText, compactMoney, longMonth, monoAxis, shortMonth, Tip } from '../../components/chartParts';
 import { formatMoney } from '../../utils/money';
 import type { Dashboard } from './api';
 
 const INK = 'var(--color-ink)';
-const INK_2 = 'var(--color-ink-2)';
 const GRID = 'var(--color-grid)';
 const CERULEAN = 'var(--color-cerulean)';
 const SEA_GREEN = 'var(--color-sea-green)';
 
 type Month = Dashboard['months'][number];
-
-const shortMonth = (month: string) => format(parse(month, 'yyyy-MM', new Date()), 'MMM');
-const longMonth = (month: string) => format(parse(month, 'yyyy-MM', new Date()), 'MMMM yyyy');
-
-/** 12000 becomes "$12k". The axis says USD, and the tooltip gives the exact amount. */
-function compactMoney(amount: number): string {
-  if (amount >= 1_000_000) return `$${+(amount / 1_000_000).toFixed(1)}m`;
-  if (amount >= 1000) return `$${Math.round(amount / 1000)}k`;
-  return `$${amount}`;
-}
-
-function Tip({
-  active,
-  payload,
-  label,
-  render,
-}: {
-  active?: boolean;
-  payload?: { value: number }[];
-  label?: string;
-  render: (value: number) => string;
-}) {
-  if (!active || !payload?.length || label === undefined) return null;
-  return (
-    <div className="rounded-control bg-tooltip px-3 py-2 text-sm text-white shadow-panel">
-      <p className="font-semibold">{longMonth(label)}</p>
-      <p className="font-mono">{render(payload[0].value)}</p>
-    </div>
-  );
-}
-
-const axisText = { fontSize: 13, fill: INK_2 };
-const monoAxis = { fontSize: 12, fill: INK_2, fontFamily: 'JetBrains Mono Variable, monospace' };
 
 /** The same figures as the chart, as a table for screen readers. */
 function ChartTable({

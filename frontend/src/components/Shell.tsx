@@ -1,4 +1,4 @@
-import { Building2, Columns3, Handshake, LayoutDashboard, Users } from 'lucide-react';
+import { Building2, ChartColumn, Columns3, Handshake, LayoutDashboard, Users } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { TopBar } from './TopBar';
 
@@ -8,6 +8,7 @@ const NAV = [
   { to: '/contacts', label: 'Contacts', icon: Users, end: false },
   { to: '/deals', label: 'Deals', icon: Handshake, end: false },
   { to: '/pipeline', label: 'Pipeline', icon: Columns3, end: false },
+  { to: '/insights', label: 'Insights', icon: ChartColumn, end: false },
 ];
 
 /** The sidebar and the content area every screen sits in. The sidebar is 240 px wide. */

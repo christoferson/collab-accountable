@@ -50,6 +50,8 @@ You need Node.js 22.12 or later, uv and Google Chrome.
 - Multi-user, phase 2: a search box in the top bar finds organizations, contacts and deals by part of their name and opens the one chosen, by click or keyboard.
 - Multi-user, phase 3: the initials menu shows your name and email, the Light, Dark or System theme and "Sign out".
 - Harness improvement during multi-user (`docs/IMPROVE.md`): `AGENTS.md` now says to get waiting work committed before editing, to say which phases are left, and how to clear a leftover backend. `docs/REVIEW.md` asks the reviewer to back up claimed crashes and name what it read. `npm run test:e2e:update` rewrites every reference image, including the menu and search ones, and an ordinary test run no longer rewrites `docs/screenshots/`. The reviewer runs on Haiku, and on this change its one Important finding was wrong and its passes were thin, so a larger model is worth trying.
+- Multi-user, phase 4: the app is live on Render's free plan, deployed by Blueprint from the `build` branch of the public repo, `christoferson/collab-accountable`, and runs on Japan time. The product owner has signed in to it. `docs/INDEPENDENT_REVIEW.md`'s three Important findings are fixed, and people can no longer rename themselves. CI in the public repo runs `npm run check:quick`, without the end-to-end tests.
+- Sales insights (`docs/changes/sales-insights/`, `docs/specs/insights.md`): an Insights screen forecasts expected revenue from open deals by close month, with Late and Later apart and the deals behind each figure. The ui-check and review findings are fixed.
 
 ## Decisions made while planning
 
@@ -80,7 +82,8 @@ Not planned or approved. Each would need a spec entry and a plan first.
 - Dashboard: win rate and average deal size next to Won this month.
 - Dashboard: click-through from the funnel rows, the Late count and the overdue tile to the matching filtered list.
 - Pipeline: show a deal's age in its stage on the card, so stuck deals are visible.
-- Pipeline: a forecast by close month, using expected revenue, as a second view.
+- Insights: a Going-cold radar, listing open deals with no recent activity, ranked by expected revenue at risk. Chosen to be built next.
+- Insights: stage conversion, time in stage, win rate, and an admin-only team activity panel. The first admin-only screen adds a `role` column (`member` or `admin`).
 - Tests: speed up the end-to-end suite with a faster database reset or a shared seed snapshot.
 
-Next: finish multi-user phase 4: the built app and `render.yaml` are written, and the Render service is not yet created.
+Next: merge `sales-insights` into `main` and copy it to the public repo to deploy, then the Going-cold radar on its own branch.

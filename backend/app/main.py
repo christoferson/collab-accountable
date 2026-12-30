@@ -22,7 +22,17 @@ from backend.app.built_app import serve_built_app
 from backend.app.db.engine import make_engine
 from backend.app.db.migrate import is_new_database, upgrade_to_head
 from backend.app.domain.errors import Conflict, NotFound, ValidationFailed
-from backend.app.routers import activities, contacts, dashboard, deals, health, me, organizations, test_sign_in
+from backend.app.routers import (
+    activities,
+    contacts,
+    dashboard,
+    deals,
+    health,
+    insights,
+    me,
+    organizations,
+    test_sign_in,
+)
 from backend.app.routers import config as config_router
 from backend.app.seed.data import seed_database
 
@@ -134,7 +144,7 @@ def create_app(
     app.include_router(health.router, prefix="/api")
     app.include_router(config_router.router, prefix="/api")
     # Every other router needs a signed-in person.
-    for module in (me, organizations, contacts, deals, activities, dashboard):
+    for module in (me, organizations, contacts, deals, activities, dashboard, insights):
         app.include_router(module.router, prefix="/api", dependencies=[require_user])
     if app_dir:
         serve_built_app(app, app_dir)

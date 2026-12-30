@@ -54,7 +54,7 @@ Organizations, contacts, deals and activities also have `created_by_id` and `upd
 
 Stage, status and type are text columns with a check constraint. Probability and value have range checks. `position` is not unique: a column is renumbered from 0 in one transaction. Foreign keys, `deals (stage, position)` and `activities (follow_up_date, done)` are indexed.
 
-`created_at` and `occurred_at` are stored in UTC, sent as ISO 8601 with a `Z` and shown in local time. `close_date` and `follow_up_date` are plain calendar dates. "Today" for the backend is the local date of the computer it runs on, read from `clock.py`. On Render that is the UTC date.
+`created_at` and `occurred_at` are stored in UTC, sent as ISO 8601 with a `Z` and shown in local time. `close_date` and `follow_up_date` are plain calendar dates. "Today" for the backend is the local date of the computer it runs on, read from `clock.py`. On Render that is the date in Japan (`TZ`, R8).
 
 ## Backend layers
 
@@ -116,6 +116,7 @@ JSON under `/api`, with the token in the `Authorization` header. A missing or in
 | `GET /activities?contact_id=` or `?deal_id=` | A timeline |
 | `POST /activities`, `PATCH`, `DELETE /activities/{id}` | Log, edit (including `done`), delete. Stage-change entries are refused with 409 |
 | `GET /dashboard` | Every dashboard figure, series and list |
+| `GET /insights/forecast` | The revenue forecast: the total, Late, six months and Later, each with its deals |
 
 ## Frontend
 
@@ -123,7 +124,7 @@ JSON under `/api`, with the token in the `Authorization` header. A missing or in
 - Each feature folder holds its own pages, form rules and data hooks. `api/`, `components/` and `utils/` hold what features share.
 - API types are generated from the backend (`npm run api:types`) and checked in, and `npm test` fails if they're out of date.
 - Stage names, order and usual probabilities come from `shared/stages.json`.
-- Whether a deal is late is worked out in the browser only.
+- The "Late" labels and late counts are worked out in the browser, from the viewer's date. The forecast's Late group is worked out in the backend, from its own date (R8 on Render), so the two can differ for a viewer in another time zone.
 - Searching and sorting happen in the browser, which suits tens of records.
 - A change by another person shows after a reload, or on opening a page more than 30 seconds after its records were last fetched.
 - The theme choice and the sign-in session are kept in the browser's local storage. The backend and database know nothing of the theme.

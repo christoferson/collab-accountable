@@ -20,3 +20,17 @@ def expected_revenue(deals: Iterable[tuple[int, int]]) -> int:
     divide by 100 and round half up once, at the end."""
     total = sum(value * probability for value, probability in deals)
     return (total + 50) // 100
+
+
+def expected_revenue_by_group(groups: Iterable[Iterable[tuple[int, int]]]) -> list[int]:
+    """The expected revenue of each group, rounded so that the groups add up to `expected_revenue` of them all:
+    each is the rounded total up to and including it, less the rounded total before it."""
+    seen: list[tuple[int, int]] = []
+    amounts = []
+    before = 0
+    for group in groups:
+        seen.extend(group)
+        total = expected_revenue(seen)
+        amounts.append(total - before)
+        before = total
+    return amounts

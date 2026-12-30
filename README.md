@@ -1,6 +1,6 @@
 # Accountable
 
-A sales CRM for a team: a dashboard, organizations, contacts, deals and a drag-and-drop pipeline, behind a sign-in. `npm run dev` runs it on your own computer with its own database and made-up teammates, and needs no internet connection once it is installed. `npm start` and Render run it against Supabase. `docs/STATUS.md` says what is done.
+A sales CRM for a team: a dashboard, organizations, contacts, deals, a drag-and-drop pipeline and a revenue forecast, behind a sign-in. `npm run dev` runs it on your own computer with its own database and made-up teammates, and needs no internet connection once it is installed. `npm start` and Render run it against Supabase. `docs/STATUS.md` says what is done.
 
 ## What you need
 

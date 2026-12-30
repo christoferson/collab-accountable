@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures';
 
-const sections = ['Dashboard', 'Organizations', 'Contacts', 'Deals', 'Pipeline'];
+const sections = ['Dashboard', 'Organizations', 'Contacts', 'Deals', 'Pipeline', 'Insights'];
 
 test('every section opens inside the same shell', async ({ page }) => {
   await page.goto('/');

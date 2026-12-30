@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
-const sections = ['Organizations', 'Contacts', 'Deals', 'Pipeline', 'Dashboard'];
+const sections = ['Organizations', 'Contacts', 'Deals', 'Pipeline', 'Insights', 'Dashboard'];
 
 const openMenu = (page: Page) => page.getByRole('button', { name: 'Account of Dana Lee' }).click();
 

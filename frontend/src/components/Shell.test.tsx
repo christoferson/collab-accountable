@@ -40,7 +40,7 @@ describe('the app shell', () => {
     expect(screen.getByText('Your sales at a glance.')).toBeInTheDocument();
   });
 
-  it('has the five sections in the sidebar, in order', async () => {
+  it('has the six sections in the sidebar, in order', async () => {
     await open('/');
 
     const links = within(screen.getByRole('navigation', { name: 'Main' })).getAllByRole('link');
@@ -51,6 +51,7 @@ describe('the app shell', () => {
       'Contacts',
       'Deals',
       'Pipeline',
+      'Insights',
     ]);
   });
 
