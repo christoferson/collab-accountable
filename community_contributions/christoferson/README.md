@@ -72,3 +72,10 @@ Screenshots are in [the Week 1 showcase](https://github.com/christoferson/collab
 - [Day 4](https://github.com/christoferson/collab-accountable/tree/week1-day4-end): the harness and dark mode
 - [Day 5](https://github.com/christoferson/collab-accountable/tree/week1-day5-end): subagents, team app and deploy
 - [Day 5 with my features](https://github.com/christoferson/collab-accountable/tree/week1-day5-end-w-extras): the same, plus Insights
+
+## Week 2 Day 2: Accountable Status
+
+A status page that checks Accountable every minute, built with Claude Code and AWS AI-DLC (the 4-stage "poc" plan). It
+shows 90 days of uptime bars, a response-time chart and an incident list.
+
+[Screenshot and code](https://github.com/christoferson/collab-accountable/tree/accountable-status)
