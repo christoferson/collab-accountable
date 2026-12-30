@@ -225,13 +225,23 @@ test.describe('a refused move', () => {
   });
 });
 
+/**
+ * Picks up the focused card. The drag library starts listening for the arrow keys on a timer just after, and a key
+ * pressed before then is lost, so this waits for a timer set later than the library's.
+ */
+async function pickUp(page: Page) {
+  await page.keyboard.press('Space');
+  await expect(page.locator('[id^="DndLiveRegion"]').first()).toContainText('is over');
+  await page.evaluate(() => new Promise((resolve) => setTimeout(resolve)));
+}
+
 test('a card can be moved with the keyboard, to another column and within a column, with spoken updates', async ({
   page,
   api,
 }) => {
   const announcement = page.locator('[id^="DndLiveRegion"]').first();
   await card(page, 'Warehouse scheduling pilot').focus();
-  await page.keyboard.press('Space');
+  await pickUp(page);
   await expect(announcement).toContainText('Warehouse scheduling pilot is over New');
   await page.keyboard.press('ArrowRight');
   await expect(announcement).toContainText('is over Qualified');
@@ -250,7 +260,7 @@ test('a card can be moved with the keyboard, to another column and within a colu
   // Within a column: pick it up again and move it down one place.
   const before = await cardNames(page, 'Qualified');
   await card(page, 'Warehouse scheduling pilot').focus();
-  await page.keyboard.press('Space');
+  await pickUp(page);
   await expect(announcement).toContainText('is over Qualified');
   await page.keyboard.press('ArrowDown');
   await expect(announcement).toContainText('at place 2');
@@ -269,7 +279,7 @@ test('a card can be moved with the keyboard, to another column and within a colu
 test('escape puts a card back where it was', async ({ page, api }) => {
   const before = await cardNames(page, 'New');
   await card(page, 'Warehouse scheduling pilot').focus();
-  await page.keyboard.press('Space');
+  await pickUp(page);
   await expect(page.locator('[id^="DndLiveRegion"]').first()).toContainText('is over New');
   await page.keyboard.press('ArrowRight');
   await expect(page.locator('[id^="DndLiveRegion"]').first()).toContainText('is over Qualified');
