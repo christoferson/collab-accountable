@@ -19,6 +19,9 @@ services:
         value: '24.24.0'
       - key: ACCOUNTABLE_HOST
         value: 0.0.0.0
+      # The team's time zone, which sets the backend's today. Render's servers run on UTC.
+      - key: TZ
+        value: Asia/Tokyo
       - key: DATABASE_URL
         sync: false
       - key: SUPABASE_URL

@@ -11,5 +11,6 @@
 | R5 | The service accepts requests only for its own host name, `127.0.0.1` and `localhost`. |
 | R6 | The interactive API pages and the OpenAPI description are not served by the built app. |
 | R7 | The test sign-in (X3) can't be switched on in the deployed service. |
+| R8 | The deployed app's "today" is the date in Japan (`Asia/Tokyo`, set as `TZ` in `render.yaml`). |
 
 On the free plans, Render stops a service that has had no visitors for a while, so the next visit can take about a minute, and Supabase pauses a project that has gone unused for about a week.

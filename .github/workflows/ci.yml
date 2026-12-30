@@ -44,29 +44,6 @@ jobs:
           npm ci
           uv sync
 
-      # The committed images were taken on Windows. Until Linux ones replace them, take them here and upload them.
-      # To adopt them: copy the artifact's PNGs into e2e/baseline, add an empty e2e/baseline/LINUX, and commit.
-      - name: Take Linux reference images
-        if: hashFiles('e2e/baseline/LINUX') == ''
-        run: |
-          npm run test:e2e:update -- --update-snapshots=all
-          echo "::warning::Screens were not compared. Commit the linux-baseline images to turn the comparison on."
-
-      - name: Upload Linux reference images
-        if: hashFiles('e2e/baseline/LINUX') == ''
-        uses: actions/upload-artifact@v7
-        with:
-          name: linux-baseline
-          path: e2e/baseline/*.png
-
+      # Leaves out the end-to-end tests, which `npm run check` runs on your own computer.
       - name: Check
-        run: npm run check
-
-      # The tests print their report to the log; this holds the screenshots and details of each failure.
-      - name: Upload the Playwright results
-        if: failure()
-        uses: actions/upload-artifact@v7
-        with:
-          name: playwright-report
-          path: test-results/
-          if-no-files-found: ignore
+        run: npm run check:quick
