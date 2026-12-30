@@ -74,3 +74,21 @@ for (const theme of ['Light', 'Dark']) {
     });
   }
 }
+
+test('logging a call on a deal going cold takes it off the list', async ({ page }) => {
+  await page.goto('/insights');
+  const radar = page.getByRole('table', { name: /going cold/i });
+  const link = radar.getByRole('link').first();
+  const name = await link.innerText();
+
+  await link.click();
+  await page.getByRole('button', { name: 'Log activity' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Description').fill('Called to check in');
+  await dialog.getByRole('button', { name: /save|log/i }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Insights' }).click();
+
+  await expect(page.getByRole('heading', { name: 'Going cold' })).toBeVisible();
+  await expect(radar.getByRole('link', { name })).toHaveCount(0);
+});

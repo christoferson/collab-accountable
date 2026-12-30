@@ -236,6 +236,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/insights/going-cold": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Going Cold */
+        get: operations["read_going_cold_api_insights_going_cold_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/me": {
         parameters: {
             query?: never;
@@ -379,6 +396,20 @@ export interface components {
             supabase_url: string;
             /** Test Sign In */
             test_sign_in: boolean;
+        };
+        /** ColdDeal */
+        ColdDeal: {
+            /** Days Quiet */
+            days_quiet: number;
+            /** Expected Revenue */
+            expected_revenue: number;
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Organization Name */
+            organization_name: string;
+            stage: components["schemas"]["Stage"];
         };
         /** ContactCreate */
         ContactCreate: {
@@ -719,6 +750,13 @@ export interface components {
             stage: components["schemas"]["Stage"];
             /** Value */
             value: number;
+        };
+        /** GoingCold */
+        GoingCold: {
+            /** Cold After Days */
+            cold_after_days: number;
+            /** Deals */
+            deals: components["schemas"]["ColdDeal"][];
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -1496,6 +1534,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Forecast"];
+                };
+            };
+        };
+    };
+    read_going_cold_api_insights_going_cold_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoingCold"];
                 };
             };
         };

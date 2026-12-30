@@ -1,5 +1,5 @@
 from dataclasses import replace
-from datetime import date
+from datetime import date, datetime
 
 from sqlalchemy import delete, func, insert, select, update
 from sqlalchemy.engine import Connection, Row
@@ -48,6 +48,15 @@ class ActivityRepository:
             .order_by(*_NEWEST_FIRST)
         )
         return [_entity(row) for row in self.conn.execute(query)]
+
+    def latest_by_deal(self, before: datetime) -> dict[int, datetime]:
+        """When each deal's newest entry dated before `before` happened. A deal with no such entry is left out."""
+        query = (
+            select(activities.c.deal_id, func.max(activities.c.occurred_at))
+            .where(activities.c.deal_id.is_not(None), activities.c.occurred_at < to_db(before))
+            .group_by(activities.c.deal_id)
+        )
+        return {deal_id: from_db(latest) for deal_id, latest in self.conn.execute(query)}
 
     def open_follow_ups(self, last_day: date) -> list[Activity]:
         """Follow-ups not marked done, due on or before `last_day`, earliest first."""

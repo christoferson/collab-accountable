@@ -117,6 +117,7 @@ JSON under `/api`, with the token in the `Authorization` header. A missing or in
 | `POST /activities`, `PATCH`, `DELETE /activities/{id}` | Log, edit (including `done`), delete. Stage-change entries are refused with 409 |
 | `GET /dashboard` | Every dashboard figure, series and list |
 | `GET /insights/forecast` | The revenue forecast: the total, Late, six months and Later, each with its deals |
+| `GET /insights/going-cold` | Open deals with no activity for 21 days or more |
 
 ## Frontend
 
@@ -124,7 +125,7 @@ JSON under `/api`, with the token in the `Authorization` header. A missing or in
 - Each feature folder holds its own pages, form rules and data hooks. `api/`, `components/` and `utils/` hold what features share.
 - API types are generated from the backend (`npm run api:types`) and checked in, and `npm test` fails if they're out of date.
 - Stage names, order and usual probabilities come from `shared/stages.json`.
-- The "Late" labels and late counts are worked out in the browser, from the viewer's date. The forecast's Late group is worked out in the backend, from its own date (R8 on Render), so the two can differ for a viewer in another time zone.
+- The "Late" labels and late counts are worked out in the browser, from the viewer's date. The forecast's Late group is worked out in the backend, from its own date (R8 on Render), so the two can differ for a viewer in another time zone. The days a deal has been quiet are counted on the backend's calendar too.
 - Searching and sorting happen in the browser, which suits tens of records.
 - A change by another person shows after a reload, or on opening a page more than 30 seconds after its records were last fetched.
 - The theme choice and the sign-in session are kept in the browser's local storage. The backend and database know nothing of the theme.

@@ -31,3 +31,17 @@ class Forecast(ResponseBody):
     late: ForecastGroup
     months: list[ForecastMonth]  # this month and the next five
     later: ForecastGroup
+
+
+class ColdDeal(ResponseBody):
+    id: int
+    name: str
+    organization_name: str
+    stage: Stage
+    days_quiet: int
+    expected_revenue: int
+
+
+class GoingCold(ResponseBody):
+    cold_after_days: int
+    deals: list[ColdDeal]

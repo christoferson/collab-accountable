@@ -1,5 +1,5 @@
 import os
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, time
 
 # The one place that says what "today" and "now" are. Tests replace these.
 #
@@ -20,6 +20,16 @@ def today() -> date:
     if fixed is not None:
         return fixed.date()
     return datetime.now().astimezone().date()
+
+
+def local_date(moment: datetime) -> date:
+    """The calendar date of a moment, on the same calendar as `today`."""
+    return moment.astimezone().date()
+
+
+def start_of_day(day: date) -> datetime:
+    """The moment a local calendar date begins."""
+    return datetime.combine(day, time()).astimezone()
 
 
 def now() -> datetime:

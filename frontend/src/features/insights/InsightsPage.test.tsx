@@ -33,9 +33,11 @@ const forecast = (extra = {}) => ({
   ...extra,
 });
 
+const noneCold = { 'GET /insights/going-cold': { cold_after_days: 21, deals: [] } };
+
 describe('insights', () => {
   it('shows the figures, and the deals behind them without empty groups', async () => {
-    mockApi({ 'GET /insights/forecast': forecast() });
+    mockApi({ ...noneCold, 'GET /insights/forecast': forecast() });
     openApp('/insights');
 
     const table = await screen.findByRole('table', { name: 'Open deals by when they are due to close' });
@@ -53,7 +55,7 @@ describe('insights', () => {
   });
 
   it('lists all six months for screen readers, with zero for a month with no deals', async () => {
-    mockApi({ 'GET /insights/forecast': forecast() });
+    mockApi({ ...noneCold, 'GET /insights/forecast': forecast() });
     openApp('/insights');
 
     const months = await screen.findByRole('table', { name: 'Expected revenue by month' });
@@ -64,7 +66,7 @@ describe('insights', () => {
 
   it('marks a month with no deals as $0 on the chart', async () => {
     fakeChartSize();
-    mockApi({ 'GET /insights/forecast': forecast() });
+    mockApi({ ...noneCold, 'GET /insights/forecast': forecast() });
     openApp('/insights');
 
     const chart = await screen.findByRole('img', { name: /expected revenue each month/i });
@@ -81,7 +83,7 @@ describe('insights', () => {
       later: nothing,
       months: forecast().months.map((m) => ({ ...m, ...nothing })),
     });
-    mockApi({ 'GET /insights/forecast': empty });
+    mockApi({ ...noneCold, 'GET /insights/forecast': empty });
     openApp('/insights');
 
     expect(await screen.findByText(/No open deals to forecast/)).toBeInTheDocument();
@@ -90,6 +92,7 @@ describe('insights', () => {
   it('says why it could not load, and tries again', async () => {
     let attempts = 0;
     mockApi({
+      ...noneCold,
       'GET /insights/forecast': () =>
         ++attempts === 1 ? { status: 500, body: { message: 'Server broke.' } } : forecast(),
     });
@@ -99,5 +102,43 @@ describe('insights', () => {
     await user().click(screen.getByRole('button', { name: 'Try again' }));
 
     expect(await screen.findByRole('link', { name: 'July one' })).toBeInTheDocument();
+  });
+});
+
+describe('going cold', () => {
+  const cold = {
+    id: 7,
+    name: 'Quiet one',
+    organization_name: 'Acme',
+    stage: 'proposal',
+    days_quiet: 34,
+    expected_revenue: 4500,
+  };
+  const show = (answer: unknown) => {
+    mockApi({ 'GET /insights/forecast': forecast(), 'GET /insights/going-cold': answer });
+    openApp('/insights');
+  };
+
+  it('lists each quiet deal with how long and how much, linked to the deal', async () => {
+    show({ cold_after_days: 21, deals: [cold] });
+
+    const table = await screen.findByRole('table', { name: /going cold/i });
+
+    expect(within(table).getByRole('row', { name: 'Quiet one Acme Proposal 34 $4,500 USD' })).toBeInTheDocument();
+    expect(within(table).getByRole('link', { name: 'Quiet one' })).toHaveAttribute('href', '/deals/7');
+  });
+
+  it('says so when nothing is going cold, with the number of days the server uses', async () => {
+    show({ cold_after_days: 30, deals: [] });
+
+    expect(await screen.findByText(/Nothing is going cold.*last 30 days/)).toBeInTheDocument();
+    expect(screen.getByText('Open deals with no activity for 30 days or more')).toBeInTheDocument();
+  });
+
+  it('says why it could not load, and keeps the forecast on screen', async () => {
+    show({ status: 500, body: { message: 'Radar broke.' } });
+
+    expect(await screen.findByText('Radar broke.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'July one' })).toBeInTheDocument();
   });
 });

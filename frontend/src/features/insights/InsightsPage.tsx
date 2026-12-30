@@ -10,6 +10,7 @@ import { StatRow, StatTile } from '../../components/StatTiles';
 import { formatDate } from '../../utils/dates';
 import { useForecast, type Forecast, type ForecastDeal } from './api';
 import { ForecastChart } from './ForecastChart';
+import { GoingCold } from './GoingCold';
 
 interface Group {
   title: string;
@@ -100,6 +101,7 @@ function ForecastView({ forecast }: { forecast: Forecast }) {
           <p className="mt-0.5 mb-4 text-sm text-ink-2">Open deals by close date, value times probability</p>
           <ForecastChart months={forecast.months} />
         </Panel>
+        <GoingCold />
         <Panel>
           <h2 className="text-[17px] font-semibold">Deals in the forecast</h2>
           {groups.length === 0 ? (
