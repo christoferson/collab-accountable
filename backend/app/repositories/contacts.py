@@ -18,6 +18,8 @@ def _entity(row: Row) -> Contact:
         status=ContactStatus(row.status),
         organization_id=row.organization_id,
         created_at=from_db(row.created_at),
+        created_by_id=row.created_by_id,
+        updated_by_id=row.updated_by_id,
     )
 
 
@@ -44,6 +46,8 @@ class ContactRepository:
             "status": contact.status.value,
             "organization_id": contact.organization_id,
             "created_at": to_db(contact.created_at),
+            "created_by_id": contact.created_by_id,
+            "updated_by_id": contact.updated_by_id,
         }
         new_id = self.conn.execute(insert(contacts).values(**values).returning(contacts.c.id)).scalar_one()
         return replace(contact, id=new_id)
@@ -59,6 +63,7 @@ class ContactRepository:
                 job_title=contact.job_title,
                 status=contact.status.value,
                 organization_id=contact.organization_id,
+                updated_by_id=contact.updated_by_id,
             )
         )
 

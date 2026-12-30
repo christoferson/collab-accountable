@@ -41,6 +41,17 @@ function ContactStats({ contacts }: { contacts: Contact[] }) {
   );
 }
 
+function EmailAddress({ email }: { email: string | null | undefined }) {
+  if (!email) return null;
+  const [name, domain] = email.split('@');
+  return (
+    <>
+      {name}@<wbr />
+      {domain}
+    </>
+  );
+}
+
 function DeleteContact({ contact, onClose }: { contact: Contact | null; onClose: () => void }) {
   return (
     <DeleteRecord
@@ -78,7 +89,12 @@ export function ContactsPage() {
         ),
       },
       { accessorKey: 'job_title', header: 'Job title' },
-      { accessorKey: 'email', header: 'Email' },
+      {
+        accessorKey: 'email',
+        header: 'Email',
+        // A long address may wrap after the @, so that the row's buttons stay on screen.
+        cell: ({ row }) => <EmailAddress email={row.original.email} />,
+      },
       {
         accessorKey: 'phone',
         header: 'Phone',

@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Response, status
 
+from backend.app.auth.current_user import CurrentUser
 from backend.app.db.engine import DbConnection
 from backend.app.schemas.organizations import (
     OrganizationCreate,
@@ -10,6 +11,7 @@ from backend.app.schemas.organizations import (
     OrganizationUpdate,
 )
 from backend.app.services import organizations as service
+from backend.app.services.authors import authors_of
 
 router = APIRouter(prefix="/organizations", tags=["organizations"])
 
@@ -25,8 +27,8 @@ def list_organizations(conn: DbConnection) -> list[OrganizationListItem]:
 
 
 @router.post("", response_model=OrganizationOut, status_code=status.HTTP_201_CREATED)
-def create_organization(body: OrganizationCreate, conn: DbConnection):
-    return service.create_organization(conn, body.model_dump())
+def create_organization(body: OrganizationCreate, conn: DbConnection, user: CurrentUser):
+    return service.create_organization(conn, body.model_dump(), user.saved_id)
 
 
 @router.get("/{organization_id}", response_model=OrganizationDetail)
@@ -36,12 +38,14 @@ def get_organization(organization_id: int, conn: DbConnection):
         **OrganizationOut.model_validate(organization).model_dump(),
         contacts=contacts,
         deals=deals,
+        **authors_of(conn, organization),
     )
 
 
 @router.patch("/{organization_id}", response_model=OrganizationOut)
-def update_organization(organization_id: int, body: OrganizationUpdate, conn: DbConnection):
-    return service.update_organization(conn, organization_id, body.model_dump(exclude_unset=True))
+def update_organization(organization_id: int, body: OrganizationUpdate, conn: DbConnection, user: CurrentUser):
+    changes = body.model_dump(exclude_unset=True)
+    return service.update_organization(conn, organization_id, changes, user.saved_id)
 
 
 @router.get("/{organization_id}/delete-impact", response_model=OrganizationDeleteImpact)

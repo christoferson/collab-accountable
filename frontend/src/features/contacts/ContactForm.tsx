@@ -57,7 +57,9 @@ export function ContactForm({
         />
       </Field>
       <Field label="Organization" htmlFor="contact-organization" error={errors.organization_id?.message}>
+        {/* Drawn again when the list arrives: a dropdown can't show a choice it didn't have when the form filled it in. */}
         <select
+          key={organizations.data ? 'listed' : 'waiting'}
           id="contact-organization"
           className={inputClass}
           {...register('organization_id')}

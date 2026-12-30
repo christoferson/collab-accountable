@@ -26,7 +26,7 @@ def _refuse_if_automatic(activity: Activity, action: str) -> None:
 
 def timeline(
     conn: Connection, contact_id: int | None, deal_id: int | None
-) -> list[tuple[Activity, str | None, str | None]]:
+) -> list[tuple[Activity, str | None, str | None, str]]:
     """Newest first. A contact's timeline also holds the entries of the deals they are main contact on."""
     repo = ActivityRepository(conn)
     if contact_id is not None and deal_id is None:
@@ -40,11 +40,11 @@ def timeline(
     raise ValidationFailed({"contact_id": "Ask for the timeline of a contact or of a deal."})
 
 
-def log_activity(conn: Connection, data: dict[str, Any]) -> Activity:
+def log_activity(conn: Connection, data: dict[str, Any], user_id: int) -> Activity:
     data = dict(data)
     if data.get("occurred_at") is None:
         data["occurred_at"] = clock.now()
-    activity = Activity(**data)
+    activity = Activity(**data, created_by_id=user_id, updated_by_id=user_id)
     if activity.contact_id is not None and ContactRepository(conn).get(activity.contact_id) is None:
         raise ValidationFailed({"contact_id": "Choose a contact that exists."})
     if activity.deal_id is not None and DealRepository(conn).get(activity.deal_id) is None:
@@ -52,7 +52,7 @@ def log_activity(conn: Connection, data: dict[str, Any]) -> Activity:
     return ActivityRepository(conn).add(activity)
 
 
-def update_activity(conn: Connection, activity_id: int, changes: dict[str, Any]) -> Activity:
+def update_activity(conn: Connection, activity_id: int, changes: dict[str, Any], user_id: int) -> Activity:
     repo = ActivityRepository(conn)
     current = _require(repo, activity_id)
     _refuse_if_automatic(current, "edited")
@@ -60,7 +60,7 @@ def update_activity(conn: Connection, activity_id: int, changes: dict[str, Any])
     if changes.get("follow_up_date", current.follow_up_date) is None:
         # With no follow-up there is nothing to be done.
         changes["done"] = False
-    activity = replace(current, **changes)
+    activity = replace(current, **changes, updated_by_id=user_id)
     repo.update(activity)
     return activity
 

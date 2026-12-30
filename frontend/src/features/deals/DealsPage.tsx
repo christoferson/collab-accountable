@@ -75,8 +75,8 @@ export function DealsPage() {
         header: 'Close date',
         meta: { searchText: (deal) => formatDate(deal.close_date) },
         cell: ({ row }) => (
-          <span className="inline-flex items-center gap-2 whitespace-nowrap">
-            <span className="font-mono">{formatDate(row.original.close_date)}</span>
+          <span className="flex flex-wrap items-center gap-x-2 gap-y-1 min-[1440px]:flex-nowrap">
+            <span className="font-mono whitespace-nowrap">{formatDate(row.original.close_date)}</span>
             {isLate(row.original, today) && <LateChip />}
           </span>
         ),

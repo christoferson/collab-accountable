@@ -32,13 +32,13 @@ def get_organization(conn: Connection, organization_id: int) -> tuple[Organizati
     return organization, contacts, deals
 
 
-def create_organization(conn: Connection, data: dict[str, Any]) -> Organization:
-    organization = Organization(**data, created_at=clock.now())
+def create_organization(conn: Connection, data: dict[str, Any], user_id: int) -> Organization:
+    organization = Organization(**data, created_at=clock.now(), created_by_id=user_id, updated_by_id=user_id)
     return OrganizationRepository(conn).add(organization)
 
 
-def update_organization(conn: Connection, organization_id: int, changes: dict[str, Any]) -> Organization:
-    organization = replace(_require(conn, organization_id), **changes)
+def update_organization(conn: Connection, organization_id: int, changes: dict[str, Any], user_id: int) -> Organization:
+    organization = replace(_require(conn, organization_id), **changes, updated_by_id=user_id)
     OrganizationRepository(conn).update(organization)
     return organization
 

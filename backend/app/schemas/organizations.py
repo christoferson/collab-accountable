@@ -61,6 +61,8 @@ class DealSummary(ResponseBody):
 class OrganizationDetail(OrganizationOut):
     contacts: list[ContactSummary]
     deals: list[DealSummary]
+    added_by: str
+    changed_by: str
 
 
 class OrganizationDeleteImpact(ResponseBody):

@@ -52,6 +52,8 @@ class OrganizationLink(ResponseBody):
 class ContactDetail(ContactOut):
     organization: OrganizationLink
     deals: list[DealSummary]
+    added_by: str
+    changed_by: str
 
 
 class ContactDeleteImpact(ResponseBody):

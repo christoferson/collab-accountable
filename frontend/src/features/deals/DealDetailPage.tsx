@@ -1,3 +1,4 @@
+import { authorItems } from '../../components/AddedBy';
 import { Handshake, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -29,6 +30,7 @@ export function DealDetailPage() {
     return (
       <ErrorState
         message={notFound ? 'That deal does not exist. It may have been deleted.' : 'Could not load the deal.'}
+        retryLabel={notFound ? 'Back to deals' : undefined}
         onRetry={notFound ? () => navigate('/deals') : () => void deal.refetch()}
       />
     );
@@ -79,6 +81,7 @@ export function DealDetailPage() {
               label: 'Main contact',
               value: d.contact ? <RecordLink to={`/contacts/${d.contact.id}`}>{d.contact.name}</RecordLink> : null,
             },
+            ...authorItems(d),
           ]}
         />
       </Panel>

@@ -1,12 +1,12 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createQueryClient } from '../../api/queryClient';
 import { fakeBoardLayout, pointAt } from '../../test/fakeLayout';
 import { mockApi } from '../../test/mockApi';
 import { PipelinePage } from './PipelinePage';
+import { user } from '../../test/user';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -70,7 +70,8 @@ function mockBoard(moveHandler?: () => unknown) {
   });
 }
 
-const column = (name: string) => screen.getByRole('region', { name });
+// Found by label rather than by role: a role search reads every element's style, which is slow on a full board.
+const column = (name: string) => screen.getByLabelText(name, { selector: 'section' });
 const cardNames = (name: string) =>
   within(column(name))
     .queryAllByRole('link')
@@ -78,7 +79,7 @@ const cardNames = (name: string) =>
 const movesSent = (calls: ReturnType<typeof mockApi>) => calls.filter((call) => call.method === 'POST');
 
 async function pickUp(name: string) {
-  (await screen.findByRole('button', { name: `${name}, Acme` })).focus();
+  (await screen.findByLabelText(`${name}, Acme`)).focus();
   await press(' ', 'Space');
 }
 
@@ -107,7 +108,7 @@ describe('PipelinePage', () => {
 
     await screen.findByText('Down');
     isDown = false;
-    await userEvent.click(screen.getByRole('button', { name: /try again|retry/i }));
+    await user().click(screen.getByRole('button', { name: /try again|retry/i }));
 
     expect(await screen.findByText('Alpha')).toBeInTheDocument();
   });
@@ -116,13 +117,13 @@ describe('PipelinePage', () => {
     mockApi({ 'GET /deals': board(), 'GET /organizations': [], 'GET /contacts': [] });
     show();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Add a deal to Proposal' }));
+    await user().click(await screen.findByRole('button', { name: 'Add a deal to Proposal' }));
 
     const dialog = screen.getByRole('dialog', { name: 'New deal' });
     expect(within(dialog).getByLabelText('Stage')).toHaveValue('proposal');
     expect(within(dialog).getByLabelText('Stage')).toBeDisabled();
 
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    await user().click(within(dialog).getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 
@@ -195,7 +196,7 @@ describe('PipelinePage', () => {
   it('moves a card to another column with the mouse', async () => {
     const calls = mockBoard();
     show();
-    const card = await screen.findByRole('button', { name: 'Alpha, Acme' });
+    const card = await screen.findByLabelText('Alpha, Acme');
 
     fireEvent.pointerDown(card, { ...pointAt(0, 0), button: 0, isPrimary: true });
     fireEvent.pointerMove(document, pointAt(0, 1));
@@ -223,7 +224,7 @@ describe('PipelinePage', () => {
     await waitFor(() => expect(cardNames('New')).toEqual(['Alpha', 'Bravo']));
     expect(cardNames('Qualified')).toEqual(['Charlie']);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    await user().click(screen.getByRole('button', { name: 'Dismiss' }));
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 });

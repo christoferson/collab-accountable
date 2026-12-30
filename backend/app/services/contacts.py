@@ -38,15 +38,15 @@ def get_contact(conn: Connection, contact_id: int) -> tuple[Contact, Organizatio
     return contact, organization, deals
 
 
-def create_contact(conn: Connection, data: dict[str, Any]) -> Contact:
-    contact = Contact(**data, created_at=clock.now())
+def create_contact(conn: Connection, data: dict[str, Any], user_id: int) -> Contact:
+    contact = Contact(**data, created_at=clock.now(), created_by_id=user_id, updated_by_id=user_id)
     _organization(conn, contact.organization_id)
     return ContactRepository(conn).add(contact)
 
 
-def update_contact(conn: Connection, contact_id: int, changes: dict[str, Any]) -> Contact:
+def update_contact(conn: Connection, contact_id: int, changes: dict[str, Any], user_id: int) -> Contact:
     current = _require(conn, contact_id)
-    contact = replace(current, **changes)
+    contact = replace(current, **changes, updated_by_id=user_id)
     if contact.organization_id != current.organization_id:
         _organization(conn, contact.organization_id)
         # A deal's main contact has to work at the deal's organization.

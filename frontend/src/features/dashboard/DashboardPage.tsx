@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { ApiError } from '../../api/client';
 import { PageHeader, Panel } from '../../components/Panel';
 import { ErrorState, LoadingState } from '../../components/States';
+import { formatDate, todayIso } from '../../utils/dates';
 import { formatMoney } from '../../utils/money';
 import { useDashboard } from './api';
 import { DealsWonChart, RevenueChart } from './Charts';
@@ -32,7 +33,10 @@ function Tile({
         </span>
         {label}
       </div>
-      <p className="font-mono text-[30px] font-semibold tracking-tight" data-testid={`tile-${label}`}>
+      <p
+        className="font-mono text-[22px] font-semibold tracking-tight min-[1440px]:text-[30px]"
+        data-testid={`tile-${label}`}
+      >
         {value}
       </p>
       <p className="-mt-2 text-sm text-ink-2">{note}</p>
@@ -81,7 +85,7 @@ export function DashboardPage() {
 
   return (
     <>
-      <PageHeader title="Dashboard" action={<p className="text-ink-2">{format(new Date(), 'EEEE, MMMM d, yyyy')}</p>} />
+      <PageHeader title="Dashboard" action={<p className="text-ink-2">{formatDate(todayIso())}</p>} />
       {dashboard.isPending && <LoadingState label="Loading the dashboard" />}
       {dashboard.isError && (
         <ErrorState

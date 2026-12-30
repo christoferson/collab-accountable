@@ -7,6 +7,14 @@ from sqlalchemy import create_engine, event
 from sqlalchemy.engine import Connection, Engine, make_url
 
 
+def normalize_url(url: str) -> str:
+    """Supabase gives a postgresql:// address, which SQLAlchemy would open with a driver that isn't installed."""
+    for prefix in ("postgresql://", "postgres://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url.removeprefix(prefix)
+    return url
+
+
 def ensure_database_directory(url: str) -> None:
     parsed = make_url(url)
     if parsed.get_backend_name() == "sqlite" and parsed.database not in (None, "", ":memory:"):
@@ -14,10 +22,12 @@ def ensure_database_directory(url: str) -> None:
 
 
 def make_engine(url: str) -> Engine:
+    url = normalize_url(url)
     ensure_database_directory(url)
     parsed = make_url(url)
     if parsed.get_backend_name() != "sqlite":
-        return create_engine(url)
+        # Supabase's pooler closes connections that sit idle, so each is tried before it is used.
+        return create_engine(url, pool_pre_ping=True)
 
     engine = create_engine(url, connect_args={"check_same_thread": False})
 

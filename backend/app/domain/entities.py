@@ -1,4 +1,4 @@
-"""The four kinds of record. Each checks its own rules when it is built, and again when it is changed
+"""The four kinds of record, and the people who add them. Each checks its own rules when it is built, and again when it is changed
 with dataclasses.replace, so an invalid record can't exist."""
 
 from dataclasses import dataclass
@@ -43,8 +43,37 @@ class _Stored:
         return self.id
 
 
+@dataclass(frozen=True, kw_only=True)
+class _Record(_Stored):
+    """A record that says who added it and who last changed it."""
+
+    created_by_id: int | None = None
+    updated_by_id: int | None = None
+
+
 @dataclass(frozen=True)
-class Organization(_Stored):
+class User(_Stored):
+    email: str
+    name: str | None = None
+    # The Supabase user's id. The sample data's author has none.
+    auth_id: str | None = None
+
+    @property
+    def display_name(self) -> str:
+        return (self.name or "").strip() or self.email
+
+    @property
+    def initials(self) -> str:
+        """The first letters of the first and last words of a name, or the first letter of an email address."""
+        words = (self.name or "").split()
+        if not words:
+            return self.email[:1].upper()
+        chosen = [words[0]] if len(words) == 1 else [words[0], words[-1]]
+        return "".join(word[0] for word in chosen).upper()
+
+
+@dataclass(frozen=True)
+class Organization(_Record):
     name: str
     website: str | None = None
     industry: str | None = None
@@ -59,7 +88,7 @@ class Organization(_Stored):
 
 
 @dataclass(frozen=True)
-class Contact(_Stored):
+class Contact(_Record):
     name: str
     organization_id: int
     status: ContactStatus
@@ -80,7 +109,7 @@ class Contact(_Stored):
 
 
 @dataclass(frozen=True)
-class Deal(_Stored):
+class Deal(_Record):
     name: str
     organization_id: int
     stage: Stage
@@ -107,7 +136,7 @@ class Deal(_Stored):
 
 
 @dataclass(frozen=True)
-class Activity(_Stored):
+class Activity(_Record):
     type: ActivityType
     description: str
     occurred_at: datetime

@@ -53,8 +53,8 @@ test.describe('organizations', () => {
     await expect(page.getByRole('row')).toHaveCount(9);
   });
 
-  test('the delete confirmation counts what else goes, and the delete does it', async ({ page }) => {
-    const impact = await (await page.request.get('/api/organizations/1/delete-impact')).json();
+  test('the delete confirmation counts what else goes, and the delete does it', async ({ page, api }) => {
+    const impact = await (await api.get('/api/organizations/1/delete-impact')).json();
     await page.goto('/organizations');
     await page.getByRole('button', { name: 'Delete Northwind Logistics' }).click();
 
@@ -66,8 +66,8 @@ test.describe('organizations', () => {
     await page.getByRole('button', { name: 'Delete organization' }).click();
     await expect(row(page, 'Northwind Logistics')).toHaveCount(0);
 
-    const contacts = await (await page.request.get('/api/contacts')).json();
-    const deals = await (await page.request.get('/api/deals')).json();
+    const contacts = await (await api.get('/api/contacts')).json();
+    const deals = await (await api.get('/api/deals')).json();
     expect(contacts).toHaveLength(20 - impact.contacts);
     expect(deals).toHaveLength(31 - impact.deals);
   });
@@ -142,8 +142,8 @@ test.describe('contacts', () => {
     await expect(row(page, 'Quinn Archer')).toHaveCount(0);
   });
 
-  test('deleting a contact keeps their deals, with no main contact, and says so first', async ({ page }) => {
-    const impact = await (await page.request.get('/api/contacts/1/delete-impact')).json();
+  test('deleting a contact keeps their deals, with no main contact, and says so first', async ({ page, api }) => {
+    const impact = await (await api.get('/api/contacts/1/delete-impact')).json();
     expect(impact.deals_cleared).toBeGreaterThan(0);
 
     await page.goto('/contacts');
@@ -152,7 +152,7 @@ test.describe('contacts', () => {
     await page.getByRole('button', { name: 'Delete contact' }).click();
     await expect(row(page, 'Dana Whitfield')).toHaveCount(0);
 
-    const deals = await (await page.request.get('/api/deals')).json();
+    const deals = await (await api.get('/api/deals')).json();
     expect(deals).toHaveLength(31);
     expect(
       deals.filter((deal: { contact_id: number | null }) => deal.contact_id === null).length,

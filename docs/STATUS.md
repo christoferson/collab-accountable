@@ -6,11 +6,13 @@ You need Node.js 22.12 or later, uv and Google Chrome.
 
 - `npm run dev` starts the backend and frontend. The first run installs the packages. Open http://127.0.0.1:5173 when it says "Accountable is running". Ctrl+C stops it.
 - The backend is on http://127.0.0.1:8000 (`/api/health` and `/docs`).
+- With `npm run dev`, sign in as a made-up teammate, `dana@example.com` or `sam@example.com`, with any password. It always uses your own local database.
+- `npm run build` then `npm start` runs the built app against Supabase with the settings in `.env`, at http://127.0.0.1:8000.
 - `FRONTEND_PORT` and `BACKEND_PORT` change the ports.
-- `npm test` runs the API types check, the backend tests, the frontend tests and the end-to-end tests in Chrome. The end-to-end tests use ports 5273 and 8100 and their own database.
+- `npm test` runs the API types check, the backend tests, the frontend tests and the end-to-end tests in Chrome. The end-to-end tests build the app and serve it on port 8100 with their own database.
 - `npm run check` needs gitleaks 8 on the PATH.
 - `npm run api:types` regenerates the frontend API types. `npm run db:revision -- "message"` writes a migration.
-- `npm run seed` replaces all data with the sample data (8 organizations, 20 contacts, 31 deals). A brand-new database is filled with it automatically.
+- `npm run seed` replaces all data in your local database with the sample data (8 organizations, 20 contacts, 31 deals). A brand-new database is filled with it automatically. For Supabase, run `uv run --env-file .env python -m backend.app.seed.cli`, which asks you to type `yes` first.
 - http://127.0.0.1:8000/docs is an interactive page for trying the API.
 
 ## Done
@@ -42,6 +44,12 @@ You need Node.js 22.12 or later, uv and Google Chrome.
 - Test fixes: the frontend tests now pass when started from a lowercase drive letter on Windows, and one slow first-render test waits longer.
 - Dark mode (`docs/changes/dark-mode/`, L2 and L4 to L7 in `docs/spec.md`): a "Dark mode" switch at the bottom of the sidebar, remembered in the browser and applied before the first paint; every color is a token with a value for each mode, and a test checks the dark text contrast. Screenshots of the dashboard and pipeline in both modes are in the change folder. The flash of light before the first paint and the hardcoded shadows, both found in review, are fixed. The product owner has checked the screens in the browser and is happy with them.
 - Harness improvement after dark mode (`docs/IMPROVE.md`): `AGENTS.md` now says how to hand work over, that a new test must be seen to fail, which tests to run while working, and to keep test counts out of this file. `docs/IMPROVE.md` has a Seen once list and says how to read the session logs. Out-of-date lines here and in `docs/plan-traceability.md` were removed or marked.
+- Subagents (`.claude/agents/`): `reviewer` reviews a branch or commit with `docs/REVIEW.md` on Haiku, and a hook (`.claude/hooks/reviewer-read-only.mjs`) limits its shell to commands that read; `ui-check` checks the running app against the brand skill and the spec on Sonnet. Both were tried once. On the dashboard and pipeline, ui-check found nothing broken, and noted that "USD" wraps onto its own line in the dashboard tiles at 1280 px and that the follow-up done checkboxes are faint. The reviewer's one Important finding on "Deploy: harness improved" was wrong, so check its findings before acting on them.
+- Multi-user, phase 1 (`docs/changes/multi-user/`): every unit test was made faster; the app needs sign-in (Supabase, or made-up teammates locally); records and timeline entries show who added and last changed them; the Supabase database has its tables and sample data, with row-level security on every table, checked by hand. The theme switch and "Sign out" are in the initials menu at the top right.
+- Fixes from ui-check after it: table rows keep their edit and delete buttons on screen at 1280 px, the dashboard date and follow-up circles match the rest of the app, tile amounts stay on one line, and a missing record offers the way back to its list.
+- Multi-user, phase 2: a search box in the top bar finds organizations, contacts and deals by part of their name and opens the one chosen, by click or keyboard.
+- Multi-user, phase 3: the initials menu shows your name and email, the Light, Dark or System theme and "Sign out".
+- Harness improvement during multi-user (`docs/IMPROVE.md`): `AGENTS.md` now says to get waiting work committed before editing, to say which phases are left, and how to clear a leftover backend. `docs/REVIEW.md` asks the reviewer to back up claimed crashes and name what it read. `npm run test:e2e:update` rewrites every reference image, including the menu and search ones, and an ordinary test run no longer rewrites `docs/screenshots/`. The reviewer runs on Haiku, and on this change its one Important finding was wrong and its passes were thin, so a larger model is worth trying.
 
 ## Decisions made while planning
 
@@ -50,14 +58,16 @@ The one raw SQL line for the foreign-key setting is approved, the four spec deci
 ## Known limits
 
 - ESLint is on version 9, which is no longer supported, until `eslint-plugin-jsx-a11y` supports version 10.
-- Node here is 22.14, and the stack asks for 24 or later. The frontend tests use jsdom 27 for that reason.
+- Node here is 22.14, and the stack asks for 24 or later. The frontend tests use jsdom 26, which was made to speed them up and brings a high-severity advisory in parse5, used by tests only.
+- Some backend tests take over a second during a full `npm run check`, though not when run on their own. The multi-user plan asks for under a second.
+- Nothing in `npm test` runs Postgres.
+- Supabase reports that leaked password protection is off.
+- On the Pipeline, a drag started instantly after a drop is ignored. Seen in a scripted test only.
 - Only Windows has been tested.
 - White text on Cerulean (3.96:1) and Raspberry (3.62:1), and Cerulean and Raspberry small text on white, are under 4.5:1. The product owner decided to keep the brand colors as they are.
 - Some end-to-end tests failed now and then in earlier full runs. Two causes were found and fixed (a drag loop on the Pipeline and a request for a just-deleted record).
 - The reference images are light mode only, so a later change to dark mode's look would not fail a test.
-- `npm run test:e2e:update` only rewrites images that differ by more than the test's tolerance, so a very small change can leave an old image in place.
 - The reference images in `e2e/baseline/` were taken on Windows with Chrome. Other systems will probably need their own.
-- The backend has no login. It listens on 127.0.0.1 only and refuses other Host names, so it is meant for one person on their own computer.
 
 ## Ideas for later
 
@@ -66,7 +76,6 @@ Not planned or approved. Each would need a spec entry and a plan first.
 - Quick-add for activities: a "Log activity" button on the Dashboard that lets you pick the contact or deal.
 - A Lost reason: one short field when a deal is lost, so the Dashboard can show why deals are lost.
 - Filters on the Deals list by stage and by late, as Contacts has by status; filter the Pipeline board by organization.
-- A "system" colour mode that follows the device's setting.
 - Dashboard: pick the period (this quarter, last 12 months) instead of the fixed 6 months.
 - Dashboard: win rate and average deal size next to Won this month.
 - Dashboard: click-through from the funnel rows, the Late count and the overdue tile to the matching filtered list.
@@ -74,4 +83,4 @@ Not planned or approved. Each would need a spec entry and a plan first.
 - Pipeline: a forecast by close month, using expected revenue, as a second view.
 - Tests: speed up the end-to-end suite with a faster database reset or a shared seed snapshot.
 
-Next: review the dark mode review fixes, then merge `dark-mode` into `main`.
+Next: finish multi-user phase 4: the built app and `render.yaml` are written, and the Render service is not yet created.

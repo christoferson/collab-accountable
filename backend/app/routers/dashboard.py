@@ -14,6 +14,7 @@ def _items(rows: list[dict]) -> list[ActivityListItem]:
             **ActivityOut.model_validate(row["activity"]).model_dump(),
             contact_name=row["contact_name"],
             deal_name=row["deal_name"],
+            added_by=row["added_by"],
             overdue=row["overdue"],
         )
         for row in rows

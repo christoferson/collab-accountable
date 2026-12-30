@@ -16,6 +16,8 @@ def _entity(row: Row) -> Organization:
         industry=row.industry,
         notes=row.notes,
         created_at=from_db(row.created_at),
+        created_by_id=row.created_by_id,
+        updated_by_id=row.updated_by_id,
     )
 
 
@@ -47,6 +49,8 @@ class OrganizationRepository:
             "industry": organization.industry,
             "notes": organization.notes,
             "created_at": to_db(organization.created_at),
+            "created_by_id": organization.created_by_id,
+            "updated_by_id": organization.updated_by_id,
         }
         new_id = self.conn.execute(insert(organizations).values(**values).returning(organizations.c.id)).scalar_one()
         return replace(organization, id=new_id)
@@ -60,6 +64,7 @@ class OrganizationRepository:
                 website=organization.website,
                 industry=organization.industry,
                 notes=organization.notes,
+                updated_by_id=organization.updated_by_id,
             )
         )
 

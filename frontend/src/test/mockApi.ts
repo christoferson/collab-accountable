@@ -2,8 +2,18 @@ import { vi } from 'vitest';
 
 type Handler = (body: unknown, url: string) => { status?: number; body?: unknown } | unknown;
 
-/** Replaces fetch with fixed answers, keyed by "METHOD /path". Returns the calls made, so a test can check them. */
+/** What the sign-in gate asks for before it shows a screen, answered for someone already signed in. */
+const signedIn: Record<string, unknown> = {
+  'GET /config': { supabase_url: '', supabase_publishable_key: '', test_sign_in: true },
+  'GET /me': { name: 'Dana Lee', email: 'dana@example.com', initials: 'DL' },
+};
+
+/**
+ * Replaces fetch with fixed answers, keyed by "METHOD /path". Returns the calls made, so a test can check them.
+ * The sign-in gate's own requests are answered without being listed, and left out of the calls.
+ */
 export function mockApi(handlers: Record<string, Handler | unknown>) {
+  localStorage.setItem('accountable-test-token', 'a-token');
   const calls: { method: string; path: string; body: unknown }[] = [];
   vi.stubGlobal(
     'fetch',
@@ -11,8 +21,11 @@ export function mockApi(handlers: Record<string, Handler | unknown>) {
       const method = init?.method ?? 'GET';
       const path = url.replace(/^\/api/, '');
       const body = init?.body ? JSON.parse(init.body as string) : undefined;
+      const key = `${method} ${path}`;
+      if (handlers[key] === undefined && signedIn[key] !== undefined)
+        return { status: 200, ok: true, json: async () => signedIn[key] };
       calls.push({ method, path, body });
-      const handler = handlers[`${method} ${path}`];
+      const handler = handlers[key];
       if (handler === undefined)
         return { status: 404, ok: false, json: async () => ({ message: `No mock for ${method} ${path}` }) };
       const result = typeof handler === 'function' ? (handler as Handler)(body, path) : handler;

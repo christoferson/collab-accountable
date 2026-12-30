@@ -26,6 +26,11 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
+    // More workers than physical cores makes each test much slower, and the development computer has two.
+    maxWorkers: 2,
+    // Every unit test should run in under this. Slower ones are marked in the output rather than failed, so a busy
+    // machine doesn't fail the run.
+    slowTestThreshold: 1000,
     coverage: {
       include: ['src/**/*.{ts,tsx}'],
       // The tests themselves, their helpers and the generated API types.

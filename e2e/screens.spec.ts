@@ -1,9 +1,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures';
 
-// Every screen at the two widths the spec names. Screenshots go to docs/screenshots for the sign-off, and the 1440 px
-// ones are compared with the reference images in e2e/baseline (update them with `npm run test:e2e:update`).
+// Every screen at the two widths the spec names. The 1440 px ones are compared with the reference images in
+// e2e/baseline. `npm run test:e2e:update` replaces those, and the screenshots in docs/screenshots for the sign-off.
 const SCREENS = [
   { name: 'dashboard', path: '/', heading: 'Dashboard' },
   { name: 'organizations', path: '/organizations', heading: 'Organizations' },
@@ -16,6 +17,13 @@ const SCREENS = [
 ];
 const WIDTHS = [1280, 1440];
 const shots = path.resolve(import.meta.dirname, '..', 'docs', 'screenshots');
+
+/** Written only when the images are being updated, so that an ordinary test run changes no file in the repository. */
+async function saveScreenshot(page: Page, name: string) {
+  if (test.info().config.updateSnapshots !== 'all') return;
+  fs.mkdirSync(shots, { recursive: true });
+  await page.screenshot({ path: path.join(shots, `${name}.png`), fullPage: true });
+}
 
 for (const width of WIDTHS) {
   for (const screen of SCREENS) {
@@ -33,14 +41,26 @@ for (const width of WIDTHS) {
       expect(overflow).toBeLessThanOrEqual(0);
 
       if (width === 1440) {
-        fs.mkdirSync(shots, { recursive: true });
-        await page.screenshot({ path: path.join(shots, `${screen.name}.png`), fullPage: true });
+        await saveScreenshot(page, screen.name);
         // The reference image in e2e/baseline. A change to how a screen looks fails here until the image is updated on purpose.
         await expect(page).toHaveScreenshot(`${screen.name}.png`, { fullPage: true });
       }
     });
   }
 }
+
+test.describe('signed out', () => {
+  test.use({ signedInAs: null });
+
+  test('the sign-in screen looks as agreed', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+
+    await saveScreenshot(page, 'sign-in');
+    await expect(page).toHaveScreenshot('sign-in.png', { fullPage: true });
+  });
+});
 
 test('the app makes no request to the internet, so it works with the network off', async ({ page }) => {
   const outside: string[] = [];

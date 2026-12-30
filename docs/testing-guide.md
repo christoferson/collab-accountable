@@ -9,6 +9,8 @@ The steps for phases not yet built come from `docs/changes/mvp/plan.md` and may 
 - Node.js 22.12 or later, uv and Google Chrome are installed.
 - Run commands from the repo root.
 - `npm run dev` starts the app. Open http://127.0.0.1:5173. Ctrl+C stops it.
+- Sign in as `dana@example.com` with any password. The API page at http://127.0.0.1:8000/docs also needs a token now.
+- The dark mode switch and the API steps below describe the MVP as it was built. Today the theme is in the menu under your initials.
 - `npm run seed` puts the sample data back (8 organizations, 20 contacts, 31 deals). Run it first if you've been adding and deleting records.
 - `npm test` runs every automated test. It must finish with no failures.
 
@@ -142,7 +144,7 @@ Manual (start the app with `npm run dev`, open the Dashboard):
 
 ## Phase 8. Polish and sign-off (built)
 
-Automated: `npm test`. All four layers must pass. `e2e/screens.spec.ts` opens every screen at 1280 and 1440 px and checks that nothing sticks out sideways, saves a screenshot of each to `docs/screenshots/`, checks that the app asks nothing from the internet, and checks the not-found page and a backend error with retry.
+Automated: `npm test`. All four layers must pass. `e2e/screens.spec.ts` opens every screen at 1280 and 1440 px and checks that nothing sticks out sideways, saves a screenshot of each to `docs/screenshots/` when run by `npm run test:e2e:update`, checks that the app asks nothing from the internet, and checks the not-found page and a backend error with retry.
 
 Manual:
 1. Visit every screen at 1280 and 1440 px wide. Nothing overlaps or is cut off. The screenshots in `docs/screenshots/` show each screen at 1440.
@@ -151,3 +153,20 @@ Manual:
 4. Compare every screen with mockup 1 and the brand.
 5. Try the empty states (delete all deals) and an error state (stop the backend). Run `npm run seed` to restore the sample data.
 6. Type a made-up address such as `/nowhere`. It says "Page not found" and the sidebar still works.
+
+## Sign-in, search and the user menu (built)
+
+Automated: `npm test`. The backend tests cover the token checks, who added and changed each record, the seed confirmation and serving the built app. The end-to-end tests run against the built app and cover signing in and out, search, the three themes and the reference images.
+
+Manual, locally (`npm run dev`):
+1. Open http://127.0.0.1:5173/deals/1. The sign-in screen shows. Sign in as `dana@example.com` and you land on that deal.
+2. The deal's details end with "Added by" and "Last changed by".
+3. Type part of a name in the search box. Matches show under Organizations, Contacts and Deals. Choose one with the arrow keys and Enter, or click it. Escape closes the list.
+4. Click your initials. Your name and email show. Choose Dark, then System, and change your computer's theme: the app follows. Reload: the choice is kept.
+5. Sign out. The sign-in screen shows, in the theme you chose.
+
+Manual, as deployed (`npm run build`, then `npm start`, with `.env` filled in; then the same at the `onrender.com` address):
+1. Open http://127.0.0.1:8000 and sign in with your own Supabase email and password.
+2. Add a deal and move it on the Pipeline. Your name shows as who added it.
+3. Search, change the theme and sign out.
+4. Open http://127.0.0.1:8000/docs. It shows the app, not the API page.

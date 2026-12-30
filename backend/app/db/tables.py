@@ -11,6 +11,7 @@ from sqlalchemy import (
     String,
     Table,
     Text,
+    UniqueConstraint,
     and_,
     column,
     or_,
@@ -35,6 +36,25 @@ def _one_of(name: str, values: list[str]) -> CheckConstraint:
     return CheckConstraint(column(name).in_(values), name=f"{name}_allowed")
 
 
+def _authors(table: str) -> tuple:
+    """Who added a row and who last changed it. Empty only for rows made before people signed in."""
+    names = ("created_by_id", "updated_by_id")
+    return tuple(Column(name, ForeignKey("users.id")) for name in names) + tuple(
+        Index(f"ix_{table}_{name}", name) for name in names
+    )
+
+
+# Everyone who has signed in, and one row with no auth_id that the sample data is added by.
+users = Table(
+    "users",
+    metadata,
+    Column("id", Integer, primary_key=True),
+    Column("auth_id", String(64)),
+    Column("email", String(254), nullable=False),
+    Column("name", String(200)),
+    UniqueConstraint("auth_id"),
+)
+
 # Times are stored in UTC without a zone. Dates are plain calendar dates.
 organizations = Table(
     "organizations",
@@ -45,6 +65,7 @@ organizations = Table(
     Column("industry", String(100)),
     Column("notes", Text),
     Column("created_at", DateTime, nullable=False),
+    *_authors("organizations"),
 )
 
 contacts = Table(
@@ -60,6 +81,7 @@ contacts = Table(
     Column("created_at", DateTime, nullable=False),
     _one_of("status", [s.value for s in ContactStatus]),
     Index("ix_contacts_organization_id", "organization_id"),
+    *_authors("contacts"),
 )
 
 deals = Table(
@@ -82,6 +104,7 @@ deals = Table(
     Index("ix_deals_organization_id", "organization_id"),
     Index("ix_deals_contact_id", "contact_id"),
     Index("ix_deals_stage_position", "stage", "position"),
+    *_authors("deals"),
 )
 
 activities = Table(
@@ -106,4 +129,5 @@ activities = Table(
     Index("ix_activities_contact_id", "contact_id"),
     Index("ix_activities_deal_id", "deal_id"),
     Index("ix_activities_follow_up_date_done", "follow_up_date", "done"),
+    *_authors("activities"),
 )

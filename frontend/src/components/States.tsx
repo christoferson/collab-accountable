@@ -23,15 +23,23 @@ export function EmptyState({ message, action }: { message: string; action?: Reac
   );
 }
 
-/** Says what went wrong and offers a retry. */
-export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
+/** Says what went wrong and offers a way on: a retry, or whatever `retryLabel` says. */
+export function ErrorState({
+  message,
+  onRetry,
+  retryLabel = 'Try again',
+}: {
+  message: string;
+  onRetry?: () => void;
+  retryLabel?: string;
+}) {
   return (
     <div className={box} role="alert">
       <TriangleAlert className="size-7 text-danger-text" aria-hidden />
       <p className="font-semibold text-danger-text">{message}</p>
       {onRetry && (
         <button type="button" onClick={onRetry} className={buttonClass('secondary')}>
-          Try again
+          {retryLabel}
         </button>
       )}
     </div>

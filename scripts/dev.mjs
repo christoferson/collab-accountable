@@ -137,14 +137,21 @@ for (const [name, port, variable] of [
 process.on('SIGINT', () => shutdown(0));
 process.on('SIGTERM', () => shutdown(0));
 
-start('backend', 'uv', ['run', 'python', '-m', 'backend.app'], { ACCOUNTABLE_PORT: String(backendPort) });
+// Development never touches Supabase: it has its own database and made-up teammates, whatever the environment says.
+start('backend', 'uv', ['run', 'python', '-m', 'backend.app'], {
+  ACCOUNTABLE_PORT: String(backendPort),
+  ACCOUNTABLE_HOST: '127.0.0.1',
+  ACCOUNTABLE_TEST_SIGN_IN: '1',
+  DATABASE_URL: `sqlite:///${path.join(root, 'data', 'accountable.db').replaceAll('\\', '/')}`,
+});
 start('frontend', 'npm', ['run', 'dev', '--workspace', 'frontend'], {
   FRONTEND_PORT: String(frontendPort),
   BACKEND_URL: `http://127.0.0.1:${backendPort}`,
 });
 
 if (await waitUntilReady()) {
-  console.log(`\nAccountable is running at ${address}\nPress Ctrl+C to stop.\n`);
+  console.log(`\nAccountable is running at ${address}`);
+  console.log('Sign in as dana@example.com or sam@example.com, with any password.\nPress Ctrl+C to stop.\n');
 } else if (!shuttingDown) {
   console.error('\nAccountable did not start within 90 seconds. See the messages above.');
   shutdown(1);

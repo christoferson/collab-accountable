@@ -40,6 +40,26 @@ export interface paths {
         patch: operations["update_activity_api_activities__activity_id__patch"];
         trace?: never;
     };
+    "/api/config": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Config
+         * @description What the browser needs before anyone has signed in. Nothing here is secret.
+         */
+        get: operations["read_config_api_config_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/contacts": {
         parameters: {
             query?: never;
@@ -199,6 +219,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Me */
+        get: operations["read_me_api_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/organizations": {
         parameters: {
             query?: never;
@@ -276,6 +313,8 @@ export interface components {
          * @description An activity with the names of what it belongs to, so a timeline or list needs no second request.
          */
         ActivityListItem: {
+            /** Added By */
+            added_by: string;
             /** Contact Id */
             contact_id: number | null;
             /** Contact Name */
@@ -315,6 +354,15 @@ export interface components {
             occurred_at?: string | null;
             type?: components["schemas"]["LoggedType"] | null;
         };
+        /** BrowserConfig */
+        BrowserConfig: {
+            /** Supabase Publishable Key */
+            supabase_publishable_key: string;
+            /** Supabase Url */
+            supabase_url: string;
+            /** Test Sign In */
+            test_sign_in: boolean;
+        };
         /** ContactCreate */
         ContactCreate: {
             /** Email */
@@ -338,6 +386,10 @@ export interface components {
         };
         /** ContactDetail */
         ContactDetail: {
+            /** Added By */
+            added_by: string;
+            /** Changed By */
+            changed_by: string;
             /** Created At */
             created_at: string;
             /** Deals */
@@ -471,6 +523,10 @@ export interface components {
         };
         /** DealDetail */
         DealDetail: {
+            /** Added By */
+            added_by: string;
+            /** Changed By */
+            changed_by: string;
             /**
              * Close Date
              * Format: date
@@ -622,6 +678,15 @@ export interface components {
          * @enum {string}
          */
         LoggedType: "note" | "call" | "email";
+        /** Me */
+        Me: {
+            /** Email */
+            email: string;
+            /** Initials */
+            initials: string;
+            /** Name */
+            name: string;
+        };
         /** MonthWon */
         MonthWon: {
             /** Deals Won */
@@ -653,6 +718,10 @@ export interface components {
         };
         /** OrganizationDetail */
         OrganizationDetail: {
+            /** Added By */
+            added_by: string;
+            /** Changed By */
+            changed_by: string;
             /** Contacts */
             contacts: components["schemas"]["ContactSummary"][];
             /** Created At */
@@ -888,6 +957,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_config_api_config_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BrowserConfig"];
                 };
             };
         };
@@ -1321,6 +1410,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    read_me_api_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Me"];
                 };
             };
         };

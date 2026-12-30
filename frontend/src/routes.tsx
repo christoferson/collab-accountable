@@ -1,6 +1,7 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { ComingSoon } from './components/ComingSoon';
 import { Shell } from './components/Shell';
+import { AuthGate } from './features/auth/AuthGate';
 import { ContactDetailPage } from './features/contacts/ContactDetailPage';
 import { ContactsPage } from './features/contacts/ContactsPage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
@@ -13,7 +14,12 @@ import { PipelinePage } from './features/pipeline/PipelinePage';
 /** The eight screens from the spec. */
 export const routes = [
   {
-    element: <Shell />,
+    // Signed out, every address shows the sign-in screen, and signing in leaves the address as it was.
+    element: (
+      <AuthGate>
+        <Shell />
+      </AuthGate>
+    ),
     children: [
       { path: '/', element: <DashboardPage /> },
       { path: '/organizations', element: <OrganizationsPage /> },

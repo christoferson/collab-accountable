@@ -44,7 +44,7 @@ function Row({ item }: { item: FollowUp }) {
     <li className="grid grid-cols-[24px_1fr_auto] items-center gap-3 py-3">
       <input
         type="checkbox"
-        className="size-[22px] cursor-pointer appearance-none rounded-full bg-page checked:bg-sea-green"
+        className="size-[22px] cursor-pointer appearance-none rounded-full border-2 border-ink-2 bg-page checked:bg-sea-green"
         checked={item.done}
         disabled={edit.isPending}
         onChange={(event) => edit.mutate({ done: event.target.checked })}

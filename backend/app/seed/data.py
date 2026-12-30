@@ -6,10 +6,11 @@ from typing import Any
 
 from sqlalchemy.engine import Connection
 
-from backend.app.domain.entities import Activity, ActivityType, ContactStatus, Deal
+from backend.app.domain.entities import Activity, ActivityType, ContactStatus, Deal, User
 from backend.app.domain.stages import Stage, stage_name
 from backend.app.repositories.activities import ActivityRepository
 from backend.app.repositories.reset import delete_all_data
+from backend.app.repositories.users import UserRepository
 from backend.app.services import activities as activity_service
 from backend.app.services import contacts as contact_service
 from backend.app.services import deals as deal_service
@@ -162,13 +163,23 @@ def _in_month(today: date, months_back: int, day: int) -> date:
     return min(chosen, today)
 
 
+SAMPLE_AUTHOR = "Sample data"
+
+
+def _sample_author_id(conn: Connection) -> int:
+    repo = UserRepository(conn)
+    author = repo.find_without_sign_in(SAMPLE_AUTHOR) or repo.add(User(email="", name=SAMPLE_AUTHOR))
+    return author.saved_id
+
+
 def seed_database(conn: Connection, today: date) -> None:
     """Replaces everything with the sample data, through the services so every rule is applied."""
     delete_all_data(conn)
+    author_id = _sample_author_id(conn)
 
     organization_ids = [
         organization_service.create_organization(
-            conn, {"name": name, "website": website, "industry": industry, "notes": notes}
+            conn, {"name": name, "website": website, "industry": industry, "notes": notes}, author_id
         ).saved_id
         for name, website, industry, notes in ORGANIZATIONS
     ]
@@ -188,6 +199,7 @@ def seed_database(conn: Connection, today: date) -> None:
                 "phone": f"555-01{len(contact_ids_by_organization.get(organization_number, [])) + organization_number * 10:02d}",
                 "job_title": job_title,
             },
+            author_id,
         )
         contact_ids_by_organization.setdefault(organization_number, []).append(contact.saved_id)
 
@@ -216,7 +228,7 @@ def seed_database(conn: Connection, today: date) -> None:
             "probability": probability,
             "close_date": close_date,
         }
-        deals_by_name[name] = deal_service.create_deal(conn, data)
+        deals_by_name[name] = deal_service.create_deal(conn, data, author_id)
 
     # New deals go to the top of their column, so each column is added from the bottom up.
     for stage, rows in OPEN_DEALS.items():
@@ -227,14 +239,14 @@ def seed_database(conn: Connection, today: date) -> None:
     for organization_number, which, name, value, months_back, day in reversed(LOST_DEALS):
         add(Stage.LOST, organization_number, which, name, value, None, _in_month(today, months_back, day))
 
-    _add_activities(conn, today, deals_by_name, contact_id)
+    _add_activities(conn, today, deals_by_name, contact_id, author_id)
 
 
 def _at(day: date) -> datetime:
     return datetime.combine(day, time(9, 30), tzinfo=UTC)
 
 
-def _add_activities(conn: Connection, today: date, deals_by_name: dict[str, Deal], contact_id) -> None:
+def _add_activities(conn: Connection, today: date, deals_by_name: dict[str, Deal], contact_id, author_id: int) -> None:
     repo = ActivityRepository(conn)
 
     # One stage-change entry per deal that is past New. Closed deals moved on their close date.
@@ -254,6 +266,8 @@ def _add_activities(conn: Connection, today: date, deals_by_name: dict[str, Deal
                 deal_id=deal.id,
                 description=f"Moved from {stage_name(old)} to {stage_name(deal.stage)}",
                 occurred_at=_at(moved_on),
+                created_by_id=author_id,
+                updated_by_id=author_id,
             )
         )
 
@@ -269,6 +283,6 @@ def _add_activities(conn: Connection, today: date, deals_by_name: dict[str, Deal
                 data["contact_id"] = contact_id(organization_number, which)
             case "deal", str(deal_name):
                 data["deal_id"] = deals_by_name[deal_name].saved_id
-        activity = activity_service.log_activity(conn, data)
+        activity = activity_service.log_activity(conn, data, author_id)
         if done:
-            activity_service.update_activity(conn, activity.saved_id, {"done": True})
+            activity_service.update_activity(conn, activity.saved_id, {"done": True}, author_id)

@@ -149,16 +149,15 @@ def test_a_failed_request_changes_nothing(client: TestClient, organization: dict
 
 
 def test_changes_survive_a_restart(database_url: str, monkeypatch) -> None:
-    from fastapi.testclient import TestClient
 
-    from backend.app.main import create_app
+    from backend.tests.signin import app_client
 
     monkeypatch.setenv("ACCOUNTABLE_SEED", "0")
-    with TestClient(create_app(database_url), base_url="http://127.0.0.1") as first:
+    with app_client(database_url) as first:
         org = first.post("/api/organizations", json={"name": "Kept"}).json()
         first.post("/api/deals", json=deal_body(org["id"], name="Kept deal"))
 
-    with TestClient(create_app(database_url), base_url="http://127.0.0.1") as second:
+    with app_client(database_url) as second:
         assert [d["name"] for d in second.get("/api/deals").json()] == ["Kept deal"]
         assert [o["name"] for o in second.get("/api/organizations").json()] == ["Kept"]
 

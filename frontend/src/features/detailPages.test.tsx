@@ -1,5 +1,4 @@
 import { screen, waitFor, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockApi } from '../test/mockApi';
 import {
@@ -11,6 +10,7 @@ import {
   organizationDetail,
   organizationRow,
 } from '../test/recordFixtures';
+import { user } from '../test/user';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -28,7 +28,8 @@ describe.each(pages)('$kind page', ({ kind, api, list, record, name }) => {
     const router = openApp(api);
     await screen.findByText(`That ${kind} does not exist. It may have been deleted.`);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+    await user().click(screen.getByRole('button', { name: `Back to ${kind}s` }));
 
     await waitFor(() => expect(router.state.location.pathname).toBe(list));
   });
@@ -43,7 +44,7 @@ describe.each(pages)('$kind page', ({ kind, api, list, record, name }) => {
     openApp(api);
     await screen.findByText(`Could not load the ${kind}.`);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await user().click(screen.getByRole('button', { name: 'Try again' }));
 
     expect(await screen.findByRole('heading', { level: 1, name })).toBeInTheDocument();
   });
@@ -58,11 +59,11 @@ describe.each(pages)('$kind page', ({ kind, api, list, record, name }) => {
       'GET /activities?deal_id=9': [],
     });
     const router = openApp(api);
-    await userEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+    await user().click(await screen.findByRole('button', { name: 'Delete' }));
     const confirm = screen.getByRole('button', { name: `Delete ${kind}` });
     await waitFor(() => expect(confirm).toBeEnabled());
 
-    await userEvent.click(confirm);
+    await user().click(confirm);
 
     await waitFor(() => expect(router.state.location.pathname).toBe(list));
     const deletedAt = calls.findIndex((call) => call.method === 'DELETE');
@@ -77,9 +78,9 @@ describe.each(pages)('$kind page', ({ kind, api, list, record, name }) => {
       'GET /activities?deal_id=9': [],
     });
     openApp(api);
-    await userEvent.click(await screen.findByRole('button', { name: 'Delete' }));
+    await user().click(await screen.findByRole('button', { name: 'Delete' }));
 
-    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await user().click(screen.getByRole('button', { name: 'Cancel' }));
 
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByRole('heading', { level: 1, name })).toBeInTheDocument();
@@ -94,10 +95,10 @@ describe('editing from a detail page', () => {
       'PATCH /organizations/1': organizationRow(1, 'Acme Ltd'),
     });
     openApp('/organizations/1');
-    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
-    await userEvent.type(screen.getByLabelText('Name'), ' Ltd');
+    await user().click(await screen.findByRole('button', { name: 'Edit' }));
+    await user().type(screen.getByLabelText('Name'), ' Ltd');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await user().click(screen.getByRole('button', { name: 'Save changes' }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(calls.find((call) => call.method === 'PATCH')?.body).toMatchObject({
@@ -115,11 +116,11 @@ describe('editing from a detail page', () => {
     });
     openApp('/contacts/5');
     await screen.findByText('555 0100');
-    await userEvent.click(screen.getByRole('button', { name: 'Edit' }));
+    await user().click(screen.getByRole('button', { name: 'Edit' }));
     await screen.findByRole('option', { name: 'Acme' });
-    await userEvent.selectOptions(screen.getByLabelText('Status'), 'customer');
+    await user().selectOptions(screen.getByLabelText('Status'), 'customer');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await user().click(screen.getByRole('button', { name: 'Save changes' }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(calls.find((call) => call.method === 'PATCH')?.body).toMatchObject({
@@ -138,12 +139,12 @@ describe('editing from a detail page', () => {
       'PATCH /deals/9': dealRow(9, 'Bigger deal'),
     });
     openApp('/deals/9');
-    await userEvent.click(await screen.findByRole('button', { name: 'Edit' }));
+    await user().click(await screen.findByRole('button', { name: 'Edit' }));
     await screen.findByRole('option', { name: 'Acme' });
-    await userEvent.clear(screen.getByLabelText('Name'));
-    await userEvent.type(screen.getByLabelText('Name'), 'Bigger deal');
+    await user().clear(screen.getByLabelText('Name'));
+    await user().type(screen.getByLabelText('Name'), 'Bigger deal');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await user().click(screen.getByRole('button', { name: 'Save changes' }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(calls.find((call) => call.method === 'PATCH')?.body).toMatchObject({ name: 'Bigger deal' });
@@ -186,5 +187,21 @@ describe('related records on a detail page', () => {
     openApp('/contacts/5');
 
     expect(await screen.findByText('Not the main contact on any deal yet.')).toBeInTheDocument();
+  });
+});
+
+describe.each([
+  { kind: 'organization', path: '/organizations/1', record: organizationDetail() },
+  { kind: 'contact', path: '/contacts/5', record: contactDetail() },
+  { kind: 'deal', path: '/deals/9', record: dealDetail() },
+])('the $kind page', ({ path, record }) => {
+  it('ends its details with who added it and who last changed it', async () => {
+    mockApi({ [`GET ${path}`]: record });
+    openApp(path);
+
+    const addedBy = await screen.findByText('Added by');
+
+    expect(addedBy.nextElementSibling).toHaveTextContent('Dana Lee');
+    expect(screen.getByText('Last changed by').nextElementSibling).toHaveTextContent('sam@example.com');
   });
 });

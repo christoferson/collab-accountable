@@ -21,7 +21,7 @@ def test_unknown_route_is_404(client: TestClient) -> None:
 
 def test_server_listens_on_loopback_only() -> None:
     server = uvicorn.Server(
-        uvicorn.Config(create_app("sqlite://"), host=config.HOST, port=0, lifespan="off", log_level="error")
+        uvicorn.Config(create_app("sqlite://"), host=config.host(), port=0, lifespan="off", log_level="error")
     )
     thread = threading.Thread(target=server.run, daemon=True)
     thread.start()

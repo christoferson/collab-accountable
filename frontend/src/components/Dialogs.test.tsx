@@ -1,8 +1,8 @@
 import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { DeleteConfirm } from './DeleteConfirm';
 import { Field, inputClass, RecordDialog } from './RecordDialog';
+import { user } from '../test/user';
 
 describe('DeleteConfirm', () => {
   function setup(extra = {}) {
@@ -34,7 +34,7 @@ describe('DeleteConfirm', () => {
   it('deletes only when the named button is clicked', async () => {
     const { onConfirm } = setup();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Delete organization' }));
+    await user().click(screen.getByRole('button', { name: 'Delete organization' }));
 
     expect(onConfirm).toHaveBeenCalledTimes(1);
   });
@@ -42,7 +42,7 @@ describe('DeleteConfirm', () => {
   it('cancels without deleting', async () => {
     const { onConfirm, onOpenChange } = setup();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await user().click(screen.getByRole('button', { name: 'Cancel' }));
 
     expect(onConfirm).not.toHaveBeenCalled();
     expect(onOpenChange).toHaveBeenCalledWith(false);
@@ -51,7 +51,7 @@ describe('DeleteConfirm', () => {
   it('closes with the Escape key without deleting', async () => {
     const { onConfirm, onOpenChange } = setup();
 
-    await userEvent.keyboard('{Escape}');
+    await user().keyboard('{Escape}');
 
     expect(onConfirm).not.toHaveBeenCalled();
     expect(onOpenChange).toHaveBeenCalledWith(false);
@@ -92,7 +92,7 @@ describe('RecordDialog', () => {
     const { onSubmit } = setup();
 
     expect(screen.getByRole('dialog', { name: 'New organization' })).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await user().click(screen.getByRole('button', { name: 'Save' }));
 
     expect(onSubmit).toHaveBeenCalledTimes(1);
   });
@@ -119,7 +119,7 @@ describe('RecordDialog', () => {
       </RecordDialog>,
     );
 
-    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await user().click(screen.getByRole('button', { name: 'Cancel' }));
 
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });

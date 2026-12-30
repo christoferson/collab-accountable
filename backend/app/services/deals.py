@@ -38,13 +38,15 @@ def get_deal(conn: Connection, deal_id: int) -> tuple[Deal, Organization, Contac
     return deal, organization, contact
 
 
-def create_deal(conn: Connection, data: dict[str, Any]) -> Deal:
+def create_deal(conn: Connection, data: dict[str, Any], user_id: int) -> Deal:
     data = dict(data)
     if data.get("probability") is None:
         # A new deal starts at its stage's usual probability. The user can overwrite it.
         data["probability"] = usual_probability(data["stage"])
-    deal = Deal(**data, created_at=clock.now())
+    deal = Deal(**data, created_at=clock.now(), created_by_id=user_id, updated_by_id=user_id)
     check_deal_references(conn, deal)
+    # The new card goes to the top, which renumbers its column.
+    DealRepository(conn).lock_all()
     return DealRepository(conn).add_at_top(deal)
 
 

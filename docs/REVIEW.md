@@ -10,8 +10,8 @@ Make a separate pass over every change for each of these:
 
 - **Bugs:** the code does what it's meant to, including when something goes wrong. Check edge cases, error handling, concurrency, and callers of anything whose behavior changed.
 - **Security:** no secrets or personal data are exposed, including in logs and error messages, and nobody can do what they shouldn't. Check input validation, permission checks and new dependencies.
-- **Matches spec.md and plan.md:** the change does what those documents say, with nothing missing and nothing extra. If the documents are missing, unclear or contradict each other, report that instead of guessing.
-- **Undescribed code:** flag any code that does something spec.md doesn't describe, even if plan.md calls for it.
+- **Matches the spec and plan.md:** the change does what those documents say, with nothing missing and nothing extra. The spec is `docs/spec.md` and the area files in `docs/specs/`: read the summary and its index, then every area file the change touches. Check that each file the change affects was updated with it. If the documents are missing, unclear or contradict each other, report that instead of guessing.
+- **Undescribed code:** flag any code that does something the spec doesn't describe, even if plan.md calls for it.
 - **Standards:** check the changed code against `docs/STANDARDS.md`. A broken MUST rule is Important, and a broken SHOULD rule is a nit.
 - **Tests:** new or changed behavior is covered by tests that would fail if the behavior broke. No test was removed, skipped or weakened without a stated reason.
 
@@ -22,11 +22,11 @@ An Important finding must be fixed before the change merges. A finding is Import
 - breaks behavior that should work, or doesn't work as intended
 - leaks data, exposes a secret or allows unauthorized access
 - can lose or corrupt data, or can't be safely rolled back when it needs to be
-- omits something spec.md requires, or adds behavior that neither document calls for
+- omits something the spec requires, or adds behavior that neither document calls for
 - breaks a rule in AGENTS.md
 - leaves critical behavior untested, such as authentication, payments or data migration
 
-Each Important finding needs evidence: a specific input, sequence of events or rule that shows the problem. If you suspect a problem but can't show it, report it as a question.
+Each Important finding needs evidence: a specific input, sequence of events or rule that shows the problem. If you suspect a problem but can't show it, report it as a question. A claim that code will crash or a test will fail must explain why `npm run check` could still pass; if it can't, it is a question.
 
 ## Questions
 
@@ -51,13 +51,15 @@ For each finding, give:
 - **Impact:** what happens as a result, and when
 - **Suggested fix:** a direction, not a full rewrite
 
+Name the files you read for each part of the change (such as sign-in, database, screens, deployment). A part whose files you didn't read makes the verdict Incomplete.
+
 Report each root cause once and list every place it appears. If a pass finds nothing, say so. State anything you couldn't review or verify, such as tests you didn't run.
 
 ## Verdict
 
 - **Pass:** no Important findings and no open questions.
 - **Blocked:** at least one Important finding, or a question that hasn't been answered.
-- **Incomplete:** a pass couldn't be finished, for example because spec.md is missing or the diff is unreadable. This doesn't count as a pass.
+- **Incomplete:** a pass couldn't be finished, for example because the spec is missing or the diff is unreadable. This doesn't count as a pass.
 
 ## Re-review
 

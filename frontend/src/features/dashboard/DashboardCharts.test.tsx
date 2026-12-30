@@ -1,6 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { addDays, format } from 'date-fns';
 import type { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
@@ -12,6 +11,7 @@ import { DealsWonChart, RevenueChart } from './Charts';
 import { FollowUps } from './FollowUps';
 import { Funnel } from './Funnel';
 import { RecentActivity } from './RecentActivity';
+import { user } from '../../test/user';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -37,6 +37,7 @@ const entry = (id: number, extra = {}) => ({
   follow_up_date: null as string | null,
   done: false,
   overdue: false,
+  added_by: 'Dana Lee',
   ...extra,
 });
 
@@ -129,7 +130,7 @@ describe('follow-ups', () => {
     mockApi({ 'PATCH /activities/1': { status: 409, body: { message: 'Already removed.' } } });
     show(<FollowUps items={[entry(1)]} />);
 
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Mark done: Entry 1' }));
+    await user().click(screen.getByRole('checkbox', { name: 'Mark done: Entry 1' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Already removed.');
   });

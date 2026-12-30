@@ -1,11 +1,11 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createQueryClient } from '../api/queryClient';
 import { mockApi } from '../test/mockApi';
 import { Timeline } from './Timeline';
+import { user } from '../test/user';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -21,6 +21,7 @@ const entry = (id: number, extra = {}) => ({
   contact_name: 'Ada',
   deal_name: null,
   overdue: false,
+  added_by: 'Dana Lee',
   ...extra,
 });
 
@@ -52,6 +53,18 @@ describe('Timeline', () => {
     expect(items.map((item) => within(item).getByText(/Entry \d/).textContent)).toEqual(['Entry 2', 'Entry 1']);
     expect(within(items[0]).getByLabelText('Email')).toBeInTheDocument();
     expect(within(items[1]).getByLabelText('Note')).toBeInTheDocument();
+  });
+
+  it('says who added each entry', async () => {
+    mockApi({
+      'GET /activities?contact_id=1': [entry(2, { added_by: 'sam@example.com' }), entry(1)],
+    });
+    show();
+
+    const items = await screen.findAllByRole('listitem');
+
+    expect(items[0]).toHaveTextContent('Added by sam@example.com');
+    expect(items[1]).toHaveTextContent('Added by Dana Lee');
   });
 
   it('says so when nothing is logged, and when it cannot load', async () => {
@@ -93,7 +106,7 @@ describe('Timeline', () => {
     });
     show();
 
-    await userEvent.click(await screen.findByLabelText('Mark done: Entry 1'));
+    await user().click(await screen.findByLabelText('Mark done: Entry 1'));
 
     await waitFor(() => expect(calls.find((call) => call.method === 'PATCH')?.body).toEqual({ done: true }));
   });
@@ -125,17 +138,17 @@ describe('Timeline', () => {
       'POST /activities': { status: 201, body: entry(5) },
     });
     show();
-    await userEvent.click(await screen.findByRole('button', { name: 'Log activity' }));
+    await user().click(await screen.findByRole('button', { name: 'Log activity' }));
 
     const dialog = screen.getByRole('dialog', { name: 'Log activity' });
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Log activity' }));
+    await user().click(within(dialog).getByRole('button', { name: 'Log activity' }));
     expect(await screen.findByText('Enter a description.')).toBeInTheDocument();
     expect(calls.some((call) => call.method === 'POST')).toBe(false);
 
-    await userEvent.selectOptions(within(dialog).getByLabelText('Type'), 'email');
-    await userEvent.type(within(dialog).getByLabelText('Description'), 'Sent the quote');
-    await userEvent.type(within(dialog).getByLabelText('Follow up by (optional)'), '2099-02-03');
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Log activity' }));
+    await user().selectOptions(within(dialog).getByLabelText('Type'), 'email');
+    await user().type(within(dialog).getByLabelText('Description'), 'Sent the quote');
+    await user().type(within(dialog).getByLabelText('Follow up by (optional)'), '2099-02-03');
+    await user().click(within(dialog).getByRole('button', { name: 'Log activity' }));
 
     await waitFor(() => expect(calls.find((call) => call.method === 'POST')).toBeDefined());
     expect(calls.find((call) => call.method === 'POST')?.body).toMatchObject({
@@ -150,10 +163,10 @@ describe('Timeline', () => {
   it('logs on a deal with deal_id', async () => {
     const calls = mockApi({ 'GET /activities?deal_id=7': [], 'POST /activities': { status: 201, body: entry(5) } });
     show({ dealId: 7 });
-    await userEvent.click(await screen.findByRole('button', { name: 'Log activity' }));
+    await user().click(await screen.findByRole('button', { name: 'Log activity' }));
 
-    await userEvent.type(screen.getByLabelText('Description'), 'Called');
-    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Log activity' }));
+    await user().type(screen.getByLabelText('Description'), 'Called');
+    await user().click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Log activity' }));
 
     await waitFor(() =>
       expect(calls.find((call) => call.method === 'POST')?.body).toMatchObject({ deal_id: 7, type: 'call' }),
@@ -169,10 +182,10 @@ describe('Timeline', () => {
       },
     });
     show();
-    await userEvent.click(await screen.findByRole('button', { name: 'Log activity' }));
-    await userEvent.type(screen.getByLabelText('Description'), 'x');
+    await user().click(await screen.findByRole('button', { name: 'Log activity' }));
+    await user().type(screen.getByLabelText('Description'), 'x');
 
-    await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Log activity' }));
+    await user().click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Log activity' }));
 
     expect(await screen.findByText("The follow-up can't be before the activity.")).toBeInTheDocument();
   });
@@ -185,15 +198,15 @@ describe('Timeline', () => {
       'PATCH /activities/1': entry(1),
     });
     show();
-    await userEvent.click(await screen.findByRole('button', { name: 'Edit note: Old text' }));
+    await user().click(await screen.findByRole('button', { name: 'Edit note: Old text' }));
 
     const dialog = screen.getByRole('dialog', { name: 'Edit activity' });
     expect(within(dialog).getByLabelText('Description')).toHaveValue('Old text');
     expect(within(dialog).getByLabelText('Type')).toHaveValue('note');
     expect(within(dialog).getByLabelText('Follow up by (optional)')).toHaveValue('2099-01-01');
-    await userEvent.clear(within(dialog).getByLabelText('Description'));
-    await userEvent.type(within(dialog).getByLabelText('Description'), 'New text');
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Save changes' }));
+    await user().clear(within(dialog).getByLabelText('Description'));
+    await user().type(within(dialog).getByLabelText('Description'), 'New text');
+    await user().click(within(dialog).getByRole('button', { name: 'Save changes' }));
 
     await waitFor(() =>
       expect(calls.find((call) => call.method === 'PATCH')?.body).toMatchObject({
@@ -209,10 +222,10 @@ describe('Timeline', () => {
       'DELETE /activities/1': { status: 204 },
     });
     show();
-    await userEvent.click(await screen.findByRole('button', { name: 'Delete call: Remove me' }));
+    await user().click(await screen.findByRole('button', { name: 'Delete call: Remove me' }));
     expect(calls.some((call) => call.method === 'DELETE')).toBe(false);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Delete call' }));
+    await user().click(screen.getByRole('button', { name: 'Delete call' }));
 
     await waitFor(() =>
       expect(calls.some((call) => call.method === 'DELETE' && call.path === '/activities/1')).toBe(true),

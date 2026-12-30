@@ -1,8 +1,8 @@
 import { QueryClientProvider, useMutation, useQuery } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { createQueryClient } from './queryClient';
+import { user } from '../test/user';
 
 describe('query client', () => {
   it('refetches every query after any change finishes', async () => {
@@ -23,7 +23,7 @@ describe('query client', () => {
     );
     await waitFor(() => expect(fetchDashboard).toHaveBeenCalledTimes(1));
 
-    await userEvent.click(screen.getByRole('button', { name: 'Move' }));
+    await user().click(screen.getByRole('button', { name: 'Move' }));
 
     await waitFor(() => expect(fetchDeals).toHaveBeenCalledTimes(2));
     expect(fetchDashboard).toHaveBeenCalledTimes(2);
@@ -45,7 +45,7 @@ describe('query client', () => {
     );
     await waitFor(() => expect(fetchDeals).toHaveBeenCalledTimes(1));
 
-    await userEvent.click(screen.getByRole('button', { name: 'Move' }));
+    await user().click(screen.getByRole('button', { name: 'Move' }));
 
     await waitFor(() => expect(fetchDeals).toHaveBeenCalledTimes(2));
   });

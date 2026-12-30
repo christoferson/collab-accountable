@@ -1,0 +1,27 @@
+# The Render service (docs/specs/deployment.md). The three settings marked `sync: false` are typed into Render
+# when the service is created, and are never written here.
+services:
+  - type: web
+    name: accountable
+    runtime: python
+    plan: free
+    # Next to the Supabase database (eu-central-1). Render can't change a service's region once it exists.
+    region: frankfurt
+    buildCommand: uv sync --frozen && npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: '3.12.5'
+      - key: UV_VERSION
+        value: '0.8.0'
+      - key: NODE_VERSION
+        value: '24.24.0'
+      - key: ACCOUNTABLE_HOST
+        value: 0.0.0.0
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false

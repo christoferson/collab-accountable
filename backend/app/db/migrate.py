@@ -8,7 +8,7 @@ from alembic.script import ScriptDirectory
 from sqlalchemy import create_engine, func, inspect, select, text
 from sqlalchemy.engine import make_url
 
-from backend.app.db.engine import ensure_database_directory
+from backend.app.db.engine import ensure_database_directory, normalize_url
 
 MIGRATIONS_DIR = Path(__file__).resolve().parent / "migrations"
 
@@ -16,14 +16,14 @@ MIGRATIONS_DIR = Path(__file__).resolve().parent / "migrations"
 def alembic_config(url: str) -> Config:
     config = Config()
     config.set_main_option("script_location", str(MIGRATIONS_DIR))
-    config.set_main_option("sqlalchemy.url", url.replace("%", "%%"))
+    config.set_main_option("sqlalchemy.url", normalize_url(url).replace("%", "%%"))
     return config
 
 
 def is_new_database(url: str) -> bool:
     """A database is new until Alembic has recorded a migration in it."""
     ensure_database_directory(url)
-    engine = create_engine(url)
+    engine = create_engine(normalize_url(url))
     try:
         if not inspect(engine).has_table("alembic_version"):
             return True
@@ -46,7 +46,7 @@ def _sqlite_file(url: str) -> Path | None:
 
 def has_pending_migration(url: str) -> bool:
     """True when the database has been migrated before but is behind the newest migration. A new database is not."""
-    engine = create_engine(url)
+    engine = create_engine(normalize_url(url))
     try:
         with engine.connect() as conn:
             current = MigrationContext.configure(conn).get_current_revision()

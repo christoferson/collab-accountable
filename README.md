@@ -1,8 +1,6 @@
 # Accountable
 
-A sales CRM that runs on your own computer: a dashboard, organizations, contacts, deals and a drag-and-drop pipeline. It needs no internet connection once it is installed.
-
-The build is in phases. Phase 0 (the skeleton) is in place: the app starts, shows the brand page and talks to its backend. The real screens arrive in the later phases. `docs/STATUS.md` says what is done.
+A sales CRM for a team: a dashboard, organizations, contacts, deals and a drag-and-drop pipeline, behind a sign-in. `npm run dev` runs it on your own computer with its own database and made-up teammates, and needs no internet connection once it is installed. `npm start` and Render run it against Supabase. `docs/STATUS.md` says what is done.
 
 ## What you need
 
@@ -22,7 +20,7 @@ The first time, this installs the packages it needs (`npm install` and `uv sync`
 Accountable is running at http://127.0.0.1:5173
 ```
 
-Open that address in Chrome. Press Ctrl+C in the terminal to stop it.
+Open that address in Chrome and sign in as `dana@example.com` or `sam@example.com`, with any password. These are made-up teammates for development. Press Ctrl+C in the terminal to stop it.
 
 | Address | What it is |
 |---|---|
@@ -34,16 +32,29 @@ If a port is already in use, the command stops and names it. Choose other ports 
 
 Your data is kept in `data/accountable.db`. That file is not committed to git.
 
+## Run it against Supabase
+
+Put `DATABASE_URL`, `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` in a `.env` file in this folder (it is not committed), then:
+
+```
+npm run build
+npm start
+```
+
+Open `http://127.0.0.1:8000` and sign in as a person added in Supabase's dashboard. This reads and changes the Supabase database. `render.yaml` runs the same app on Render (`docs/specs/deployment.md`).
+
 ## Commands
 
 | Command | What it does |
 |---|---|
 | `npm run dev` | Starts the backend and the frontend together |
+| `npm run build`, `npm start` | Builds the app and runs it against Supabase |
+| `npm run check` | The formatting, lint, type and secret checks (needs [gitleaks](https://github.com/gitleaks/gitleaks)), then `npm test` |
 | `npm run seed` | Replaces all data with the sample data (8 organizations, 20 contacts, 31 deals). A brand-new database is filled with it automatically. |
 | `npm test` | Runs everything: the API types check, the backend tests (pytest), the frontend tests (Vitest) and the end-to-end tests (Playwright in Chrome). It fails if any test fails. |
 | `npm run test:backend` | Backend tests only |
 | `npm run test:frontend` | Frontend type check and tests only |
-| `npm run test:e2e` | End-to-end tests only. They start their own servers on ports 5273 and 8100 with their own database, so your data is never touched. |
+| `npm run test:e2e` | End-to-end tests only. They start their own servers on port 8100 with their own database, so your data is never touched. |
 | `npm run api:types` | Regenerates the frontend's API types from the backend. Run it after changing an API route or response. `npm test` fails if the types are out of date. |
 | `npm run db:revision -- "message"` | Writes a new database migration from the table definitions |
 
@@ -56,7 +67,7 @@ Your data is kept in `data/accountable.db`. That file is not committed to git.
 | `shared/` | Files both sides read, such as the pipeline stages |
 | `e2e/` | Playwright end-to-end tests |
 | `scripts/` | The scripts behind `npm run dev` and `npm run api:types` |
-| `docs/` | `spec.md` (the product as it stands), `changes/<branch name>/` (each change's `intent.md` and `plan.md`), `plan-traceability.md`, `testing-guide.md` (how to check each phase), `TECH_STACK.md`, `STATUS.md` (what is done) and `mockups/` |
+| `docs/` | `spec.md` and `specs/` (the product as it stands), `changes/<branch name>/` (each change's `intent.md` and `plan.md`), `plan-traceability.md`, `testing-guide.md` (how to check each phase), `TECH_STACK.md`, `STATUS.md` (what is done) and `mockups/` |
 
 ## How Accountable is built: the steps and their files
 

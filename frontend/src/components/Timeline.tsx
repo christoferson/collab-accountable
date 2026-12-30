@@ -5,6 +5,7 @@ import { ApiError } from '../api/client';
 import { useDeleteActivity, useEditActivity, useTimeline, type Activity, type TimelineOwner } from '../api/activities';
 import { formatDate, formatDateTime } from '../utils/dates';
 import { ActivityForm } from './ActivityForm';
+import { AddedBy } from './AddedBy';
 import { DeleteConfirm } from './DeleteConfirm';
 import { Panel } from './Panel';
 import { buttonClass, EmptyState, ErrorState, LoadingState } from './States';
@@ -40,6 +41,8 @@ function Entry({ activity, onEdit, onDelete }: { activity: Activity; onEdit: () 
         <p className="font-semibold break-words">{activity.description}</p>
         <p className="text-sm text-ink-2">
           <span className="font-mono">{formatDateTime(activity.occurred_at)}</span>
+          {' · '}
+          <AddedBy name={activity.added_by} />
           {activity.deal_name && activity.deal_id !== null && (
             <>
               {' · '}

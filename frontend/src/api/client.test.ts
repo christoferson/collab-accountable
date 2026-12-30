@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { api, ApiError } from './client';
+import { connectSession } from './session';
 
 function respond(status: number, body?: unknown) {
   vi.stubGlobal(
@@ -53,5 +54,49 @@ describe('api client', () => {
 
     expect(error.status).toBe(0);
     expect(error.message).toMatch(/could not reach the server/i);
+  });
+});
+
+describe('api client and the signed-in person', () => {
+  afterEach(() =>
+    connectSession(
+      async () => null,
+      () => {},
+    ),
+  );
+
+  const sentHeaders = () => vi.mocked(fetch).mock.calls[0][1]?.headers;
+
+  it('sends the token with each request', async () => {
+    respond(200, []);
+    connectSession(
+      async () => 'a-token',
+      () => {},
+    );
+
+    await api.get('/deals');
+
+    expect(sentHeaders()).toEqual({ Authorization: 'Bearer a-token' });
+  });
+
+  it('sends none when nobody is signed in', async () => {
+    respond(200, []);
+
+    await api.get('/deals');
+
+    expect(sentHeaders()).toEqual({});
+  });
+
+  it('says when the backend refuses the token, and only then', async () => {
+    const refused = vi.fn();
+    connectSession(async () => 'old', refused);
+    respond(404, { message: 'Gone.' });
+    await expect(api.get('/deals/1')).rejects.toThrow('Gone.');
+    expect(refused).not.toHaveBeenCalled();
+    respond(401, { message: 'Sign in to continue.' });
+
+    await expect(api.get('/deals')).rejects.toThrow('Sign in to continue.');
+
+    expect(refused).toHaveBeenCalledOnce();
   });
 });

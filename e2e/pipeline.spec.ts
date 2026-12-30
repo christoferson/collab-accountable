@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test';
+import type { Page, APIRequestContext } from '@playwright/test';
 import { expect, test } from './fixtures';
 import { TODAY } from './today';
 import { aboveTop, bottomOf, dragTo, topOf } from './helpers/drag';
@@ -14,8 +14,8 @@ async function cardNames(page: Page, stage: string): Promise<string[]> {
   return labels.map((label) => label.slice(0, label.lastIndexOf(', ')));
 }
 
-async function dealsFromApi(page: Page) {
-  return (await (await page.request.get('/api/deals')).json()) as {
+async function dealsFromApi(api: APIRequestContext) {
+  return (await (await api.get('/api/deals')).json()) as {
     id: number;
     name: string;
     stage: string;
@@ -35,11 +35,12 @@ test.beforeEach(async ({ page }) => {
 
 test('the board has six columns in order, with each deal as a card and totals on the board and columns', async ({
   page,
+  api,
 }) => {
   const names = await page.getByRole('region').evaluateAll((nodes) => nodes.map((n) => n.getAttribute('aria-label')));
   expect(names).toEqual(STAGES);
 
-  const deals = await dealsFromApi(page);
+  const deals = await dealsFromApi(api);
   for (const stage of STAGES) {
     const inStage = deals.filter((d) => d.stage === stage.toLowerCase());
     await expect(column(page, stage).getByRole('button', { name: /,/ })).toHaveCount(inStage.length);
@@ -75,6 +76,7 @@ test('cards show name, organization, value, probability and close date, and late
 
 test('a card dropped in another column changes stage and probability, adds a timeline entry, and stays after a refresh', async ({
   page,
+  api,
 }) => {
   await dragTo(page, card(page, 'Warehouse scheduling pilot'), await topOf(card(page, 'Patient reminders add-on')));
 
@@ -83,12 +85,12 @@ test('a card dropped in another column changes stage and probability, adds a tim
   await expect(card(page, 'Warehouse scheduling pilot')).toContainText('20%');
 
   await expect
-    .poll(async () => (await dealsFromApi(page)).find((d) => d.name === 'Warehouse scheduling pilot')?.stage)
+    .poll(async () => (await dealsFromApi(api)).find((d) => d.name === 'Warehouse scheduling pilot')?.stage)
     .toBe('qualified');
-  const deal = (await dealsFromApi(page)).find((d) => d.name === 'Warehouse scheduling pilot')!;
+  const deal = (await dealsFromApi(api)).find((d) => d.name === 'Warehouse scheduling pilot')!;
   expect(deal.probability).toBe(20);
   expect(deal.position).toBe(0);
-  const timeline = await (await page.request.get(`/api/activities?deal_id=${deal.id}`)).json();
+  const timeline = await (await api.get(`/api/activities?deal_id=${deal.id}`)).json();
   expect(timeline[0].description).toBe('Moved from New to Qualified');
 
   await page.reload();
@@ -98,6 +100,7 @@ test('a card dropped in another column changes stage and probability, adds a tim
 
 test('a card can be dropped at the top, middle and bottom of another column, and the order is kept after a refresh', async ({
   page,
+  api,
 }) => {
   const proposal = await cardNames(page, 'Proposal');
   expect(proposal.length).toBe(4);
@@ -110,7 +113,7 @@ test('a card can be dropped at the top, middle and bottom of another column, and
 
   await expect
     .poll(async () =>
-      (await dealsFromApi(page))
+      (await dealsFromApi(api))
         .filter((d) => d.stage === 'proposal')
         .sort((a, b) => a.position - b.position)
         .map((d) => d.name),
@@ -120,25 +123,25 @@ test('a card can be dropped at the top, middle and bottom of another column, and
   await expect.poll(() => cardNames(page, 'Proposal')).toEqual(after);
 });
 
-test('a card can be moved to another place in its own column, changing only the order', async ({ page }) => {
+test('a card can be moved to another place in its own column, changing only the order', async ({ page, api }) => {
   const before = await cardNames(page, 'Proposal');
   const last = before[before.length - 1];
-  const probabilityBefore = (await dealsFromApi(page)).find((d) => d.name === last)!.probability;
+  const probabilityBefore = (await dealsFromApi(api)).find((d) => d.name === last)!.probability;
 
   await dragTo(page, card(page, last), await aboveTop(card(page, before[0])));
 
   await expect.poll(() => cardNames(page, 'Proposal')).toEqual([last, ...before.slice(0, -1)]);
   await expect
     .poll(async () =>
-      (await dealsFromApi(page))
+      (await dealsFromApi(api))
         .filter((d) => d.stage === 'proposal')
         .sort((a, b) => a.position - b.position)
         .map((d) => d.name),
     )
     .toEqual([last, ...before.slice(0, -1)]);
-  expect((await dealsFromApi(page)).find((d) => d.name === last)!.probability).toBe(probabilityBefore);
-  const id = (await dealsFromApi(page)).find((d) => d.name === last)!.id;
-  expect(await (await page.request.get(`/api/activities?deal_id=${id}`)).json()).not.toEqual(
+  expect((await dealsFromApi(api)).find((d) => d.name === last)!.probability).toBe(probabilityBefore);
+  const id = (await dealsFromApi(api)).find((d) => d.name === last)!.id;
+  expect(await (await api.get(`/api/activities?deal_id=${id}`)).json()).not.toEqual(
     expect.arrayContaining([
       expect.objectContaining({ type: 'stage_change', description: expect.stringMatching(/Proposal to Proposal/) }),
     ]),
@@ -150,6 +153,7 @@ test('a card can be moved to another place in its own column, changing only the 
 
 test('dropping a late deal on Won sets the close date to today, 100 percent, and it stops being late', async ({
   page,
+  api,
 }) => {
   await expect(card(page, 'Analytics package')).toContainText('Late');
 
@@ -159,7 +163,7 @@ test('dropping a late deal on Won sets the close date to today, 100 percent, and
   await expect(card(page, 'Analytics package')).not.toContainText('Late');
   await expect(card(page, 'Analytics package')).toContainText('100%');
   await expect
-    .poll(async () => (await dealsFromApi(page)).find((d) => d.name === 'Analytics package')?.close_date)
+    .poll(async () => (await dealsFromApi(api)).find((d) => d.name === 'Analytics package')?.close_date)
     .toBe(TODAY);
 });
 
@@ -174,7 +178,7 @@ test('a card can be dropped into an empty part of a column', async ({ page }) =>
   await expect(card(page, 'Warehouse scheduling pilot')).toContainText('0%');
 });
 
-test('the totals change as the card moves, before the server replies', async ({ page }) => {
+test('the totals change as the card moves, before the server replies', async ({ page, api }) => {
   await page.route('**/api/deals/*/move', async (route) => {
     await new Promise((resolve) => setTimeout(resolve, 2000));
     await route.continue();
@@ -189,10 +193,10 @@ test('the totals change as the card moves, before the server replies', async ({ 
   await expect(column(page, 'Won').getByRole('button', { name: /^Warehouse/ })).toBeVisible({ timeout: 1000 });
   await expect(openPipeline).not.toHaveText(before!, { timeout: 1000 });
   await expect(column(page, 'New')).not.toHaveText(newColumn!, { timeout: 1000 });
-  expect((await dealsFromApi(page)).find((d) => d.name === 'Warehouse scheduling pilot')!.stage).toBe('new');
+  expect((await dealsFromApi(api)).find((d) => d.name === 'Warehouse scheduling pilot')!.stage).toBe('new');
 
   await expect
-    .poll(async () => (await dealsFromApi(page)).find((d) => d.name === 'Warehouse scheduling pilot')?.stage, {
+    .poll(async () => (await dealsFromApi(api)).find((d) => d.name === 'Warehouse scheduling pilot')?.stage, {
       timeout: 8000,
     })
     .toBe('won');
@@ -223,6 +227,7 @@ test.describe('a refused move', () => {
 
 test('a card can be moved with the keyboard, to another column and within a column, with spoken updates', async ({
   page,
+  api,
 }) => {
   const announcement = page.locator('[id^="DndLiveRegion"]').first();
   await card(page, 'Warehouse scheduling pilot').focus();
@@ -239,7 +244,7 @@ test('a card can be moved with the keyboard, to another column and within a colu
 
   await expect(column(page, 'Qualified').getByRole('button', { name: /^Warehouse/ })).toBeVisible();
   await expect
-    .poll(async () => (await dealsFromApi(page)).find((d) => d.name === 'Warehouse scheduling pilot')?.stage)
+    .poll(async () => (await dealsFromApi(api)).find((d) => d.name === 'Warehouse scheduling pilot')?.stage)
     .toBe('qualified');
 
   // Within a column: pick it up again and move it down one place.
@@ -253,7 +258,7 @@ test('a card can be moved with the keyboard, to another column and within a colu
   await expect.poll(() => cardNames(page, 'Qualified')).toEqual([before[1], before[0], ...before.slice(2)]);
   await expect
     .poll(async () =>
-      (await dealsFromApi(page))
+      (await dealsFromApi(api))
         .filter((d) => d.stage === 'qualified')
         .sort((a, b) => a.position - b.position)
         .map((d) => d.name),
@@ -261,7 +266,7 @@ test('a card can be moved with the keyboard, to another column and within a colu
     .toEqual([before[1], before[0], ...before.slice(2)]);
 });
 
-test('escape puts a card back where it was', async ({ page }) => {
+test('escape puts a card back where it was', async ({ page, api }) => {
   const before = await cardNames(page, 'New');
   await card(page, 'Warehouse scheduling pilot').focus();
   await page.keyboard.press('Space');
@@ -272,7 +277,7 @@ test('escape puts a card back where it was', async ({ page }) => {
   await expect(page.locator('[id^="DndLiveRegion"]').first()).toContainText('cancelled');
 
   expect(await cardNames(page, 'New')).toEqual(before);
-  expect((await dealsFromApi(page)).find((d) => d.name === 'Warehouse scheduling pilot')!.stage).toBe('new');
+  expect((await dealsFromApi(api)).find((d) => d.name === 'Warehouse scheduling pilot')!.stage).toBe('new');
 });
 
 test('the add button on a column opens the deal form at that stage, and the new deal goes to the top', async ({

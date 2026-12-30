@@ -87,9 +87,9 @@ test("a contact's timeline also shows the entries of the deals they are main con
   await expect(page.getByRole('heading', { level: 1, name: 'Fleet tracking rollout' })).toBeVisible();
 });
 
-test('timelines list the newest entry first', async ({ page }) => {
+test('timelines list the newest entry first', async ({ page, api }) => {
   await page.goto('/contacts/1');
-  const entries = await (await page.request.get('/api/activities?contact_id=1')).json();
+  const entries = await (await api.get('/api/activities?contact_id=1')).json();
   const expected = entries.map((entry: { description: string }) => entry.description);
 
   await expect(timeline(page).getByRole('listitem')).toHaveCount(expected.length);

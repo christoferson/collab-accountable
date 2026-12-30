@@ -1,4 +1,5 @@
 import type { components } from './schema';
+import { currentToken, sessionRefused } from './session';
 
 export type Schemas = components['schemas'];
 
@@ -15,11 +16,16 @@ export class ApiError extends Error {
 }
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const token = await currentToken();
+  const headers: Record<string, string> = {};
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+
   let response: Response;
   try {
     response = await fetch(`/api${path}`, {
       method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
@@ -29,6 +35,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   if (response.status === 204) return undefined as T;
   const data = await response.json().catch(() => ({}));
   if (response.ok) return data as T;
+  if (response.status === 401) sessionRefused();
 
   if (response.status === 422 && data.errors) {
     throw new ApiError(422, 'Some fields need fixing.', data.errors);

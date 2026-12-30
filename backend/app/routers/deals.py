@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Response, status
 
+from backend.app.auth.current_user import CurrentUser
 from backend.app.db.engine import DbConnection
 from backend.app.schemas.contacts import OrganizationLink
 from backend.app.schemas.deals import (
@@ -14,6 +15,7 @@ from backend.app.schemas.deals import (
 )
 from backend.app.services import deals as service
 from backend.app.services import pipeline
+from backend.app.services.authors import authors_of
 
 router = APIRouter(prefix="/deals", tags=["deals"])
 
@@ -31,8 +33,8 @@ def list_deals(conn: DbConnection) -> list[DealListItem]:
 
 
 @router.post("", response_model=DealOut, status_code=status.HTTP_201_CREATED)
-def create_deal(body: DealCreate, conn: DbConnection):
-    return service.create_deal(conn, body.model_dump())
+def create_deal(body: DealCreate, conn: DbConnection, user: CurrentUser):
+    return service.create_deal(conn, body.model_dump(), user.saved_id)
 
 
 @router.get("/{deal_id}", response_model=DealDetail)
@@ -42,17 +44,18 @@ def get_deal(deal_id: int, conn: DbConnection):
         **DealOut.model_validate(deal).model_dump(),
         organization=OrganizationLink(id=organization.saved_id, name=organization.name),
         contact=ContactLink(id=contact.saved_id, name=contact.name) if contact else None,
+        **authors_of(conn, deal),
     )
 
 
 @router.patch("/{deal_id}", response_model=DealOut)
-def update_deal(deal_id: int, body: DealUpdate, conn: DbConnection):
-    return pipeline.update_deal(conn, deal_id, body.model_dump(exclude_unset=True))
+def update_deal(deal_id: int, body: DealUpdate, conn: DbConnection, user: CurrentUser):
+    return pipeline.update_deal(conn, deal_id, body.model_dump(exclude_unset=True), user.saved_id)
 
 
 @router.post("/{deal_id}/move", response_model=DealOut)
-def move_deal(deal_id: int, body: DealMove, conn: DbConnection):
-    return pipeline.move_deal(conn, deal_id, body.stage, body.index)
+def move_deal(deal_id: int, body: DealMove, conn: DbConnection, user: CurrentUser):
+    return pipeline.move_deal(conn, deal_id, body.stage, body.index, user.saved_id)
 
 
 @router.get("/{deal_id}/delete-impact", response_model=DealDeleteImpact)

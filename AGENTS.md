@@ -4,9 +4,10 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 
 ## Where to find things
 
-Read `docs/spec.md` first: it describes the whole product as it stands today. When a change alters what the product does, update it in the same change.
+Read `docs/spec.md` first: it is a short summary of the whole product as it stands today, with an index of the area files in `docs/specs/`. Then read only the area files the current change touches. When a change alters what the product does, update every file it affects in the same change.
 
-- `docs/spec.md`: the product
+- `docs/spec.md`: the product, in short, and the index
+- `docs/specs/`: the detail, one file per area
 - `docs/TECH_STACK.md`: the stack
 - `docs/STANDARDS.md`: the code standards to follow
 - `docs/STATUS.md`: what's done so far
@@ -16,7 +17,10 @@ When a piece of work seems finished, ask the person whether it is, then update `
 ## Handing over
 
 - The person commits and pushes. Stage only when asked, and give the git commands with the branch they run on.
+- Before editing, check `git status` for work that waits for their commit, staged or not. Ask them to commit it first.
 - Say what the person will now see in the app. If nothing looks different yet, say that first.
+- With a plan in phases, say which phases are done and which are left.
+- On Windows, stopping `npm run dev` can leave the backend running. Check that ports 8000 and 5173 are free, and stop a backend you started by the process id it printed (`Started server process [id]`).
 
 ## Changes
 
@@ -36,4 +40,4 @@ While working, run only the tests that cover what you changed, and `npm run chec
 
 `npm test` runs the API types check, the backend tests (pytest), the frontend tests (type check and Vitest) and the end-to-end tests (Playwright in Chrome), one after the other, and stops with a non-zero exit code if any of them fails. Fix failures until it passes. Do not skip or delete a test to make it pass.
 
-The end-to-end tests compare each screen with a reference image in `e2e/baseline/`. If you change how a screen looks on purpose, run `npm run test:e2e:update`, check the new images, and stage them with the change. Never update them just to make a failing test pass.
+The end-to-end tests compare each screen with a reference image in `e2e/baseline/`. If you change how a screen looks on purpose, run `npm run test:e2e:update`, which rewrites every reference image and the screenshots in `docs/screenshots/`. Check the new images, and stage them with the change. Never update them just to make a failing test pass.

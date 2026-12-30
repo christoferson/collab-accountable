@@ -1,6 +1,6 @@
 import { Building2, Columns3, Handshake, LayoutDashboard, Users } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
-import { ThemeSwitch } from './ThemeSwitch';
+import { TopBar } from './TopBar';
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -42,9 +42,9 @@ export function Shell() {
             </NavLink>
           ))}
         </nav>
-        <ThemeSwitch />
       </aside>
-      <main className="min-w-0 py-8 pr-8 pl-6">
+      <main className="min-w-0 py-4 pr-8 pl-6">
+        <TopBar />
         <Outlet />
       </main>
     </div>

@@ -1,8 +1,8 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import { render, screen, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { DataTable } from './DataTable';
+import { user } from '../test/user';
 
 interface Row {
   id: number;
@@ -60,18 +60,18 @@ describe('DataTable', () => {
     renderTable();
     const box = screen.getByRole('searchbox', { name: 'Search rows' });
 
-    await userEvent.type(box, 'AL');
+    await user().type(box, 'AL');
     expect(names()).toEqual(['alice']);
 
-    await userEvent.clear(box);
-    await userEvent.type(box, 'bath');
+    await user().clear(box);
+    await user().type(box, 'bath');
     expect(names()).toEqual(['Bob']);
   });
 
   it('searches the text a column says to use', async () => {
     renderTable();
 
-    await userEvent.type(screen.getByRole('searchbox'), '$1000 USD');
+    await user().type(screen.getByRole('searchbox'), '$1000 USD');
 
     expect(names()).toEqual(['alice']);
   });
@@ -79,7 +79,7 @@ describe('DataTable', () => {
   it('does not search the actions column', async () => {
     renderTable();
 
-    await userEvent.type(screen.getByRole('searchbox'), 'edit');
+    await user().type(screen.getByRole('searchbox'), 'edit');
 
     expect(screen.getByText(/Nothing matches "edit"/)).toBeInTheDocument();
   });
@@ -88,10 +88,10 @@ describe('DataTable', () => {
     renderTable();
     const box = screen.getByRole('searchbox');
 
-    await userEvent.type(box, 'zzz');
+    await user().type(box, 'zzz');
     expect(screen.getByText('Nothing matches "zzz".')).toBeInTheDocument();
 
-    await userEvent.clear(box);
+    await user().clear(box);
     expect(names()).toHaveLength(3);
   });
 
@@ -99,11 +99,11 @@ describe('DataTable', () => {
     renderTable();
     const heading = screen.getByRole('columnheader', { name: /Name/ });
 
-    await userEvent.click(within(heading).getByRole('button'));
+    await user().click(within(heading).getByRole('button'));
     expect(names()).toEqual(['alice', 'Bob', 'Charlie']);
     expect(heading).toHaveAttribute('aria-sort', 'ascending');
 
-    await userEvent.click(within(heading).getByRole('button'));
+    await user().click(within(heading).getByRole('button'));
     expect(names()).toEqual(['Charlie', 'Bob', 'alice']);
     expect(heading).toHaveAttribute('aria-sort', 'descending');
   });
@@ -111,7 +111,7 @@ describe('DataTable', () => {
   it('sorts numbers by size, not as text', async () => {
     renderTable();
 
-    await userEvent.click(within(screen.getByRole('columnheader', { name: /Value/ })).getByRole('button'));
+    await user().click(within(screen.getByRole('columnheader', { name: /Value/ })).getByRole('button'));
 
     expect(names()).toEqual(['Bob', 'Charlie', 'alice']);
   });
@@ -119,7 +119,7 @@ describe('DataTable', () => {
   it('only marks the sorted column', async () => {
     renderTable();
 
-    await userEvent.click(within(screen.getByRole('columnheader', { name: /City/ })).getByRole('button'));
+    await user().click(within(screen.getByRole('columnheader', { name: /City/ })).getByRole('button'));
 
     expect(screen.getByRole('columnheader', { name: /City/ })).toHaveAttribute('aria-sort', 'ascending');
     expect(screen.getByRole('columnheader', { name: /Name/ })).not.toHaveAttribute('aria-sort');

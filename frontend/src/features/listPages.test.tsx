@@ -1,8 +1,8 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockApi } from '../test/mockApi';
 import { contactRow, dealRow, openApp, organizationRow } from '../test/recordFixtures';
+import { user } from '../test/user';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -21,7 +21,7 @@ describe.each([
     openApp(path);
     await screen.findByText('Server broke.');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    await user().click(screen.getByRole('button', { name: 'Try again' }));
 
     expect(await screen.findByRole('link', { name })).toBeInTheDocument();
   });
@@ -29,9 +29,9 @@ describe.each([
   it('closes the edit dialog on cancel without saving', async () => {
     const calls = mockApi({ [`GET ${path}`]: [record] });
     openApp(path);
-    await userEvent.click(await screen.findByRole('button', { name: `Edit ${name}` }));
+    await user().click(await screen.findByRole('button', { name: `Edit ${name}` }));
 
-    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await user().click(screen.getByRole('button', { name: 'Cancel' }));
 
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(calls.every((call) => call.method === 'GET')).toBe(true);
@@ -40,9 +40,9 @@ describe.each([
   it('closes the delete dialog on cancel', async () => {
     mockApi({ [`GET ${path}`]: [record] });
     openApp(path);
-    await userEvent.click(await screen.findByRole('button', { name: `Delete ${name}` }));
+    await user().click(await screen.findByRole('button', { name: `Delete ${name}` }));
 
-    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await user().click(screen.getByRole('button', { name: 'Cancel' }));
 
     expect(screen.queryByRole('dialog')).toBeNull();
   });
@@ -55,14 +55,14 @@ describe('contact list', () => {
     const calls = mockApi({ ...lists, 'GET /contacts': [], 'POST /contacts': contactRow(2, 'Eve') });
     openApp('/contacts');
     await screen.findByText('No contacts yet. Add the first one.');
-    await userEvent.click(screen.getAllByRole('button', { name: 'New contact' })[0]);
-    await userEvent.type(screen.getByLabelText('Name'), 'Eve');
-    await userEvent.selectOptions(
+    await user().click(screen.getAllByRole('button', { name: 'New contact' })[0]);
+    await user().type(screen.getByLabelText('Name'), 'Eve');
+    await user().selectOptions(
       screen.getByLabelText('Organization'),
       await screen.findByRole('option', { name: 'Acme' }),
     );
 
-    await userEvent.click(screen.getByRole('button', { name: 'Add contact' }));
+    await user().click(screen.getByRole('button', { name: 'Add contact' }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(calls.find((call) => call.method === 'POST')?.body).toMatchObject({ name: 'Eve', organization_id: 1 });
@@ -75,10 +75,10 @@ describe('contact list', () => {
       'PATCH /contacts/1': { status: 409, body: { message: 'Someone else changed this.' } },
     });
     openApp('/contacts');
-    await userEvent.click(await screen.findByRole('button', { name: 'Edit Ada' }));
+    await user().click(await screen.findByRole('button', { name: 'Edit Ada' }));
     await screen.findByRole('option', { name: 'Acme' });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await user().click(screen.getByRole('button', { name: 'Save changes' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Someone else changed this.');
     expect(screen.getByRole('dialog')).toBeInTheDocument();
@@ -89,7 +89,7 @@ describe('contact list', () => {
     openApp('/contacts');
     await screen.findByRole('link', { name: 'Ada' });
 
-    await userEvent.type(screen.getByRole('searchbox'), 'customer');
+    await user().type(screen.getByRole('searchbox'), 'customer');
 
     expect(linkNames(/Ada|Grace/)).toEqual(['Grace']);
   });
@@ -106,7 +106,7 @@ describe('contact list', () => {
     openApp('/contacts');
     await screen.findByRole('link', { name: 'Zed' });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Job title' }));
+    await user().click(screen.getByRole('button', { name: 'Job title' }));
 
     expect(linkNames(/Nobody|Zed|Ann|Blank/)).toEqual(['Ann', 'Zed', 'Nobody', 'Blank']);
   });
@@ -136,12 +136,12 @@ describe('deal list', () => {
     openApp('/deals');
     await screen.findByRole('link', { name: 'Alpha' });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Stage' }));
+    await user().click(screen.getByRole('button', { name: 'Stage' }));
     expect(linkNames(names)).toEqual(['Beta', 'Gamma', 'Alpha']);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Value' }));
+    await user().click(screen.getByRole('button', { name: 'Value' }));
     expect(linkNames(names)).toEqual(['Beta', 'Alpha', 'Gamma']);
-    await userEvent.click(screen.getByRole('button', { name: 'Value' }));
+    await user().click(screen.getByRole('button', { name: 'Value' }));
     expect(linkNames(names)).toEqual(['Gamma', 'Alpha', 'Beta']);
   });
 
@@ -155,7 +155,7 @@ describe('deal list', () => {
     openApp('/deals');
     await screen.findByRole('link', { name: 'Alpha' });
 
-    await userEvent.type(screen.getByRole('searchbox'), query);
+    await user().type(screen.getByRole('searchbox'), query);
 
     expect(linkNames(names)).toEqual([expected]);
   });
@@ -163,16 +163,16 @@ describe('deal list', () => {
   it('adds a deal and sends it to the server', async () => {
     const calls = mockApi({ ...lists, 'POST /deals': dealRow(4, 'Delta') });
     openApp('/deals');
-    await userEvent.click(await screen.findByRole('button', { name: 'New deal' }));
-    await userEvent.type(screen.getByLabelText('Name'), 'Delta');
-    await userEvent.selectOptions(
+    await user().click(await screen.findByRole('button', { name: 'New deal' }));
+    await user().type(screen.getByLabelText('Name'), 'Delta');
+    await user().selectOptions(
       screen.getByLabelText('Organization'),
       await screen.findByRole('option', { name: 'Acme' }),
     );
-    await userEvent.type(screen.getByLabelText('Value (US dollars)'), '900');
+    await user().type(screen.getByLabelText('Value (US dollars)'), '900');
     fireEvent.change(screen.getByLabelText('Close date'), { target: { value: '2099-03-04' } });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Add deal' }));
+    await user().click(screen.getByRole('button', { name: 'Add deal' }));
 
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     expect(calls.find((call) => call.method === 'POST')?.body).toMatchObject({
@@ -186,10 +186,10 @@ describe('deal list', () => {
   it("shows the server's message beside the deal field it refuses", async () => {
     mockApi({ ...lists, 'PATCH /deals/3': { status: 422, body: { errors: { name: 'Name is taken.' } } } });
     openApp('/deals');
-    await userEvent.click(await screen.findByRole('button', { name: 'Edit Gamma' }));
+    await user().click(await screen.findByRole('button', { name: 'Edit Gamma' }));
     await screen.findByRole('option', { name: 'Acme' });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await user().click(screen.getByRole('button', { name: 'Save changes' }));
 
     expect(await screen.findByText('Name is taken.')).toBeInTheDocument();
   });
@@ -207,10 +207,10 @@ describe('organization list', () => {
       },
     });
     openApp('/organizations');
-    await userEvent.click(await screen.findByRole('button', { name: 'Delete Acme' }));
+    await user().click(await screen.findByRole('button', { name: 'Delete Acme' }));
     await screen.findByText('Nothing else will be deleted.');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Delete organization' }));
+    await user().click(screen.getByRole('button', { name: 'Delete organization' }));
 
     expect(await screen.findByText('No organizations yet. Add the first one.')).toBeInTheDocument();
   });
@@ -219,7 +219,7 @@ describe('organization list', () => {
     mockApi({ 'GET /organizations': [organizationRow(1, 'Acme')] });
     openApp('/organizations');
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Delete Acme' }));
+    await user().click(await screen.findByRole('button', { name: 'Delete Acme' }));
 
     const dialog = screen.getByRole('dialog');
     expect(await within(dialog).findByText('Could not check what else will be deleted.')).toBeInTheDocument();
@@ -233,10 +233,10 @@ describe('organization list', () => {
       'DELETE /organizations/1': { status: 409, body: { message: 'It is in use.' } },
     });
     openApp('/organizations');
-    await userEvent.click(await screen.findByRole('button', { name: 'Delete Acme' }));
+    await user().click(await screen.findByRole('button', { name: 'Delete Acme' }));
     await screen.findByText('Nothing else will be deleted.');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Delete organization' }));
+    await user().click(screen.getByRole('button', { name: 'Delete organization' }));
 
     expect(await screen.findByRole('alert')).toHaveTextContent('It is in use.');
     expect(screen.getByRole('dialog')).toBeInTheDocument();

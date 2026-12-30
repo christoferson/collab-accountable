@@ -21,6 +21,8 @@ def _entity(row: Row) -> Deal:
         close_date=row.close_date,
         position=row.position,
         created_at=from_db(row.created_at),
+        created_by_id=row.created_by_id,
+        updated_by_id=row.updated_by_id,
     )
 
 
@@ -59,6 +61,8 @@ class DealRepository:
             "close_date": deal.close_date,
             "position": 0,
             "created_at": to_db(deal.created_at),
+            "created_by_id": deal.created_by_id,
+            "updated_by_id": deal.updated_by_id,
         }
         new_id = self.conn.execute(insert(deals).values(**values).returning(deals.c.id)).scalar_one()
         return replace(deal, id=new_id, position=0)
@@ -77,9 +81,18 @@ class DealRepository:
             "close_date": deal.close_date,
             "position": position,
             "created_at": to_db(deal.created_at),
+            "created_by_id": deal.created_by_id,
+            "updated_by_id": deal.updated_by_id,
         }
         new_id = self.conn.execute(insert(deals).values(**values).returning(deals.c.id)).scalar_one()
         return replace(deal, id=new_id, position=position)
+
+    def lock_all(self) -> None:
+        """Makes another change to a deal wait until this request has finished, so two people moving or editing cards
+        at once take turns.
+        Rows are locked in id order so that two requests can't each wait for the other. SQLite has no row locks and
+        needs none, as it lets only one request write at a time."""
+        self.conn.execute(select(deals.c.id).order_by(deals.c.id).with_for_update())
 
     def column(self, stage: Stage) -> DealIds:
         """The ids in one stage, top first."""
@@ -105,6 +118,7 @@ class DealRepository:
                 value=deal.value,
                 probability=deal.probability,
                 close_date=deal.close_date,
+                updated_by_id=deal.updated_by_id,
             )
         )
 

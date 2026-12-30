@@ -1,14 +1,18 @@
 from datetime import date, datetime
+from io import StringIO
 from pathlib import Path
 
 import pytest
-from sqlalchemy import create_engine, insert, inspect
+from alembic import command
+from sqlalchemy import create_engine, event, insert, inspect
+from sqlalchemy.engine import Engine
 from sqlalchemy.exc import IntegrityError
 
 from backend.app.db import migrate
-from backend.app.db.engine import make_engine
+from backend.app.db.engine import make_engine, normalize_url
 from backend.app.db.migrate import MigrationFailed, backup_path, has_pending_migration, is_new_database, upgrade_to_head
-from backend.app.db.tables import activities, contacts, deals, organizations
+from backend.app.db.tables import activities, contacts, deals, metadata, organizations
+from backend.tests.signin import app_client
 
 
 def test_a_missing_database_is_new(tmp_path: Path) -> None:
@@ -30,6 +34,7 @@ def test_upgrading_a_new_database_creates_every_table(tmp_path: Path) -> None:
             "contacts",
             "deals",
             "activities",
+            "users",
         }
     finally:
         engine.dispose()
@@ -145,3 +150,59 @@ def test_a_failed_migration_stops_with_a_plain_message_and_keeps_the_backup(
     assert "old.db.bak" in str(raised.value)
     assert "restore" in str(raised.value)
     assert backup_path(file).read_bytes() == original
+
+
+# ---- rows from before sign-in, row-level security and Supabase's address
+
+
+def test_upgrading_from_the_first_version_keeps_the_rows_and_shows_their_author_as_unknown(tmp_path: Path) -> None:
+    url = f"sqlite:///{(tmp_path / 'v1.db').as_posix()}"
+    command.upgrade(migrate.alembic_config(url), "0001")
+    engine = create_engine(url)
+    with engine.begin() as conn:
+        conn.exec_driver_sql("INSERT INTO organizations (name, created_at) VALUES ('Old Co', '2026-01-01 00:00:00')")
+    engine.dispose()
+
+    with app_client(url) as client:
+        found = client.get("/api/organizations/1").json()
+
+    assert (found["name"], found["added_by"], found["changed_by"]) == ("Old Co", "Unknown", "Unknown")
+
+
+def test_postgres_gets_row_level_security_on_every_table() -> None:
+    # Written out without a database to run against.
+    config = migrate.alembic_config("postgresql://someone:secret@db.invalid/postgres")
+    config.output_buffer = StringIO()
+
+    command.upgrade(config, "head", sql=True)
+
+    script = config.output_buffer.getvalue()
+    for table in [*metadata.tables, "alembic_version"]:
+        assert f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY;" in script
+
+
+def test_sqlite_gets_no_row_level_security(tmp_path: Path) -> None:
+    statements: list[str] = []
+
+    def record(_conn, _cursor, statement, *_rest) -> None:
+        statements.append(statement)
+
+    event.listen(Engine, "before_cursor_execute", record)
+    try:
+        upgrade_to_head(f"sqlite:///{(tmp_path / 'fresh.db').as_posix()}")
+    finally:
+        event.remove(Engine, "before_cursor_execute", record)
+
+    assert any("CREATE TABLE users" in statement for statement in statements)
+    assert not any("ROW LEVEL SECURITY" in statement for statement in statements)
+
+
+@pytest.mark.parametrize("scheme", ["postgresql://", "postgres://", "postgresql+psycopg://"])
+def test_a_postgres_address_is_opened_with_psycopg(scheme: str) -> None:
+    engine = make_engine(f"{scheme}someone:secret@db.invalid:5432/postgres")
+
+    assert engine.dialect.driver == "psycopg"
+
+
+def test_a_sqlite_address_is_left_alone() -> None:
+    assert normalize_url("sqlite:///data/x.db") == "sqlite:///data/x.db"

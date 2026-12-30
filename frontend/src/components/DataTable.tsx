@@ -120,7 +120,7 @@ export function DataTable<T>({
                         key={header.id}
                         scope="col"
                         aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined}
-                        className={`px-3 py-2 text-sm font-semibold whitespace-nowrap text-ink-2 ${right ? 'text-right' : ''}`}
+                        className={`px-2 py-2 text-sm font-semibold whitespace-nowrap text-ink-2 ${right ? 'text-right' : ''}`}
                       >
                         {header.column.getCanSort() ? (
                           <button
@@ -152,7 +152,7 @@ export function DataTable<T>({
                   {row.getVisibleCells().map((cell) => (
                     <td
                       key={cell.id}
-                      className={`px-3 py-3 group-hover:bg-page first:rounded-l-control last:rounded-r-control ${
+                      className={`px-2 py-3 group-hover:bg-page first:rounded-l-control last:rounded-r-control ${
                         cell.column.columnDef.meta?.align === 'right' ? 'text-right' : ''
                       }`}
                     >

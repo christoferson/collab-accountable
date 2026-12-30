@@ -1,3 +1,4 @@
+import { authorItems } from '../../components/AddedBy';
 import { Avatar } from '../../components/Avatar';
 import { Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
@@ -30,6 +31,7 @@ export function ContactDetailPage() {
     return (
       <ErrorState
         message={notFound ? 'That contact does not exist. It may have been deleted.' : 'Could not load the contact.'}
+        retryLabel={notFound ? 'Back to contacts' : undefined}
         onRetry={notFound ? () => navigate('/contacts') : () => void contact.refetch()}
       />
     );
@@ -73,6 +75,7 @@ export function ContactDetailPage() {
               { label: 'Email', value: person.email },
               { label: 'Phone', value: person.phone ? <span className="font-mono">{person.phone}</span> : null },
               { label: 'Job title', value: person.job_title },
+              ...authorItems(person),
             ]}
           />
         </Panel>

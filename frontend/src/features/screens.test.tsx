@@ -1,11 +1,11 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createQueryClient } from '../api/queryClient';
 import { routes } from '../routes';
 import { mockApi } from '../test/mockApi';
+import { user } from '../test/user';
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -89,9 +89,9 @@ describe('organizations screen', () => {
   it('will not save a new organization without a name, and says why next to the field', async () => {
     const calls = mockApi(lists);
     open('/organizations');
-    await userEvent.click(await screen.findByRole('button', { name: 'New organization' }));
+    await user().click(await screen.findByRole('button', { name: 'New organization' }));
 
-    await userEvent.click(screen.getByRole('button', { name: 'Add organization' }));
+    await user().click(screen.getByRole('button', { name: 'Add organization' }));
 
     expect(await screen.findByText('Enter a name.')).toBeInTheDocument();
     expect(calls.some((call) => call.method === 'POST')).toBe(false);
@@ -107,10 +107,10 @@ describe('organizations screen', () => {
       },
     });
     open('/organizations');
-    await userEvent.click(await screen.findByRole('button', { name: 'New organization' }));
+    await user().click(await screen.findByRole('button', { name: 'New organization' }));
 
-    await userEvent.type(screen.getByLabelText('Name'), ' Newco ');
-    await userEvent.click(screen.getByRole('button', { name: 'Add organization' }));
+    await user().type(screen.getByLabelText('Name'), ' Newco ');
+    await user().click(screen.getByRole('button', { name: 'Add organization' }));
 
     expect(await screen.findByRole('link', { name: 'Newco' })).toBeInTheDocument();
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -128,10 +128,10 @@ describe('organizations screen', () => {
       'POST /organizations': { status: 422, body: { errors: { name: 'That name is taken.' } } },
     });
     open('/organizations');
-    await userEvent.click(await screen.findByRole('button', { name: 'New organization' }));
-    await userEvent.type(screen.getByLabelText('Name'), 'Acme');
+    await user().click(await screen.findByRole('button', { name: 'New organization' }));
+    await user().type(screen.getByLabelText('Name'), 'Acme');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Add organization' }));
+    await user().click(screen.getByRole('button', { name: 'Add organization' }));
 
     expect(await screen.findByText('That name is taken.')).toBeInTheDocument();
     expect(screen.getByRole('dialog')).toBeInTheDocument();
@@ -140,14 +140,14 @@ describe('organizations screen', () => {
   it('fills the edit form with the record and saves only on submit', async () => {
     const calls = mockApi({ ...lists, 'PATCH /organizations/1': { body: org(1, 'Acme 2') } });
     open('/organizations');
-    await userEvent.click(await screen.findByRole('button', { name: 'Edit Acme' }));
+    await user().click(await screen.findByRole('button', { name: 'Edit Acme' }));
 
     const name = screen.getByLabelText('Name');
     expect(name).toHaveValue('Acme');
     expect(screen.getByRole('dialog', { name: 'Edit organization' })).toBeInTheDocument();
-    await userEvent.clear(name);
-    await userEvent.type(name, 'Acme 2');
-    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await user().clear(name);
+    await user().type(name, 'Acme 2');
+    await user().click(screen.getByRole('button', { name: 'Save changes' }));
 
     await waitFor(() => expect(calls.find((call) => call.method === 'PATCH')?.body).toMatchObject({ name: 'Acme 2' }));
   });
@@ -159,12 +159,12 @@ describe('organizations screen', () => {
       'DELETE /organizations/1': { status: 204 },
     });
     open('/organizations');
-    await userEvent.click(await screen.findByRole('button', { name: 'Delete Acme' }));
+    await user().click(await screen.findByRole('button', { name: 'Delete Acme' }));
 
     expect(await screen.findByText('This also deletes 3 contacts, 4 deals and 12 activities.')).toBeInTheDocument();
     expect(calls.some((call) => call.method === 'DELETE')).toBe(false);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Delete organization' }));
+    await user().click(screen.getByRole('button', { name: 'Delete organization' }));
 
     await waitFor(() =>
       expect(calls.some((call) => call.method === 'DELETE' && call.path === '/organizations/1')).toBe(true),
@@ -174,10 +174,10 @@ describe('organizations screen', () => {
   it('cancelling the delete deletes nothing', async () => {
     const calls = mockApi({ ...lists, 'GET /organizations/1/delete-impact': { contacts: 0, deals: 0, activities: 0 } });
     open('/organizations');
-    await userEvent.click(await screen.findByRole('button', { name: 'Delete Acme' }));
+    await user().click(await screen.findByRole('button', { name: 'Delete Acme' }));
     await screen.findByText('Nothing else will be deleted.');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    await user().click(screen.getByRole('button', { name: 'Cancel' }));
 
     expect(calls.some((call) => call.method === 'DELETE')).toBe(false);
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -200,14 +200,14 @@ describe('contacts screen', () => {
     await screen.findByRole('link', { name: 'Ada Lovelace' });
     const group = screen.getByRole('group', { name: 'Filter by status' });
 
-    await userEvent.click(within(group).getByRole('button', { name: 'Customer' }));
+    await user().click(within(group).getByRole('button', { name: 'Customer' }));
     expect(screen.queryByRole('link', { name: 'Ada Lovelace' })).toBeNull();
     expect(screen.getAllByRole('link', { name: /Hopper|Turing/ })).toHaveLength(2);
 
-    await userEvent.type(screen.getByRole('searchbox'), 'grace');
+    await user().type(screen.getByRole('searchbox'), 'grace');
     expect(screen.getAllByRole('link', { name: /Hopper|Turing/ })).toHaveLength(1);
 
-    await userEvent.click(within(group).getByRole('button', { name: 'All' }));
+    await user().click(within(group).getByRole('button', { name: 'All' }));
     expect(screen.getByRole('link', { name: 'Grace Hopper' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Ada Lovelace' })).toBeNull();
   });
@@ -217,7 +217,7 @@ describe('contacts screen', () => {
     open('/contacts');
     await screen.findByRole('link', { name: 'Ada Lovelace' });
 
-    await userEvent.click(screen.getByRole('button', { name: 'Qualified' }));
+    await user().click(screen.getByRole('button', { name: 'Qualified' }));
 
     expect(screen.getByText('No contacts with that status.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'All' })).toBeInTheDocument();
@@ -226,7 +226,7 @@ describe('contacts screen', () => {
   it('says what a contact delete does to their deals', async () => {
     mockApi({ ...lists, 'GET /contacts/1/delete-impact': { activities: 2, deals_cleared: 1 } });
     open('/contacts');
-    await userEvent.click(await screen.findByRole('button', { name: 'Delete Ada Lovelace' }));
+    await user().click(await screen.findByRole('button', { name: 'Delete Ada Lovelace' }));
 
     expect(
       await screen.findByText('This also deletes 2 activities. 1 deal will stay, with no main contact.'),
@@ -236,10 +236,10 @@ describe('contacts screen', () => {
   it('needs an organization for a new contact', async () => {
     mockApi(lists);
     open('/contacts');
-    await userEvent.click(await screen.findByRole('button', { name: 'New contact' }));
-    await userEvent.type(screen.getByLabelText('Name'), 'Eve');
+    await user().click(await screen.findByRole('button', { name: 'New contact' }));
+    await user().type(screen.getByLabelText('Name'), 'Eve');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Add contact' }));
+    await user().click(screen.getByRole('button', { name: 'Add contact' }));
 
     expect(await screen.findByText('Choose an organization.')).toBeInTheDocument();
   });
@@ -273,35 +273,35 @@ describe('deals screen', () => {
   it('starts a new deal at the usual probability, and the probability follows the stage', async () => {
     mockApi(lists);
     open('/deals');
-    await userEvent.click(await screen.findByRole('button', { name: 'New deal' }));
+    await user().click(await screen.findByRole('button', { name: 'New deal' }));
 
     expect(screen.getByLabelText('Probability (%)')).toHaveValue('5');
-    await userEvent.selectOptions(screen.getByLabelText('Stage'), 'negotiation');
+    await user().selectOptions(screen.getByLabelText('Stage'), 'negotiation');
     expect(screen.getByLabelText('Probability (%)')).toHaveValue('70');
 
-    await userEvent.clear(screen.getByLabelText('Probability (%)'));
-    await userEvent.type(screen.getByLabelText('Probability (%)'), '55');
+    await user().clear(screen.getByLabelText('Probability (%)'));
+    await user().type(screen.getByLabelText('Probability (%)'), '55');
     expect(screen.getByLabelText('Probability (%)')).toHaveValue('55');
-    await userEvent.selectOptions(screen.getByLabelText('Stage'), 'won');
+    await user().selectOptions(screen.getByLabelText('Stage'), 'won');
     expect(screen.getByLabelText('Probability (%)')).toHaveValue('100');
   });
 
   it('only offers people from the chosen organization as the main contact', async () => {
     mockApi(lists);
     open('/deals');
-    await userEvent.click(await screen.findByRole('button', { name: 'New deal' }));
+    await user().click(await screen.findByRole('button', { name: 'New deal' }));
     const contact = screen.getByLabelText('Main contact');
     expect(contact).toBeDisabled();
 
-    await userEvent.selectOptions(screen.getByLabelText('Organization'), 'Acme');
+    await user().selectOptions(screen.getByLabelText('Organization'), 'Acme');
     expect(
       within(contact)
         .getAllByRole('option')
         .map((o) => o.textContent),
     ).toEqual(['No main contact', 'Ada']);
 
-    await userEvent.selectOptions(contact, 'Ada');
-    await userEvent.selectOptions(screen.getByLabelText('Organization'), 'Zeta');
+    await user().selectOptions(contact, 'Ada');
+    await user().selectOptions(screen.getByLabelText('Organization'), 'Zeta');
     expect(contact).toHaveValue('');
     expect(
       within(contact)
@@ -313,10 +313,10 @@ describe('deals screen', () => {
   it('gives a message for each field and sends nothing until they are fixed', async () => {
     const calls = mockApi(lists);
     open('/deals');
-    await userEvent.click(await screen.findByRole('button', { name: 'New deal' }));
-    await userEvent.type(screen.getByLabelText('Value (US dollars)'), '12.5');
+    await user().click(await screen.findByRole('button', { name: 'New deal' }));
+    await user().type(screen.getByLabelText('Value (US dollars)'), '12.5');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Add deal' }));
+    await user().click(screen.getByRole('button', { name: 'Add deal' }));
 
     expect(await screen.findByText('Enter a name.')).toBeInTheDocument();
     expect(screen.getByText('Choose an organization.')).toBeInTheDocument();
@@ -327,11 +327,11 @@ describe('deals screen', () => {
   it('lets the stage be changed when editing', async () => {
     const calls = mockApi({ ...lists, 'PATCH /deals/2': { body: deal(2, 'Future deal', { stage: 'negotiation' }) } });
     open('/deals');
-    await userEvent.click(await screen.findByRole('button', { name: 'Edit Future deal' }));
+    await user().click(await screen.findByRole('button', { name: 'Edit Future deal' }));
 
     expect(screen.getByLabelText('Stage')).toHaveValue('proposal');
-    await userEvent.selectOptions(screen.getByLabelText('Stage'), 'negotiation');
-    await userEvent.click(screen.getByRole('button', { name: 'Save changes' }));
+    await user().selectOptions(screen.getByLabelText('Stage'), 'negotiation');
+    await user().click(screen.getByRole('button', { name: 'Save changes' }));
 
     await waitFor(() =>
       expect(calls.find((call) => call.method === 'PATCH')?.body).toMatchObject({

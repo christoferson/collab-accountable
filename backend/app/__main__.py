@@ -7,7 +7,7 @@ def main() -> None:
     uvicorn.run(
         "backend.app.main:create_app",
         factory=True,
-        host=config.HOST,
+        host=config.host(),
         port=config.port(),
     )
 

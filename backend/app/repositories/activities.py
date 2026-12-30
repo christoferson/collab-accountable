@@ -19,6 +19,8 @@ def _entity(row: Row) -> Activity:
         occurred_at=from_db(row.occurred_at),
         follow_up_date=row.follow_up_date,
         done=bool(row.done),
+        created_by_id=row.created_by_id,
+        updated_by_id=row.updated_by_id,
     )
 
 
@@ -85,6 +87,8 @@ class ActivityRepository:
             "occurred_at": to_db(activity.occurred_at),
             "follow_up_date": activity.follow_up_date,
             "done": activity.done,
+            "created_by_id": activity.created_by_id,
+            "updated_by_id": activity.updated_by_id,
         }
         new_id = self.conn.execute(insert(activities).values(**values).returning(activities.c.id)).scalar_one()
         return replace(activity, id=new_id)
@@ -99,6 +103,7 @@ class ActivityRepository:
                 occurred_at=to_db(activity.occurred_at),
                 follow_up_date=activity.follow_up_date,
                 done=activity.done,
+                updated_by_id=activity.updated_by_id,
             )
         )
 

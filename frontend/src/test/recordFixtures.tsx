@@ -58,7 +58,10 @@ export const dealRow = (id: number, name: string, extra = {}) => ({
   ...extra,
 });
 
+const authors = { added_by: 'Dana Lee', changed_by: 'sam@example.com' };
+
 export const organizationDetail = (extra = {}) => ({
+  ...authors,
   ...organizationRow(1, 'Acme'),
   contacts: [],
   deals: [],
@@ -66,6 +69,7 @@ export const organizationDetail = (extra = {}) => ({
 });
 
 export const contactDetail = (extra = {}) => ({
+  ...authors,
   ...contactRow(5, 'Ada'),
   organization: { id: 1, name: 'Acme' },
   deals: [],
@@ -73,6 +77,7 @@ export const contactDetail = (extra = {}) => ({
 });
 
 export const dealDetail = (extra = {}) => ({
+  ...authors,
   ...dealRow(9, 'Big deal'),
   organization: { id: 1, name: 'Acme' },
   contact: null,

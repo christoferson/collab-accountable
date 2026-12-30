@@ -1,6 +1,9 @@
 import { act, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { mockApi } from './test/mockApi';
+// Compiled with the test file, so that the test's time is for starting the app and not for compiling it.
+import './api/queryClient';
+import './routes';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -9,8 +12,7 @@ afterEach(() => {
 });
 
 describe('starting the app', () => {
-  // The first import compiles the whole app, which takes longer than the usual limit on a busy machine.
-  it('draws the screen for the current address inside the page root', { timeout: 30_000 }, async () => {
+  it('draws the screen for the current address inside the page root', async () => {
     mockApi({});
     window.history.pushState({}, '', '/no-such-page');
     document.body.innerHTML = '<div id="root"></div>';

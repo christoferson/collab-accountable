@@ -42,7 +42,56 @@ function useDealFieldRules(
     }
   }, [currentStage, setValue]);
 
-  return { organizationId, peopleHere };
+  return { organizationId, peopleHere, peopleLoaded: contacts.data !== undefined };
+}
+
+/** The organization, and the main contact from among the people who work there. */
+function PeopleFields({
+  form: { register, formState },
+  organizationId,
+  peopleHere,
+  peopleLoaded,
+}: { form: UseFormReturn<DealValues> } & ReturnType<typeof useDealFieldRules>) {
+  const organizations = useOrganizationList();
+  const errors = formState.errors;
+  return (
+    <>
+      <Field label="Organization" htmlFor="deal-organization" error={errors.organization_id?.message}>
+        {/* Drawn again when the list arrives: a dropdown can't show a choice it didn't have when the form filled it in. */}
+        <select
+          key={organizations.data ? 'listed' : 'waiting'}
+          id="deal-organization"
+          className={inputClass}
+          {...register('organization_id')}
+          aria-invalid={Boolean(errors.organization_id)}
+        >
+          <option value="">Choose an organization</option>
+          {organizations.data?.map((organization) => (
+            <option key={organization.id} value={organization.id}>
+              {organization.name}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Main contact" htmlFor="deal-contact" error={errors.contact_id?.message}>
+        <select
+          key={peopleLoaded ? 'listed' : 'waiting'}
+          id="deal-contact"
+          className={inputClass}
+          {...register('contact_id')}
+          disabled={!organizationId}
+          aria-invalid={Boolean(errors.contact_id)}
+        >
+          <option value="">{organizationId ? 'No main contact' : 'Choose an organization first'}</option>
+          {peopleHere.map((contact) => (
+            <option key={contact.id} value={contact.id}>
+              {contact.name}
+            </option>
+          ))}
+        </select>
+      </Field>
+    </>
+  );
 }
 
 function AmountFields({ form: { register, formState } }: { form: UseFormReturn<DealValues> }) {
@@ -73,14 +122,13 @@ function AmountFields({ form: { register, formState } }: { form: UseFormReturn<D
 
 /** One form for add and edit. The probability follows the stage until it is typed over. */
 export function DealForm({ open, onOpenChange, deal, fixedStage }: DealFormProps) {
-  const organizations = useOrganizationList();
   const save = useSaveDeal(deal?.id);
   const [formError, setFormError] = useState<string>();
   const stage = fixedStage ?? deal?.stage ?? 'new';
   const { form, showServerError } = useRecordForm<DealValues>(dealSchema, dealDefaults(stage, deal));
   const { register, handleSubmit, formState } = form;
   const errors = formState.errors;
-  const { organizationId, peopleHere } = useDealFieldRules(form, stage);
+  const { organizationId, peopleHere, peopleLoaded } = useDealFieldRules(form, stage);
 
   const submit = handleSubmit((values) => {
     setFormError(undefined);
@@ -109,37 +157,7 @@ export function DealForm({ open, onOpenChange, deal, fixedStage }: DealFormProps
           data-autofocus
         />
       </Field>
-      <Field label="Organization" htmlFor="deal-organization" error={errors.organization_id?.message}>
-        <select
-          id="deal-organization"
-          className={inputClass}
-          {...register('organization_id')}
-          aria-invalid={Boolean(errors.organization_id)}
-        >
-          <option value="">Choose an organization</option>
-          {organizations.data?.map((organization) => (
-            <option key={organization.id} value={organization.id}>
-              {organization.name}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <Field label="Main contact" htmlFor="deal-contact" error={errors.contact_id?.message}>
-        <select
-          id="deal-contact"
-          className={inputClass}
-          {...register('contact_id')}
-          disabled={!organizationId}
-          aria-invalid={Boolean(errors.contact_id)}
-        >
-          <option value="">{organizationId ? 'No main contact' : 'Choose an organization first'}</option>
-          {peopleHere.map((contact) => (
-            <option key={contact.id} value={contact.id}>
-              {contact.name}
-            </option>
-          ))}
-        </select>
-      </Field>
+      <PeopleFields form={form} organizationId={organizationId} peopleHere={peopleHere} peopleLoaded={peopleLoaded} />
       <Field label="Stage" htmlFor="deal-stage" error={errors.stage?.message}>
         <select
           id="deal-stage"

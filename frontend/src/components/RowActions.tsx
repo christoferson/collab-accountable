@@ -5,13 +5,13 @@ import type { ReactNode } from 'react';
 /** Edit and delete as icon buttons with tooltips and accessible names. */
 export function RowActions({ name, onEdit, onDelete }: { name: string; onEdit: () => void; onDelete: () => void }) {
   return (
-    <span className="flex justify-end gap-1">
+    <span className="flex justify-end">
       <button
         type="button"
         aria-label={`Edit ${name}`}
         title="Edit"
         onClick={onEdit}
-        className="grid size-9 place-items-center rounded-control hover:bg-panel"
+        className="grid size-8 place-items-center rounded-control hover:bg-panel"
       >
         <Pencil className="size-4" aria-hidden />
       </button>
@@ -20,7 +20,7 @@ export function RowActions({ name, onEdit, onDelete }: { name: string; onEdit: (
         aria-label={`Delete ${name}`}
         title="Delete"
         onClick={onDelete}
-        className="grid size-9 place-items-center rounded-control text-danger-text hover:bg-panel"
+        className="grid size-8 place-items-center rounded-control text-danger-text hover:bg-panel"
       >
         <Trash2 className="size-4" aria-hidden />
       </button>

@@ -29,8 +29,19 @@ function boardBox(element: Element): DOMRect {
   return box(0, 0, 0, 0);
 }
 
-/** Puts the board's columns side by side, with their cards stacked from the top. Undo with vi.restoreAllMocks. */
+/** jsdom has no PointerEvent, so a fired pointer event would lose the position and button the drag library reads. */
+class FakePointerEvent extends MouseEvent {
+  readonly isPrimary: boolean;
+
+  constructor(type: string, init: PointerEventInit = {}) {
+    super(type, init);
+    this.isPrimary = init.isPrimary ?? false;
+  }
+}
+
+/** Puts the board's columns side by side, with their cards stacked from the top. Undo with vi.restoreAllMocks and vi.unstubAllGlobals. */
 export function fakeBoardLayout() {
+  vi.stubGlobal('PointerEvent', FakePointerEvent);
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
     return boardBox(this);
   });

@@ -75,7 +75,8 @@ def _with_names(conn: Connection, items: list[Activity], today: date) -> list[di
             "activity": activity,
             "contact_name": contact_name,
             "deal_name": deal_name,
+            "added_by": added_by,
             "overdue": activity.follow_up_date is not None and not activity.done and activity.follow_up_date < today,
         }
-        for activity, contact_name, deal_name in names_for(conn, items)
+        for activity, contact_name, deal_name, added_by in names_for(conn, items)
     ]

@@ -64,6 +64,8 @@ class ContactLink(ResponseBody):
 class DealDetail(DealOut):
     organization: OrganizationLink
     contact: ContactLink | None
+    added_by: str
+    changed_by: str
 
 
 class DealDeleteImpact(ResponseBody):

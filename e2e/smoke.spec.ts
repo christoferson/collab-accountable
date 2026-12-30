@@ -1,13 +1,13 @@
 import { expect, test } from './fixtures';
 
-test('the app opens in the shell, with the brand fonts, and reaches the backend', async ({ page }) => {
+test('the app opens in the shell, with the brand fonts, and reaches the backend', async ({ page, api }) => {
   await page.goto('/');
 
   await expect(page.getByRole('heading', { level: 1, name: 'Dashboard' })).toBeVisible();
   await expect(page.getByText('Your sales at a glance.')).toBeVisible();
 
   // The page can reach the backend through the dev server's proxy.
-  const health = await page.request.get('/api/health');
+  const health = await api.get('/api/health');
   expect(await health.json()).toEqual({ status: 'ok', database: 'ok' });
 
   // The brand fonts ship with the app, so they load without the internet. A font only downloads once something

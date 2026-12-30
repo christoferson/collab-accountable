@@ -51,5 +51,6 @@ class ActivityListItem(ActivityOut):
 
     contact_name: str | None
     deal_name: str | None
+    added_by: str
     # A follow-up that is not done and is due before today.
     overdue: bool

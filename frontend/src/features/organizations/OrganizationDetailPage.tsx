@@ -2,6 +2,7 @@ import { Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ApiError } from '../../api/client';
+import { authorItems } from '../../components/AddedBy';
 import { Avatar } from '../../components/Avatar';
 import { LateChip, StageChip, StatusChip } from '../../components/Chips';
 import { DeleteRecord } from '../../components/DeleteRecord';
@@ -31,6 +32,7 @@ export function OrganizationDetailPage() {
         message={
           notFound ? 'That organization does not exist. It may have been deleted.' : 'Could not load the organization.'
         }
+        retryLabel={notFound ? 'Back to organizations' : undefined}
         onRetry={notFound ? () => navigate('/organizations') : () => void organization.refetch()}
       />
     );
@@ -67,6 +69,7 @@ export function OrganizationDetailPage() {
               { label: 'Website', value: org.website },
               { label: 'Industry', value: org.industry },
               { label: 'Notes', value: org.notes },
+              ...authorItems(org),
             ]}
           />
         </Panel>

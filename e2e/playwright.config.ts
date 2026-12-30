@@ -1,10 +1,8 @@
 import { rmSync } from 'node:fs';
 import path from 'node:path';
 import { defineConfig } from '@playwright/test';
-import { FIXED_NOW } from './today';
+import { E2E_DATABASE_URL, FIXED_NOW, PORT } from './today';
 
-const backendPort = 8100;
-const frontendPort = 5273;
 const repoRoot = path.resolve(import.meta.dirname, '..');
 
 // Start every run from an empty test database. Workers load this file too, so only the main process deletes.
@@ -22,7 +20,7 @@ export default defineConfig({
   retries: 0,
   reporter: [['list']],
   use: {
-    baseURL: `http://127.0.0.1:${frontendPort}`,
+    baseURL: `http://127.0.0.1:${PORT}`,
     channel: 'chrome',
     viewport: { width: 1440, height: 900 },
     timezoneId: 'UTC',
@@ -33,19 +31,22 @@ export default defineConfig({
   snapshotPathTemplate: '{testDir}/baseline/{arg}{ext}',
   expect: { toHaveScreenshot: { maxDiffPixelRatio: 0.002, animations: 'disabled' } },
   outputDir: path.join(repoRoot, 'test-results'),
+  // The app is built and served as Render and `npm start` serve it, but with the test sign-in and its own database.
   webServer: {
-    command: 'node scripts/dev.mjs',
+    command: 'npm run build && uv run python -m backend.app',
     cwd: repoRoot,
-    url: `http://127.0.0.1:${frontendPort}/api/health`,
+    url: `http://127.0.0.1:${PORT}/api/health`,
     reuseExistingServer: false,
-    // Without this the script is killed outright on Linux and Mac, and the servers it started keep their ports.
+    // Without this the server is killed outright on Linux and Mac, and keeps its port.
     gracefulShutdown: { signal: 'SIGTERM', timeout: 5000 },
     timeout: 180_000,
     env: {
-      BACKEND_PORT: String(backendPort),
-      FRONTEND_PORT: String(frontendPort),
-      ACCOUNTABLE_DATABASE_URL: 'sqlite:///data/e2e.db',
+      ACCOUNTABLE_SERVE_APP: '1',
+      ACCOUNTABLE_PORT: String(PORT),
+      ACCOUNTABLE_HOST: '127.0.0.1',
+      ACCOUNTABLE_TEST_SIGN_IN: '1',
       ACCOUNTABLE_FIXED_NOW: FIXED_NOW,
+      DATABASE_URL: E2E_DATABASE_URL,
     },
   },
 });

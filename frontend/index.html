@@ -8,9 +8,11 @@
     <!-- Linked here, not imported by the app, so a saved dark choice is styled before the first paint. -->
     <link rel="stylesheet" href="/src/styles/tokens.css" />
     <script>
-      // Applies a saved dark choice before the first paint. The key is THEME_KEY in src/utils/theme.ts.
+      // Applies a saved Dark choice, or System on a dark device, before the first paint. The key is THEME_KEY in src/utils/theme.ts.
       try {
-        if (localStorage.getItem('accountable-theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+        const saved = localStorage.getItem('accountable-theme');
+        if (saved === 'dark' || (saved === 'system' && matchMedia('(prefers-color-scheme: dark)').matches))
+          document.documentElement.dataset.theme = 'dark';
       } catch {
         // Storage is blocked, so the page starts light.
       }

@@ -3,19 +3,46 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
-# The backend only listens on this computer. There is no sign-in yet.
-HOST = "127.0.0.1"
+
+def host() -> str:
+    """This computer only, unless the deployed service says otherwise."""
+    return os.environ.get("ACCOUNTABLE_HOST", "127.0.0.1")
 
 
 def port() -> int:
-    return int(os.environ.get("ACCOUNTABLE_PORT", "8000"))
+    """Render says which port to use in PORT."""
+    return int(os.environ.get("ACCOUNTABLE_PORT") or os.environ.get("PORT") or "8000")
+
+
+def allowed_hosts() -> list[str]:
+    """This computer, and on Render the service's own host name, which Render puts in the environment."""
+    render = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+    return ["127.0.0.1", "localhost", *([render] if render else [])]
+
+
+def app_dir() -> Path | None:
+    """The built frontend, when this server is to serve it as well as the API (`npm start`)."""
+    return REPO_ROOT / "frontend" / "dist" if os.environ.get("ACCOUNTABLE_SERVE_APP") == "1" else None
 
 
 def database_url() -> str:
-    url = os.environ.get("ACCOUNTABLE_DATABASE_URL")
+    url = os.environ.get("DATABASE_URL")
     if url:
         return url
     return f"sqlite:///{(REPO_ROOT / 'data' / 'accountable.db').as_posix()}"
+
+
+def supabase_url() -> str:
+    return os.environ.get("SUPABASE_URL", "").rstrip("/")
+
+
+def supabase_publishable_key() -> str:
+    return os.environ.get("SUPABASE_PUBLISHABLE_KEY", "")
+
+
+def test_sign_in() -> bool:
+    """Sign in as a made-up teammate, without Supabase. For development and tests only."""
+    return os.environ.get("ACCOUNTABLE_TEST_SIGN_IN") == "1"
 
 
 def seed_new_database() -> bool:
