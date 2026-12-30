@@ -16,7 +16,7 @@ export default function ResponseChart({ points }: { points: ResponsePoint[] }) {
         </span>
       </figcaption>
       <ResponsiveContainer width="100%" height={190} initialDimension={{ width: 800, height: 190 }}>
-        <LineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+        <LineChart data={data} margin={{ top: 8, right: 24, bottom: 0, left: 0 }}>
           <CartesianGrid vertical={false} stroke="var(--grid)" />
           <XAxis
             dataKey="at"
@@ -27,7 +27,7 @@ export default function ResponseChart({ points }: { points: ResponsePoint[] }) {
             tickLine={false}
             axisLine={false}
           />
-          <YAxis width={56} tickFormatter={(ms) => `${ms} ms`} tickLine={false} axisLine={false} />
+          <YAxis width={56} tickFormatter={(ms) => `${ms}\u00a0ms`} tickLine={false} axisLine={false} />
           <Tooltip
             labelFormatter={(at) => dateTime(new Date(Number(at)).toISOString())}
             formatter={(value) => `${value} ms`}
