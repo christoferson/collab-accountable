@@ -37,6 +37,9 @@ def no_settings_from_outside(monkeypatch: pytest.MonkeyPatch) -> None:
         "ACCOUNTABLE_SERVE_APP",
         "PORT",
         "RENDER_EXTERNAL_HOSTNAME",
+        "OPENROUTER_API_KEY",
+        "OPENROUTER_MODEL",
+        "ACCOUNTABLE_OPENROUTER_URL",
     ):
         monkeypatch.delenv(name, raising=False)
 

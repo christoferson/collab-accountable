@@ -16,9 +16,9 @@ interface RecordDialogProps {
   children: ReactNode;
 }
 
-const overlay = 'fixed inset-0 bg-backdrop/40';
+const overlay = 'fixed inset-0 z-30 bg-backdrop/40';
 const content =
-  'fixed top-1/2 left-1/2 max-h-[90vh] w-[min(560px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-panel bg-panel p-6 shadow-dialog';
+  'fixed top-1/2 left-1/2 z-30 max-h-[90vh] w-[min(560px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-panel bg-panel p-6 shadow-dialog';
 
 /**
  * A centered dialog holding a form, on a dimmed backdrop. It opens with the cursor in the field marked

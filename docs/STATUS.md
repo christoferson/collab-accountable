@@ -53,6 +53,7 @@ You need Node.js 22.12 or later, uv and Google Chrome.
 - Multi-user, phase 4: the app is live on Render's free plan, deployed by Blueprint from the `build` branch of the public repo, `christoferson/collab-accountable`, and runs on Japan time. The product owner has signed in to it. `docs/INDEPENDENT_REVIEW.md`'s three Important findings are fixed, and people can no longer rename themselves. CI in the public repo runs `npm run check:quick`, without the end-to-end tests.
 - Sales insights (`docs/changes/sales-insights/`, `docs/specs/insights.md`): an Insights screen forecasts expected revenue from open deals by close month, with Late and Later apart and the deals behind each figure. The ui-check and review findings are fixed.
 - Going-cold radar (`docs/changes/going-cold-radar/`, `docs/specs/insights.md`): the Insights screen lists open deals with no activity for 21 days or more, largest expected revenue at risk first. The ui-check and review findings are fixed.
+- Harness improvement during the Copilot (`docs/IMPROVE.md`): `AGENTS.md` now says to work only in this repository, to edit files with the editing tool and to run Python scripts in UTF-8. `docs/REVIEW.md` asks the reviewer to follow values from outside the app to where they are used. The reviewer, still on Haiku, passed the Copilot and missed a bug that broke a Confirm card.
 
 ## Decisions made while planning
 
@@ -86,4 +87,4 @@ Not planned or approved. Each would need a spec entry and a plan first.
 - Insights: stage conversion, time in stage, win rate, and an admin-only team activity panel. The first admin-only screen adds a `role` column (`member` or `admin`).
 - Tests: speed up the end-to-end suite with a faster database reset or a shared seed snapshot.
 
-Next: merge `going-cold-radar` into `main` and copy it to the public repo to deploy, then Week 2 of the course.
+Next: finish the Copilot on the `copilot` branch (`docs/changes/copilot/`), merge it into `main` and copy it to the public repo to deploy.

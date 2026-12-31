@@ -17,10 +17,16 @@ When a piece of work seems finished, ask the person whether it is, then update `
 ## Handing over
 
 - The person commits and pushes. Stage only when asked, and give the git commands with the branch they run on.
+- Work in this repository. Do not branch or edit in another checkout, such as a public copy, unless the person names it.
 - Before editing, check `git status` for work that waits for their commit, staged or not. Ask them to commit it first.
 - Say what the person will now see in the app. If nothing looks different yet, say that first.
 - With a plan in phases, say which phases are done and which are left.
 - On Windows, stopping `npm run dev` can leave the backend running. Check that ports 8000 and 5173 are free, and stop a backend you started by the process id it printed (`Started server process [id]`).
+
+## Editing and scripts
+
+- Edit files with the editing tool, not with shell or Python scripts.
+- On Windows, run a Python script with `python -X utf8`, or it reads, writes and prints in the system's encoding and can fail.
 
 ## Changes
 

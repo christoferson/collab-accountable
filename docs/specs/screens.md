@@ -2,7 +2,7 @@
 
 ## Shell and addresses
 
-**Shell.** A sidebar, 240 px wide, with the name, the tagline "Your sales at a glance." and the six sections. Beside it, a top bar above the content area. The top bar has no border or panel behind it: the search box (F1) is on the left, and the person's initials, in a Sea Green circle with Midnight text, are on the right.
+**Shell.** A sidebar, 240 px wide, with the name, the tagline "Your sales at a glance." and the six sections. Beside it, a top bar above the content area. The top bar has no border or panel behind it: the search box (F1) is on the left, and on the right are the "Copilot" button (K1) and the person's initials, in a Sea Green circle with Midnight text.
 
 **Initials menu.** The initials open a menu with the person's name and email, the theme choice (Light, Dark, System) and "Sign out". It works with the keyboard and tells screen readers which theme is chosen.
 

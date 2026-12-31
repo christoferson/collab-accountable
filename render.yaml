@@ -1,4 +1,4 @@
-# The Render service (docs/specs/deployment.md). The three settings marked `sync: false` are typed into Render
+# The Render service (docs/specs/deployment.md). The settings marked `sync: false` are typed into Render
 # when the service is created, and are never written here.
 services:
   - type: web
@@ -27,4 +27,7 @@ services:
       - key: SUPABASE_URL
         sync: false
       - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      # For the Copilot. The app runs without it, and the Copilot says it is missing.
+      - key: OPENROUTER_API_KEY
         sync: false

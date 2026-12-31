@@ -12,3 +12,5 @@ export function inDays(days: number): string {
 /** The end-to-end tests' own database and port, so running them never touches yours. */
 export const E2E_DATABASE_URL = 'sqlite:///data/e2e.db';
 export const PORT = 8100;
+/** The stand-in for OpenRouter (helpers/fakeModel.mjs). */
+export const MODEL_PORT = 8101;

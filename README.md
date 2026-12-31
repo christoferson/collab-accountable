@@ -1,6 +1,6 @@
 # Accountable
 
-A sales CRM for a team: a dashboard, organizations, contacts, deals, a drag-and-drop pipeline, a revenue forecast and a list of deals going cold, behind a sign-in. `npm run dev` runs it on your own computer with its own database and made-up teammates, and needs no internet connection once it is installed. `npm start` and Render run it against Supabase. `docs/STATUS.md` says what is done.
+A sales CRM for a team: a dashboard, organizations, contacts, deals, a drag-and-drop pipeline, a revenue forecast and a list of deals going cold, behind a sign-in. `npm run dev` runs it on your own computer with its own database and made-up teammates, and needs no internet connection once it is installed, except for the Copilot. `npm start` and Render run it against Supabase. `docs/STATUS.md` says what is done.
 
 ## What you need
 
@@ -31,6 +31,10 @@ Open that address in Chrome and sign in as `dana@example.com` or `sam@example.co
 If a port is already in use, the command stops and names it. Choose other ports with `FRONTEND_PORT` and `BACKEND_PORT`, for example `FRONTEND_PORT=5200 npm run dev` (on Windows PowerShell: `$env:FRONTEND_PORT=5200; npm run dev`).
 
 Your data is kept in `data/accountable.db`. That file is not committed to git.
+
+## The Copilot
+
+The "Copilot" button answers questions about the records and makes changes you confirm. It needs an internet connection and a key from [OpenRouter](https://openrouter.ai/keys). Add `OPENROUTER_API_KEY=your-key` to a `.env` file in this folder and start the app again. It only uses free models (`docs/specs/copilot.md`).
 
 ## Run it against Supabase
 

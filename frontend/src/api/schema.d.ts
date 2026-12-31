@@ -114,6 +114,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/copilot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Read Status */
+        get: operations["read_status_api_copilot_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/copilot/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send Message */
+        post: operations["send_message_api_copilot_messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/dashboard": {
         parameters: {
             query?: never;
@@ -397,6 +431,20 @@ export interface components {
             /** Test Sign In */
             test_sign_in: boolean;
         };
+        /** Card */
+        Card: {
+            /** Rows */
+            rows: components["schemas"]["CardRow"][];
+            /** Title */
+            title: string;
+        };
+        /** CardRow */
+        CardRow: {
+            /** Label */
+            label: string;
+            /** Value */
+            value: string;
+        };
         /** ColdDeal */
         ColdDeal: {
             /** Days Quiet */
@@ -532,6 +580,54 @@ export interface components {
             /** Phone */
             phone?: string | null;
             status?: components["schemas"]["ContactStatus"] | null;
+        };
+        /**
+         * CopilotMessage
+         * @description One entry of the transcript. There is no system entry: the backend writes the instructions itself.
+         */
+        CopilotMessage: {
+            /** Content */
+            content?: string | null;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "user" | "assistant" | "tool";
+            /** Tool Call Id */
+            tool_call_id?: string | null;
+            /** Tool Calls */
+            tool_calls?: components["schemas"]["ToolCall"][] | null;
+        };
+        /** CopilotReply */
+        CopilotReply: {
+            /** Answer */
+            answer: string | null;
+            card: components["schemas"]["Card"] | null;
+            /** Looked Up */
+            looked_up: string[];
+            /** Saved */
+            saved: boolean;
+            /** Transcript */
+            transcript: components["schemas"]["CopilotMessage"][];
+        };
+        /**
+         * CopilotRequest
+         * @description Either a new message, or the answer to the card the transcript ends with.
+         */
+        CopilotRequest: {
+            /** Decision */
+            decision?: ("confirm" | "cancel") | null;
+            /** Message */
+            message?: string | null;
+            /** Transcript */
+            transcript?: components["schemas"]["CopilotMessage"][];
+        };
+        /** CopilotStatus */
+        CopilotStatus: {
+            /** Available */
+            available: boolean;
+            /** Reason */
+            reason: string | null;
         };
         /** Dashboard */
         Dashboard: {
@@ -745,6 +841,13 @@ export interface components {
             /** Month */
             month: string;
         };
+        /** FunctionCall */
+        FunctionCall: {
+            /** Arguments */
+            arguments: string;
+            /** Name */
+            name: string;
+        };
         /** FunnelStep */
         FunnelStep: {
             stage: components["schemas"]["Stage"];
@@ -913,6 +1016,18 @@ export interface components {
             overdue_follow_ups: number;
             /** Revenue Won This Month */
             revenue_won_this_month: number;
+        };
+        /** ToolCall */
+        ToolCall: {
+            function: components["schemas"]["FunctionCall"];
+            /** Id */
+            id: string;
+            /**
+             * Type
+             * @default function
+             * @constant
+             */
+            type: "function";
         };
         /** ValidationError */
         ValidationError: {
@@ -1251,6 +1366,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ContactDeleteImpact"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    read_status_api_copilot_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CopilotStatus"];
+                };
+            };
+        };
+    };
+    send_message_api_copilot_messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CopilotRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CopilotReply"];
                 };
             };
             /** @description Validation Error */

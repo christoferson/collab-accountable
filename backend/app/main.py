@@ -9,7 +9,7 @@ from sqlalchemy.engine import make_url
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from backend.app import clock, config
-from backend.app.auth.current_user import require_user
+from backend.app.auth.current_user import require_token, require_user
 from backend.app.auth.test_sign_in import TestSignIn
 from backend.app.auth.tokens import (
     InvalidToken,
@@ -19,12 +19,14 @@ from backend.app.auth.tokens import (
     supabase_verifier,
 )
 from backend.app.built_app import serve_built_app
+from backend.app.copilot.model import ModelFailed
 from backend.app.db.engine import make_engine
 from backend.app.db.migrate import is_new_database, upgrade_to_head
 from backend.app.domain.errors import Conflict, NotFound, ValidationFailed
 from backend.app.routers import (
     activities,
     contacts,
+    copilot,
     dashboard,
     deals,
     health,
@@ -82,6 +84,10 @@ def _register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(NotFound)
     async def not_found(_request: Request, error: NotFound) -> JSONResponse:
         return JSONResponse(status_code=404, content={"message": error.message})
+
+    @app.exception_handler(ModelFailed)
+    async def model_failed(_request: Request, error: ModelFailed) -> JSONResponse:
+        return JSONResponse(status_code=error.status, content={"message": error.message})
 
     @app.exception_handler(Conflict)
     async def conflict(_request: Request, error: Conflict) -> JSONResponse:
@@ -146,6 +152,8 @@ def create_app(
     # Every other router needs a signed-in person.
     for module in (me, organizations, contacts, deals, activities, dashboard, insights):
         app.include_router(module.router, prefix="/api", dependencies=[require_user])
+    # The Copilot waits on a model, so it holds no database connection. Its tools call the routes above.
+    app.include_router(copilot.router, prefix="/api", dependencies=[require_token])
     if app_dir:
         serve_built_app(app, app_dir)
     return app

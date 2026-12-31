@@ -7,6 +7,8 @@ The frontend gets its data from the backend's JSON API. The backend uses SQLAlch
 
 Prefer popular, well-supported libraries to custom code, such as for the data tables, the charts and the drag-and-drop pipeline. Don't hand-roll what a mature library does well.
 
+The Copilot uses free models through OpenRouter, called from the backend.
+
 Supabase provides sign-in and the database. The app is deployed to Render as one web service (`render.yaml`), where FastAPI serves the built frontend and the API.
 
 Commands are npm scripts in a `package.json` at the repo root, with `frontend/` as an npm workspace, so they work the same on Mac, Linux and Windows:

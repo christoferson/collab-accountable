@@ -45,6 +45,25 @@ def test_sign_in() -> bool:
     return os.environ.get("ACCOUNTABLE_TEST_SIGN_IN") == "1"
 
 
+def openrouter_key() -> str:
+    return os.environ.get("OPENROUTER_API_KEY", "").strip()
+
+
+def openrouter_model() -> str:
+    return os.environ.get("OPENROUTER_MODEL", "").strip() or "openrouter/free"
+
+
+def model_is_free(model: str) -> bool:
+    """The Copilot must cost nothing, so only OpenRouter's free router and free variants are ever asked."""
+    return model == "openrouter/free" or model.endswith(":free")
+
+
+def openrouter_url() -> str:
+    """Tests point this at a stand-in. Honoured only with the test sign-in, so a deployed key can't be sent elsewhere."""
+    stand_in = os.environ.get("ACCOUNTABLE_OPENROUTER_URL")
+    return stand_in if stand_in and test_sign_in() else "https://openrouter.ai/api/v1"
+
+
 def seed_new_database() -> bool:
     """A new database is filled with sample data. Tests turn this off with ACCOUNTABLE_SEED=0."""
     return os.environ.get("ACCOUNTABLE_SEED", "1") != "0"

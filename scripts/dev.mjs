@@ -1,9 +1,10 @@
 // Starts the backend and the frontend together. Works the same on Windows, Mac and Linux.
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parseEnv } from 'node:util';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const isWindows = process.platform === 'win32';
@@ -137,8 +138,21 @@ for (const [name, port, variable] of [
 process.on('SIGINT', () => shutdown(0));
 process.on('SIGTERM', () => shutdown(0));
 
+// The Copilot's two settings may come from the .env file. Nothing else in the file is taken, so development
+// can't reach Supabase. A setting already in the environment wins, even an empty one.
+function copilotSettings() {
+  const file = path.join(root, '.env');
+  if (!existsSync(file)) return {};
+  const inFile = parseEnv(readFileSync(file, 'utf8'));
+  const wanted = ['OPENROUTER_API_KEY', 'OPENROUTER_MODEL'];
+  return Object.fromEntries(
+    wanted.filter((name) => !(name in process.env) && name in inFile).map((name) => [name, inFile[name]]),
+  );
+}
+
 // Development never touches Supabase: it has its own database and made-up teammates, whatever the environment says.
 start('backend', 'uv', ['run', 'python', '-m', 'backend.app'], {
+  ...copilotSettings(),
   ACCOUNTABLE_PORT: String(backendPort),
   ACCOUNTABLE_HOST: '127.0.0.1',
   ACCOUNTABLE_TEST_SIGN_IN: '1',

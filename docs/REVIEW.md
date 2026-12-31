@@ -8,7 +8,7 @@ Review the whole diff, and read enough of the surrounding code to understand its
 
 Make a separate pass over every change for each of these:
 
-- **Bugs:** the code does what it's meant to, including when something goes wrong. Check edge cases, error handling, concurrency, and callers of anything whose behavior changed.
+- **Bugs:** the code does what it's meant to, including when something goes wrong. Check edge cases, error handling, concurrency, and callers of anything whose behavior changed. Follow each value that comes from outside the app, such as a model's reply, to where it is used: the checked form is the one used, not the raw one, and tests cover unusual forms, such as a number written with `.0`, a date with a time, or a repeated id.
 - **Security:** no secrets or personal data are exposed, including in logs and error messages, and nobody can do what they shouldn't. Check input validation, permission checks and new dependencies.
 - **Matches the spec and plan.md:** the change does what those documents say, with nothing missing and nothing extra. The spec is `docs/spec.md` and the area files in `docs/specs/`: read the summary and its index, then every area file the change touches. Check that each file the change affects was updated with it. If the documents are missing, unclear or contradict each other, report that instead of guessing.
 - **Undescribed code:** flag any code that does something the spec doesn't describe, even if plan.md calls for it.

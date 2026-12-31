@@ -10,7 +10,7 @@ shared/          stages.json and expected-revenue-cases.json, read by both sides
 scripts/         dev.mjs (npm run dev), start.mjs (npm start) and api-types.mjs
 backend/
   app/           main, config, clock, auth, routers, schemas, services, domain,
-                 repositories, db (with migrations), seed
+                 repositories, db (with migrations), seed, copilot (the model, its tools and the loop)
   tests/         pytest
 frontend/src/    api, components, features, utils, styles (Vitest tests beside the code)
 e2e/             Playwright tests and baseline images
@@ -39,6 +39,8 @@ docs/
 | Sign-in in the browser | `@supabase/supabase-js` |
 | Token checking | PyJWT with `cryptography` |
 | Postgres driver | psycopg |
+| Calls to OpenRouter, and from the Copilot to the app's own API | httpx2 |
+| Formatting in the Copilot's answers | react-markdown |
 
 ## Data model
 
@@ -93,7 +95,7 @@ There are no facades: the app has one frontend, and the services are already the
 - On Postgres, a migration turns on row-level security for every table, including Alembic's own, with no policies. The backend connects as the tables' owner, so it isn't affected. A migration that adds a table turns it on for that table too.
 - No raw SQL, with two approved exceptions: the SQLite foreign-key `PRAGMA`, which is a connection setting, and `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` in migrations.
 
-Other settings: `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, `ACCOUNTABLE_PORT` (backend port, else `PORT`, which Render sets), `ACCOUNTABLE_HOST` (default `127.0.0.1`), `ACCOUNTABLE_SERVE_APP=1` (serve the built frontend too, set by `npm start`), `RENDER_EXTERNAL_HOSTNAME` (set by Render, the one other host name accepted), `ACCOUNTABLE_SEED=0` (don't fill a new database), and `ACCOUNTABLE_TEST_SIGN_IN` and `ACCOUNTABLE_FIXED_NOW` (tests only). No secret key or service role key is used.
+Other settings: `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`, `ACCOUNTABLE_PORT` (backend port, else `PORT`, which Render sets), `ACCOUNTABLE_HOST` (default `127.0.0.1`), `ACCOUNTABLE_SERVE_APP=1` (serve the built frontend too, set by `npm start`), `RENDER_EXTERNAL_HOSTNAME` (set by Render, the one other host name accepted), `ACCOUNTABLE_SEED=0` (don't fill a new database), `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` (the Copilot), `ACCOUNTABLE_OPENROUTER_URL` (tests only, X4), and `ACCOUNTABLE_TEST_SIGN_IN` and `ACCOUNTABLE_FIXED_NOW` (tests only). No Supabase secret key or service role key is used.
 
 ## API
 
@@ -118,6 +120,18 @@ JSON under `/api`, with the token in the `Authorization` header. A missing or in
 | `GET /dashboard` | Every dashboard figure, series and list |
 | `GET /insights/forecast` | The revenue forecast: the total, Late, six months and Later, each with its deals |
 | `GET /insights/going-cold` | Open deals with no activity for 21 days or more |
+| `GET /copilot` | Whether the Copilot can be used, and if not, why |
+| `POST /copilot/messages` | The conversation so far, and the answer to a waiting card if there is one. Returns an answer or a card |
+
+## Copilot
+
+The backend keeps no conversation. The browser holds it and sends it with each message.
+
+For each message the backend asks the model, runs the tools it asks for and gives it the results, until it answers or wants to change something (K18). A tool is a call to the app's own API, made inside the backend with the person's token, so validation and permissions are the same as on the screens. There is no tool for a delete.
+
+A tool that would change something is not run. It comes back to the browser as a card (K10). "Confirm" sends the same change back, and the backend checks it again and runs it. The browser is trusted no more than before: the person's token can already make any of these changes through the API.
+
+The route that talks to the model holds no database connection or transaction while it waits. Each tool call has its own, like any request.
 
 ## Frontend
 
@@ -128,4 +142,5 @@ JSON under `/api`, with the token in the `Authorization` header. A missing or in
 - The "Late" labels and late counts are worked out in the browser, from the viewer's date. The forecast's Late group is worked out in the backend, from its own date (R8 on Render), so the two can differ for a viewer in another time zone. The days a deal has been quiet are counted on the backend's calendar too.
 - Searching and sorting happen in the browser, which suits tens of records.
 - A change by another person shows after a reload, or on opening a page more than 30 seconds after its records were last fetched.
+- The Copilot's conversation is held in memory, and cleared on sign-out (K4).
 - The theme choice and the sign-in session are kept in the browser's local storage. The backend and database know nothing of the theme.

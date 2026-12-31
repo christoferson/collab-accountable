@@ -1,5 +1,7 @@
 import { Building2, ChartColumn, Columns3, Handshake, LayoutDashboard, Users } from 'lucide-react';
+import { useCallback, useRef, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
+import { CopilotPanel } from '../features/copilot/CopilotPanel';
 import { TopBar } from './TopBar';
 
 const NAV = [
@@ -13,6 +15,12 @@ const NAV = [
 
 /** The sidebar and the content area every screen sits in. The sidebar is 240 px wide. */
 export function Shell() {
+  const [copilot, setCopilot] = useState(false);
+  const copilotButton = useRef<HTMLButtonElement>(null);
+  const closeCopilot = useCallback(() => {
+    setCopilot(false);
+    copilotButton.current?.focus();
+  }, []);
   return (
     <div className="grid min-h-screen grid-cols-[256px_1fr]">
       <aside className="sticky top-4 m-4 mr-0 flex h-[calc(100vh-2rem)] flex-col gap-7 rounded-panel bg-panel px-4 py-6 shadow-panel">
@@ -45,9 +53,10 @@ export function Shell() {
         </nav>
       </aside>
       <main className="min-w-0 py-4 pr-8 pl-6">
-        <TopBar />
+        <TopBar copilotOpen={copilot} copilotButton={copilotButton} onCopilot={() => setCopilot(!copilot)} />
         <Outlet />
       </main>
+      <CopilotPanel open={copilot} onClose={closeCopilot} />
     </div>
   );
 }

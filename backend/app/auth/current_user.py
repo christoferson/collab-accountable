@@ -24,3 +24,5 @@ def _current_user(identity: Annotated[Identity, Depends(_identity)], conn: DbCon
 
 CurrentUser = Annotated[User, Depends(_current_user)]
 require_user = Depends(_current_user)
+# Checks who is asking without opening a database connection, for a route that waits on something slow.
+require_token = Depends(_identity)

@@ -32,9 +32,9 @@ export function DeleteConfirm({
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 bg-backdrop/40" />
+        <Dialog.Overlay className="fixed inset-0 z-30 bg-backdrop/40" />
         <Dialog.Content
-          className="fixed top-1/2 left-1/2 w-[min(480px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-panel bg-panel p-6 shadow-dialog"
+          className="fixed top-1/2 left-1/2 z-30 w-[min(480px,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-panel bg-panel p-6 shadow-dialog"
           aria-describedby="delete-consequences"
         >
           <Dialog.Title className="text-xl font-bold">Delete {kind}?</Dialog.Title>
