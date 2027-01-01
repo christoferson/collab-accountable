@@ -44,7 +44,7 @@ You need Node.js 22.12 or later, uv and Google Chrome.
 - Test fixes: the frontend tests now pass when started from a lowercase drive letter on Windows, and one slow first-render test waits longer.
 - Dark mode (`docs/changes/dark-mode/`, L2 and L4 to L7 in `docs/spec.md`): a "Dark mode" switch at the bottom of the sidebar, remembered in the browser and applied before the first paint; every color is a token with a value for each mode, and a test checks the dark text contrast. Screenshots of the dashboard and pipeline in both modes are in the change folder. The flash of light before the first paint and the hardcoded shadows, both found in review, are fixed. The product owner has checked the screens in the browser and is happy with them.
 - Harness improvement after dark mode (`docs/IMPROVE.md`): `AGENTS.md` now says how to hand work over, that a new test must be seen to fail, which tests to run while working, and to keep test counts out of this file. `docs/IMPROVE.md` has a Seen once list and says how to read the session logs. Out-of-date lines here and in `docs/plan-traceability.md` were removed or marked.
-- Subagents (`.claude/agents/`): `reviewer` reviews a branch or commit with `docs/REVIEW.md` on Haiku, and a hook (`.claude/hooks/reviewer-read-only.mjs`) limits its shell to commands that read; `ui-check` checks the running app against the brand skill and the spec on Sonnet. Both were tried once. On the dashboard and pipeline, ui-check found nothing broken, and noted that "USD" wraps onto its own line in the dashboard tiles at 1280 px and that the follow-up done checkboxes are faint. The reviewer's one Important finding on "Deploy: harness improved" was wrong, so check its findings before acting on them.
+- Subagents (`.claude/agents/`): `reviewer` reviews a branch or commit with `docs/REVIEW.md` on Haiku, and a hook (`.claude/hooks/reviewer-read-only.mjs`) limits its shell to commands that read; `ui-check` checks the running app against the brand skill and the spec on Sonnet. On their first try, on the dashboard and pipeline, ui-check found nothing broken, and noted that "USD" wraps onto its own line in the dashboard tiles at 1280 px and that the follow-up done checkboxes are faint. The reviewer's one Important finding on "Deploy: harness improved" was wrong, so check its findings before acting on them.
 - Multi-user, phase 1 (`docs/changes/multi-user/`): every unit test was made faster; the app needs sign-in (Supabase, or made-up teammates locally); records and timeline entries show who added and last changed them; the Supabase database has its tables and sample data, with row-level security on every table, checked by hand. The theme switch and "Sign out" are in the initials menu at the top right.
 - Fixes from ui-check after it: table rows keep their edit and delete buttons on screen at 1280 px, the dashboard date and follow-up circles match the rest of the app, tile amounts stay on one line, and a missing record offers the way back to its list.
 - Multi-user, phase 2: a search box in the top bar finds organizations, contacts and deals by part of their name and opens the one chosen, by click or keyboard.
@@ -54,6 +54,9 @@ You need Node.js 22.12 or later, uv and Google Chrome.
 - Sales insights (`docs/changes/sales-insights/`, `docs/specs/insights.md`): an Insights screen forecasts expected revenue from open deals by close month, with Late and Later apart and the deals behind each figure. The ui-check and review findings are fixed.
 - Going-cold radar (`docs/changes/going-cold-radar/`, `docs/specs/insights.md`): the Insights screen lists open deals with no activity for 21 days or more, largest expected revenue at risk first. The ui-check and review findings are fixed.
 - Harness improvement during the Copilot (`docs/IMPROVE.md`): `AGENTS.md` now says to work only in this repository, to edit files with the editing tool and to run Python scripts in UTF-8. `docs/REVIEW.md` asks the reviewer to follow values from outside the app to where they are used. The reviewer, still on Haiku, passed the Copilot and missed a bug that broke a Confirm card.
+- Harness improvement during the HubSpot import (`docs/IMPROVE.md`): `docs/REVIEW.md` asks the reviewer to try null characters and deep nesting in outside values, and to check where the focus goes. The reviewer, still on Haiku, passed the import with no findings and missed a null character and deeply nested stage choices that would have failed a request.
+
+- The Copilot (`docs/changes/copilot/`, `docs/specs/copilot.md`): a panel where you ask about the CRM in plain English and have it add or change records and move deals, each change shown on a card to confirm first. It can't delete. It runs on OpenRouter's free models only. The ui-check and review findings are fixed, and the product owner has seen it working on Render.
 
 ## Decisions made while planning
 
@@ -67,7 +70,8 @@ The one raw SQL line for the foreign-key setting is approved, the four spec deci
 - Nothing in `npm test` runs Postgres.
 - Supabase reports that leaked password protection is off.
 - On the Pipeline, a drag started instantly after a drop is ignored. Seen in a scripted test only.
-- Only Windows has been tested.
+- Only Windows has been tested by hand.
+- On the product owner's computer the end-of-turn check can take longer than its 540 second limit, and then reports `ETIMEDOUT` although nothing failed.
 - White text on Cerulean (3.96:1) and Raspberry (3.62:1), and Cerulean and Raspberry small text on white, are under 4.5:1. The product owner decided to keep the brand colors as they are.
 - Some end-to-end tests failed now and then in earlier full runs. Two causes were found and fixed (a drag loop on the Pipeline and a request for a just-deleted record).
 - The reference images are light mode only, so a later change to dark mode's look would not fail a test.
@@ -87,4 +91,4 @@ Not planned or approved. Each would need a spec entry and a plan first.
 - Insights: stage conversion, time in stage, win rate, and an admin-only team activity panel. The first admin-only screen adds a `role` column (`member` or `admin`).
 - Tests: speed up the end-to-end suite with a faster database reset or a shared seed snapshot.
 
-Next: finish the Copilot on the `copilot` branch (`docs/changes/copilot/`), merge it into `main` and copy it to the public repo to deploy.
+In progress: the course assignment, an import from HubSpot (`docs/changes/crm-import/`), on the `crm-import` branch.

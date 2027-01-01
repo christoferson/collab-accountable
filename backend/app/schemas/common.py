@@ -22,6 +22,26 @@ class ResponseBody(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+def field_message(error: Any) -> str:
+    """Plain words for the most common problems with a field, from one of Pydantic's errors."""
+    kind = error["type"]
+    if kind in ("missing", "string_too_short"):
+        return "This is required."
+    if kind == "string_too_long":
+        return f"Use {error['ctx']['max_length']} characters or fewer."
+    if kind == "greater_than_equal":
+        return f"Enter {error['ctx']['ge']} or more."
+    if kind == "less_than_equal":
+        return f"Enter {error['ctx']['le']} or less."
+    if kind.startswith("int_"):
+        return "Enter a whole number."
+    if kind.startswith(("date", "datetime")):
+        return "Enter a valid date."
+    if kind == "enum":
+        return "Choose one of the listed options."
+    return error["msg"].removeprefix("Value error, ")
+
+
 def blank_to_none(value: Any) -> Any:
     """An empty optional text box arrives as "", which means no value."""
     if isinstance(value, str) and not value.strip():

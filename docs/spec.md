@@ -23,6 +23,8 @@ It has six sections:
 
 On every one, a Copilot panel answers questions about the CRM in plain English and makes changes the person confirms.
 
+A team moving from HubSpot can import its companies, contacts and deals from the files HubSpot exports, after checking a preview.
+
 ## Index
 
 The detail is in one file per area, in `docs/specs/`.
@@ -43,12 +45,13 @@ The detail is in one file per area, in `docs/specs/`.
 | [dashboard.md](specs/dashboard.md) | Figures, charts, lists and how they are worked out | H1 to H7, B3 |
 | [insights.md](specs/insights.md) | The revenue forecast and the deals going cold | I1 to I12 |
 | [copilot.md](specs/copilot.md) | The Copilot panel, what it can do, its safety and its free limits | K1 to K19 |
+| [import.md](specs/import.md) | Importing from HubSpot: files, mapping, preview, repeats and safety | M1 to M17 |
 | [sample-data.md](specs/sample-data.md) | What `npm run seed` loads | S1 to S4 |
 | [look-and-feel.md](specs/look-and-feel.md) | Theme, brand, money, dates and tone | L1 to L7 |
 | [design.md](specs/design.md) | Repository layout, libraries, data model, layers, database, API and frontend | |
-| [testing.md](specs/testing.md) | Test layers, the test sign-in and reference images | X1 to X3 |
-| [deployment.md](specs/deployment.md) | The built app and Render | R1 to R8 |
+| [testing.md](specs/testing.md) | Test layers, the test sign-in and reference images | X1 to X4 |
+| [deployment.md](specs/deployment.md) | The built app and Render | R1 to R9 |
 
 ## Not part of the product
 
-Roles and permissions (everyone can do everything); a sign-up page; signing in with Google or magic links; resetting a password; a history of changes beyond who added a record and who last changed it; moving data from a local SQLite file to Supabase; phone layouts; AI features other than the Copilot; deleting through the Copilot; saved conversations; voice or files; paid models; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard, the revenue forecast and the deals going cold; tags or custom fields; changing the pipeline stages; importing or exporting data.
+Roles and permissions (everyone can do everything); a sign-up page; signing in with Google or magic links; resetting a password; a history of changes beyond who added a record and who last changed it; moving data from a local SQLite file to Supabase; phone layouts; AI features other than the Copilot; deleting through the Copilot; saved conversations; voice or files; paid models; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard, the revenue forecast and the deals going cold; tags or custom fields; changing the pipeline stages; exporting data; importing from anything but HubSpot's files, or anything but companies, contacts and deals; updating records by import, or undoing an import.

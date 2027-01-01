@@ -10,7 +10,8 @@ shared/          stages.json and expected-revenue-cases.json, read by both sides
 scripts/         dev.mjs (npm run dev), start.mjs (npm start) and api-types.mjs
 backend/
   app/           main, config, clock, auth, routers, schemas, services, domain,
-                 repositories, db (with migrations), seed, copilot (the model, its tools and the loop)
+                 repositories, db (with migrations), seed, copilot (the model, its tools and the loop),
+                 importer (reading HubSpot's files, planning and saving)
   tests/         pytest
 frontend/src/    api, components, features, utils, styles (Vitest tests beside the code)
 e2e/             Playwright tests and baseline images
@@ -41,6 +42,8 @@ docs/
 | Postgres driver | psycopg |
 | Calls to OpenRouter, and from the Copilot to the app's own API | httpx2 |
 | Formatting in the Copilot's answers | react-markdown |
+| Reading Excel workbooks in an import | openpyxl, with defusedxml against hostile XML |
+| Receiving uploaded files | python-multipart |
 
 ## Data model
 
@@ -120,8 +123,16 @@ JSON under `/api`, with the token in the `Authorization` header. A missing or in
 | `GET /dashboard` | Every dashboard figure, series and list |
 | `GET /insights/forecast` | The revenue forecast: the total, Late, six months and Later, each with its deals |
 | `GET /insights/going-cold` | Open deals with no activity for 21 days or more |
+| `POST /import/preview` | The uploaded files and any stage choices. Returns what an import would do, and saves nothing |
+| `POST /import` | The same files and stage choices. Imports them and returns the counts |
 | `GET /copilot` | Whether the Copilot can be used, and if not, why |
 | `POST /copilot/messages` | The conversation so far, and the answer to a waiting card if there is one. Returns an answer or a card |
+
+## Import
+
+The two import routes take `multipart/form-data`, the one exception to JSON. The backend keeps no file and no preview: the browser holds the files and sends them again to import.
+
+Reading the files (openpyxl in read-only mode for values only, or Python's `csv`) is kept apart from planning what to add, and both routes plan the same way. Saving goes through the services that the screens use, in the request's one transaction, so the rules are the same.
 
 ## Copilot
 

@@ -8,6 +8,12 @@ const signedIn: Record<string, unknown> = {
   'GET /me': { name: 'Dana Lee', email: 'dana@example.com', initials: 'DL' },
 };
 
+/** An upload is kept as it was sent. */
+function sentBody(sent: unknown): unknown {
+  if (sent instanceof FormData) return sent;
+  return sent ? JSON.parse(sent as string) : undefined;
+}
+
 /**
  * Replaces fetch with fixed answers, keyed by "METHOD /path". Returns the calls made, so a test can check them.
  * The sign-in gate's own requests are answered without being listed, and left out of the calls.
@@ -20,7 +26,7 @@ export function mockApi(handlers: Record<string, Handler | unknown>) {
     vi.fn(async (url: string, init?: RequestInit) => {
       const method = init?.method ?? 'GET';
       const path = url.replace(/^\/api/, '');
-      const body = init?.body ? JSON.parse(init.body as string) : undefined;
+      const body = sentBody(init?.body);
       const key = `${method} ${path}`;
       if (handlers[key] === undefined && signedIn[key] !== undefined)
         return { status: 200, ok: true, json: async () => signedIn[key] };

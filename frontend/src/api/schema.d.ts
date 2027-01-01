@@ -253,6 +253,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Import Files */
+        post: operations["import_files_api_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/import/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Preview Import */
+        post: operations["preview_import_api_import_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/insights/forecast": {
         parameters: {
             query?: never;
@@ -421,6 +455,26 @@ export interface components {
             /** Occurred At */
             occurred_at?: string | null;
             type?: components["schemas"]["LoggedType"] | null;
+        };
+        /** Body_import_files_api_import_post */
+        Body_import_files_api_import_post: {
+            /** Files */
+            files: string[];
+            /**
+             * Stages
+             * @default {}
+             */
+            stages: string;
+        };
+        /** Body_preview_import_api_import_preview_post */
+        Body_preview_import_api_import_preview_post: {
+            /** Files */
+            files: string[];
+            /**
+             * Stages
+             * @default {}
+             */
+            stages: string;
         };
         /** BrowserConfig */
         BrowserConfig: {
@@ -628,6 +682,13 @@ export interface components {
             available: boolean;
             /** Reason */
             reason: string | null;
+        };
+        /** Counts */
+        Counts: {
+            /** Add */
+            add: number;
+            /** Skip */
+            skip: number;
         };
         /** Dashboard */
         Dashboard: {
@@ -879,6 +940,25 @@ export interface components {
              */
             status: "ok";
         };
+        /** ImportPreview */
+        ImportPreview: {
+            contacts: components["schemas"]["Counts"];
+            deals: components["schemas"]["Counts"];
+            /** Left Out */
+            left_out: components["schemas"]["RowNote"][];
+            organizations: components["schemas"]["Counts"];
+            /** Stages */
+            stages: components["schemas"]["StageFound"][];
+            /** Without Contact */
+            without_contact: components["schemas"]["RowNote"][];
+        };
+        /** ImportResult */
+        ImportResult: {
+            added: components["schemas"]["Totals"];
+            /** Left Out */
+            left_out: number;
+            skipped: components["schemas"]["Totals"];
+        };
         /**
          * LoggedType
          * @description The types a person can log. Stage changes are only ever recorded automatically.
@@ -998,11 +1078,34 @@ export interface components {
             /** Website */
             website?: string | null;
         };
+        /** RowNote */
+        RowNote: {
+            /** Name */
+            name: string;
+            /** Reason */
+            reason: string;
+            /** Row */
+            row: number;
+            /** Source */
+            source: string;
+            /** Type */
+            type: string;
+        };
         /**
          * Stage
          * @enum {string}
          */
         Stage: "new" | "qualified" | "proposal" | "negotiation" | "won" | "lost";
+        /** StageFound */
+        StageFound: {
+            /** Deals */
+            deals: number;
+            /** Key */
+            key: string;
+            /** Name */
+            name: string;
+            stage: components["schemas"]["Stage"] | null;
+        };
         /**
          * Summary
          * @description Money is whole US dollars.
@@ -1028,6 +1131,15 @@ export interface components {
              * @constant
              */
             type: "function";
+        };
+        /** Totals */
+        Totals: {
+            /** Contacts */
+            contacts: number;
+            /** Deals */
+            deals: number;
+            /** Organizations */
+            organizations: number;
         };
         /** ValidationError */
         ValidationError: {
@@ -1682,6 +1794,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    import_files_api_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_import_files_api_import_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_import_api_import_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_preview_import_api_import_preview_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportPreview"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

@@ -1,5 +1,6 @@
-import { LogOut, Monitor, Moon, Sun } from 'lucide-react';
+import { LogOut, Monitor, Moon, Sun, Upload } from 'lucide-react';
 import { useRef, useState, type FocusEvent, type KeyboardEvent } from 'react';
+import { Link } from 'react-router-dom';
 import { readTheme, saveTheme, type Theme } from '../../utils/theme';
 import { useAuth } from '../auth/useAuth';
 
@@ -90,6 +91,14 @@ export function UserMenu() {
             {me.email !== me.name && <p className="text-sm text-ink-2">{me.email}</p>}
           </div>
           <ThemeChoice />
+          <Link
+            to="/import"
+            onClick={() => setOpen(false)}
+            className="flex h-11 items-center gap-3 rounded-[10px] px-3 font-medium text-ink-2 hover:bg-page focus-visible:outline-2 focus-visible:outline-cerulean"
+          >
+            <Upload className="size-5" aria-hidden />
+            Import from HubSpot
+          </Link>
           <button
             type="button"
             onClick={() => void signOut()}

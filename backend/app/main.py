@@ -2,10 +2,11 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy.engine import make_url
+from starlette.middleware.base import RequestResponseEndpoint
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from backend.app import clock, config
@@ -23,6 +24,7 @@ from backend.app.copilot.model import ModelFailed
 from backend.app.db.engine import make_engine
 from backend.app.db.migrate import is_new_database, upgrade_to_head
 from backend.app.domain.errors import Conflict, NotFound, ValidationFailed
+from backend.app.importer.files import MAX_FILE_BYTES, MAX_FILES
 from backend.app.routers import (
     activities,
     contacts,
@@ -30,33 +32,29 @@ from backend.app.routers import (
     dashboard,
     deals,
     health,
+    imports,
     insights,
     me,
     organizations,
     test_sign_in,
 )
 from backend.app.routers import config as config_router
+from backend.app.schemas.common import field_message
 from backend.app.seed.data import seed_database
 
 
-def _field_message(error: dict) -> str:
-    """Plain words for the most common request problems."""
-    if error["type"] in ("missing", "string_too_short"):
-        return "This is required."
-    kind = error["type"]
-    if kind == "string_too_long":
-        return f"Use {error['ctx']['max_length']} characters or fewer."
-    if kind == "greater_than_equal":
-        return f"Enter {error['ctx']['ge']} or more."
-    if kind == "less_than_equal":
-        return f"Enter {error['ctx']['le']} or less."
-    if kind.startswith("int_"):
-        return "Enter a whole number."
-    if kind.startswith(("date", "datetime")):
-        return "Enter a valid date."
-    if kind == "enum":
-        return "Choose one of the listed options."
-    return error["msg"].removeprefix("Value error, ")
+def _register_upload_limit(app: FastAPI) -> None:
+    """The framework reads a whole upload before it checks who is signed in, so a long one is refused first."""
+    limit = MAX_FILES * MAX_FILE_BYTES + 64 * 1024
+
+    @app.middleware("http")
+    async def limit_uploads(request: Request, call_next: RequestResponseEndpoint) -> Response:
+        if request.method == "POST" and request.url.path.startswith("/api/import"):
+            length = request.headers.get("content-length", "")
+            if not length.isdigit() or int(length) > limit:
+                message = "Those files are too big. Each can be up to 2 MB."
+                return JSONResponse(status_code=413, content={"message": message})
+        return await call_next(request)
 
 
 def _register_error_handlers(app: FastAPI) -> None:
@@ -78,7 +76,7 @@ def _register_error_handlers(app: FastAPI) -> None:
         errors: dict[str, str] = {}
         for item in error.errors():
             field = str(item["loc"][-1]) if len(item["loc"]) > 1 else "body"
-            errors.setdefault(field, _field_message(item))
+            errors.setdefault(field, field_message(item))
         return JSONResponse(status_code=422, content={"errors": errors})
 
     @app.exception_handler(NotFound)
@@ -143,6 +141,7 @@ def create_app(
         redoc_url=None if app_dir else "/redoc",
         openapi_url=None if app_dir else "/openapi.json",
     )
+    _register_upload_limit(app)
     # Refusing any other Host header stops a web page from reaching the app through a name that an attacker points at 127.0.0.1 (DNS rebinding).
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=config.allowed_hosts())
     _register_error_handlers(app)
@@ -150,7 +149,7 @@ def create_app(
     app.include_router(health.router, prefix="/api")
     app.include_router(config_router.router, prefix="/api")
     # Every other router needs a signed-in person.
-    for module in (me, organizations, contacts, deals, activities, dashboard, insights):
+    for module in (me, organizations, contacts, deals, activities, dashboard, insights, imports):
         app.include_router(module.router, prefix="/api", dependencies=[require_user])
     # The Copilot waits on a model, so it holds no database connection. Its tools call the routes above.
     app.include_router(copilot.router, prefix="/api", dependencies=[require_token])

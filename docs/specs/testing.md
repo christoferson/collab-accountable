@@ -4,10 +4,10 @@ Tests use their own database, so your data is never touched.
 
 | Layer | What it covers |
 |---|---|
-| pytest | Validation, ordering and revenue rules, migrations, stage changes and moves, delete rules, dashboard figures, sample data, token checks, refused requests, who added and changed each record, the seed confirmation, the Copilot's tools, confirmations, limits and errors against a stand-in model |
-| Vitest | Formatters, late check, board totals, forms, screens and shared components, sign-in screen, initials menu, theme choice, search, the Copilot panel |
+| pytest | Validation, ordering and revenue rules, migrations, stage changes and moves, delete rules, dashboard figures, sample data, token checks, refused requests, who added and changed each record, the seed confirmation, the Copilot's tools, confirmations, limits and errors against a stand-in model, reading, mapping and saving an import and refusing bad files |
+| Vitest | Formatters, late check, board totals, forms, screens and shared components, sign-in screen, initials menu, theme choice, search, the Copilot panel, the import screen |
 | API types check | The checked-in frontend types match the backend |
-| Playwright (Chrome) | The main journeys through the built app, failing on any browser console error, plus the screen images (X1), signing in and out, search, and that the theme choice works and is remembered after a reload, and a Copilot question and confirmed change |
+| Playwright (Chrome) | The main journeys through the built app, failing on any browser console error, plus the screen images (X1), signing in and out, search, and that the theme choice works and is remembered after a reload, a Copilot question and confirmed change, and an import of made-up files |
 
 Passing tests isn't enough on its own: a person also uses the app in Chrome and looks at each screen.
 

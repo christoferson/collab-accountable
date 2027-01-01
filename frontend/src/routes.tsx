@@ -7,12 +7,13 @@ import { ContactsPage } from './features/contacts/ContactsPage';
 import { DashboardPage } from './features/dashboard/DashboardPage';
 import { DealDetailPage } from './features/deals/DealDetailPage';
 import { DealsPage } from './features/deals/DealsPage';
+import { ImportPage } from './features/import/ImportPage';
 import { InsightsPage } from './features/insights/InsightsPage';
 import { OrganizationDetailPage } from './features/organizations/OrganizationDetailPage';
 import { OrganizationsPage } from './features/organizations/OrganizationsPage';
 import { PipelinePage } from './features/pipeline/PipelinePage';
 
-/** The nine screens from the spec. */
+/** The screens from the spec. */
 export const routes = [
   {
     // Signed out, every address shows the sign-in screen, and signing in leaves the address as it was.
@@ -31,6 +32,7 @@ export const routes = [
       { path: '/deals/:id', element: <DealDetailPage /> },
       { path: '/pipeline', element: <PipelinePage /> },
       { path: '/insights', element: <InsightsPage /> },
+      { path: '/import', element: <ImportPage /> },
       {
         path: '*',
         element: <ComingSoon title="Page not found" detail="That address doesn't exist. Use the sidebar to go back." />,
