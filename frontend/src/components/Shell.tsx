@@ -2,6 +2,7 @@ import { Building2, ChartColumn, Columns3, Handshake, LayoutDashboard, Users } f
 import { useCallback, useRef, useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { CopilotPanel } from '../features/copilot/CopilotPanel';
+import { useSettings } from '../features/settings/api';
 import { TopBar } from './TopBar';
 
 const NAV = [
@@ -16,6 +17,7 @@ const NAV = [
 /** The sidebar and the content area every screen sits in. The sidebar is 240 px wide. */
 export function Shell() {
   const [copilot, setCopilot] = useState(false);
+  const companyName = useSettings().data?.company_name;
   const copilotButton = useRef<HTMLButtonElement>(null);
   const closeCopilot = useCallback(() => {
     setCopilot(false);
@@ -34,6 +36,7 @@ export function Shell() {
           <span className="text-[21px] font-bold tracking-tight">Accountable</span>
         </div>
         <p className="-mt-4 px-2 font-serif text-base italic text-ink-2">Your sales at a glance.</p>
+        {companyName && <p className="-mt-4 px-2 font-semibold wrap-anywhere">{companyName}</p>}
         <nav aria-label="Main" className="flex flex-col gap-1">
           {NAV.map(({ to, label, icon: Icon, end }) => (
             <NavLink

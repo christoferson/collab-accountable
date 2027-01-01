@@ -36,6 +36,7 @@ from backend.app.routers import (
     insights,
     me,
     organizations,
+    settings,
     test_sign_in,
 )
 from backend.app.routers import config as config_router
@@ -149,7 +150,7 @@ def create_app(
     app.include_router(health.router, prefix="/api")
     app.include_router(config_router.router, prefix="/api")
     # Every other router needs a signed-in person.
-    for module in (me, organizations, contacts, deals, activities, dashboard, insights, imports):
+    for module in (me, organizations, contacts, deals, activities, dashboard, insights, imports, settings):
         app.include_router(module.router, prefix="/api", dependencies=[require_user])
     # The Copilot waits on a model, so it holds no database connection. Its tools call the routes above.
     app.include_router(copilot.router, prefix="/api", dependencies=[require_token])

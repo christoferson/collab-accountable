@@ -12,7 +12,7 @@
 | I6 | Every figure is calculated by the backend. |
 | I7 | Deals in a group are listed by close date, then by name. The chart shows a short amount above each bar (`$0` for an empty month), the exact amount on hover, and a hidden table of its figures for screen readers. |
 | I8 | The four tiles sit two by two, and in one row from 1600 px wide, so that no amount spills out of its tile. |
-| I9 | A "Going cold" panel, between the chart and the forecast's deals, lists open deals with no activity for 21 days or more. |
+| I9 | A "Going cold" panel, between the chart and the forecast's deals, lists open deals with no activity for the number of days set in Company settings or more, 21 to start (N4, N8). |
 | I10 | A deal's activities are the notes, calls, emails and stage changes on its own timeline. Activities logged on a contact don't count, and nor do ones dated on a later day. A deal with none is counted from the day it was added. A planned follow-up doesn't keep a deal off the list. |
 | I11 | Each row shows the deal, organization, stage, days since the last activity and expected revenue, and links to the deal. The largest expected revenue comes first, then the longest quiet, then the name. |
 | I12 | When nothing is going cold, the panel says so. |

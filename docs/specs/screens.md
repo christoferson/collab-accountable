@@ -2,9 +2,9 @@
 
 ## Shell and addresses
 
-**Shell.** A sidebar, 240 px wide, with the name, the tagline "Your sales at a glance." and the six sections. Beside it, a top bar above the content area. The top bar has no border or panel behind it: the search box (F1) is on the left, and on the right are the "Copilot" button (K1) and the person's initials, in a Sea Green circle with Midnight text.
+**Shell.** A sidebar, 240 px wide, with the name, the tagline "Your sales at a glance.", the company name if one is set (N7) and the six sections. Beside it, a top bar above the content area. The top bar has no border or panel behind it: the search box (F1) is on the left, and on the right are the "Copilot" button (K1) and the person's initials, in a Sea Green circle with Midnight text.
 
-**Initials menu.** The initials open a menu with the person's name and email, the theme choice (Light, Dark, System), "Import from HubSpot" (M1) and "Sign out". It works with the keyboard and tells screen readers which theme is chosen.
+**Initials menu.** The initials open a menu with the person's name and email, the theme choice (Light, Dark, System), "Company settings" (N1), "Import from HubSpot" (M1) and "Sign out". It works with the keyboard and tells screen readers which theme is chosen. Choosing a screen from it closes it and puts the focus back on the initials.
 
 | Address | Screen |
 |---|---|
@@ -15,6 +15,7 @@
 | `/pipeline` | Pipeline |
 | `/insights` | Insights |
 | `/import` | Import from HubSpot ([import.md](import.md)) |
+| `/settings` | Company settings ([settings.md](settings.md)) |
 | anything else | "Page not found" |
 
 Signed out, each of these shows the sign-in screen.

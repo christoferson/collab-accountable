@@ -8,3 +8,5 @@
 | S4 | Every screen has data. Every chart shows non-zero data in each of the last 6 months. |
 
 Dates in the sample data are offsets from today, so they change between resets.
+
+Loading the sample data also puts the company settings back to how they start: no name, and 21 days (N4).

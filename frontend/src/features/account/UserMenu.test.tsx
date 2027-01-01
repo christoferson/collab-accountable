@@ -82,14 +82,18 @@ describe('UserMenu', () => {
     expect(initials).toHaveFocus();
   });
 
-  it('opens the import screen and closes', async () => {
-    const { person } = await openMenu();
+  it.each(['Company settings', 'Import from HubSpot'])(
+    'opens %s, closes and gives the focus back to the initials',
+    async (name) => {
+      const { person, initials } = await openMenu();
 
-    await person.click(screen.getByRole('link', { name: 'Import from HubSpot' }));
+      await person.click(screen.getByRole('link', { name }));
 
-    expect(await screen.findByRole('heading', { name: 'Import from HubSpot' })).toBeInTheDocument();
-    expect(signOut()).toBeNull();
-  });
+      expect(await screen.findByRole('heading', { level: 1, name })).toBeInTheDocument();
+      expect(signOut()).toBeNull();
+      expect(initials).toHaveFocus();
+    },
+  );
 
   it('closes on a click elsewhere, but not on a click inside', async () => {
     const { person } = await openMenu();

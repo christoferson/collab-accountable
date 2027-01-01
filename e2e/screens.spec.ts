@@ -16,6 +16,7 @@ const SCREENS = [
   { name: 'pipeline', path: '/pipeline', heading: 'Pipeline' },
   { name: 'insights', path: '/insights', heading: 'Insights' },
   { name: 'import', path: '/import', heading: 'Import from HubSpot' },
+  { name: 'settings', path: '/settings', heading: 'Company settings' },
 ];
 const WIDTHS = [1280, 1440];
 const shots = path.resolve(import.meta.dirname, '..', 'docs', 'screenshots');

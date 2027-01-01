@@ -2,10 +2,11 @@ import { vi } from 'vitest';
 
 type Handler = (body: unknown, url: string) => { status?: number; body?: unknown } | unknown;
 
-/** What the sign-in gate asks for before it shows a screen, answered for someone already signed in. */
+/** What the sign-in gate and the shell ask for on every screen, answered for someone already signed in. */
 const signedIn: Record<string, unknown> = {
   'GET /config': { supabase_url: '', supabase_publishable_key: '', test_sign_in: true },
   'GET /me': { name: 'Dana Lee', email: 'dana@example.com', initials: 'DL' },
+  'GET /settings': { company_name: null, cold_after_days: 21, changed_by: null, changed_at: null },
 };
 
 /** An upload is kept as it was sent. */

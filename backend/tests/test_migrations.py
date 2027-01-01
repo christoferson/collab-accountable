@@ -35,6 +35,7 @@ def test_upgrading_a_new_database_creates_every_table(tmp_path: Path) -> None:
             "deals",
             "activities",
             "users",
+            "settings",
         }
     finally:
         engine.dispose()

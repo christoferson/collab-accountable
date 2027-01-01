@@ -1,4 +1,4 @@
-import { LogOut, Monitor, Moon, Sun, Upload } from 'lucide-react';
+import { LogOut, Monitor, Moon, Settings, Sun, Upload } from 'lucide-react';
 import { useRef, useState, type FocusEvent, type KeyboardEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { readTheme, saveTheme, type Theme } from '../../utils/theme';
@@ -50,6 +50,12 @@ export function UserMenu() {
   const [open, setOpen] = useState(false);
   const initials = useRef<HTMLButtonElement>(null);
 
+  // The chosen link goes away with the menu, so the focus returns to the initials rather than being lost.
+  function closeAfterChoosing() {
+    setOpen(false);
+    initials.current?.focus();
+  }
+
   function closeOnEscape(event: KeyboardEvent) {
     if (event.key !== 'Escape' || !open) return;
     setOpen(false);
@@ -92,8 +98,16 @@ export function UserMenu() {
           </div>
           <ThemeChoice />
           <Link
+            to="/settings"
+            onClick={closeAfterChoosing}
+            className="flex h-11 items-center gap-3 rounded-[10px] px-3 font-medium text-ink-2 hover:bg-page focus-visible:outline-2 focus-visible:outline-cerulean"
+          >
+            <Settings className="size-5" aria-hidden />
+            Company settings
+          </Link>
+          <Link
             to="/import"
-            onClick={() => setOpen(false)}
+            onClick={closeAfterChoosing}
             className="flex h-11 items-center gap-3 rounded-[10px] px-3 font-medium text-ink-2 hover:bg-page focus-visible:outline-2 focus-visible:outline-cerulean"
           >
             <Upload className="size-5" aria-hidden />

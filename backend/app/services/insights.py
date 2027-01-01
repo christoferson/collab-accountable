@@ -9,10 +9,10 @@ from backend.app.domain.months import first_of_month
 from backend.app.domain.pipeline import expected_revenue, expected_revenue_by_group
 from backend.app.domain.stages import is_open
 from backend.app.repositories.activities import ActivityRepository
+from backend.app.repositories.settings import SettingsRepository
 from backend.app.services.deals import list_deals
 
 MONTHS_AHEAD = 6
-COLD_AFTER_DAYS = 21
 
 
 def build_forecast(conn: Connection) -> dict:
@@ -57,12 +57,13 @@ def build_forecast(conn: Connection) -> dict:
     }
 
 
-def going_cold(conn: Connection) -> list[dict]:
-    """Open deals with no activity for `COLD_AFTER_DAYS` or more, the most expected revenue first."""
+def going_cold(conn: Connection) -> dict:
+    """Open deals with no activity for the saved number of days or more, the most expected revenue first."""
+    cold_after_days = SettingsRepository(conn).get().cold_after_days
     today = clock.today()
     # An entry dated on a later day, such as a meeting logged ahead of time or a mistyped year, hasn't happened.
     latest = ActivityRepository(conn).latest_by_deal(before=clock.start_of_day(today + timedelta(days=1)))
-    rows = []
+    rows: list[dict] = []
     for deal, organization_name, _ in list_deals(conn):
         if not is_open(deal.stage):
             continue
@@ -70,7 +71,7 @@ def going_cold(conn: Connection) -> list[dict]:
         if last is None:
             continue  # Only a deal that was never saved has no date.
         days_quiet = (today - clock.local_date(last)).days
-        if days_quiet >= COLD_AFTER_DAYS:
+        if days_quiet >= cold_after_days:
             rows.append(
                 {
                     "id": deal.id,
@@ -81,4 +82,5 @@ def going_cold(conn: Connection) -> list[dict]:
                     "expected_revenue": expected_revenue([(deal.value, deal.probability)]),
                 }
             )
-    return sorted(rows, key=lambda row: (-row["expected_revenue"], -row["days_quiet"], row["name"]))
+    ranked = sorted(rows, key=lambda row: (-row["expected_revenue"], -row["days_quiet"], row["name"]))
+    return {"cold_after_days": cold_after_days, "deals": ranked}

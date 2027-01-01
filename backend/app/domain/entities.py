@@ -136,6 +136,24 @@ class Deal(_Record):
 
 
 @dataclass(frozen=True)
+class CompanySettings:
+    """What the whole team shares. The defaults are how it starts, before anyone has saved."""
+
+    company_name: str | None = None
+    cold_after_days: int = 21
+    updated_by_id: int | None = None
+    updated_at: datetime | None = None
+
+    def __post_init__(self) -> None:
+        errors: dict[str, str] = {}
+        if self.company_name is not None and len(self.company_name) > 100:
+            errors["company_name"] = "Use 100 characters or fewer."
+        if not 1 <= self.cold_after_days <= 365:
+            errors["cold_after_days"] = "Enter a number from 1 to 365."
+        _check(errors)
+
+
+@dataclass(frozen=True)
 class Activity(_Record):
     type: ActivityType
     description: str

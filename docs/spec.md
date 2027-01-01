@@ -25,6 +25,8 @@ On every one, a Copilot panel answers questions about the CRM in plain English a
 
 A team moving from HubSpot can import its companies, contacts and deals from the files HubSpot exports, after checking a preview.
 
+A company settings page holds the company's name, shown in the sidebar, and the number of quiet days before a deal counts as going cold.
+
 ## Index
 
 The detail is in one file per area, in `docs/specs/`.
@@ -46,6 +48,7 @@ The detail is in one file per area, in `docs/specs/`.
 | [insights.md](specs/insights.md) | The revenue forecast and the deals going cold | I1 to I12 |
 | [copilot.md](specs/copilot.md) | The Copilot panel, what it can do, its safety and its free limits | K1 to K19 |
 | [import.md](specs/import.md) | Importing from HubSpot: files, mapping, preview, repeats and safety | M1 to M17 |
+| [settings.md](specs/settings.md) | Company settings: the company name and the going-cold days | N1 to N9 |
 | [sample-data.md](specs/sample-data.md) | What `npm run seed` loads | S1 to S4 |
 | [look-and-feel.md](specs/look-and-feel.md) | Theme, brand, money, dates and tone | L1 to L7 |
 | [design.md](specs/design.md) | Repository layout, libraries, data model, layers, database, API and frontend | |
@@ -54,4 +57,4 @@ The detail is in one file per area, in `docs/specs/`.
 
 ## Not part of the product
 
-Roles and permissions (everyone can do everything); a sign-up page; signing in with Google or magic links; resetting a password; a history of changes beyond who added a record and who last changed it; moving data from a local SQLite file to Supabase; phone layouts; AI features other than the Copilot; deleting through the Copilot; saved conversations; voice or files; paid models; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard, the revenue forecast and the deals going cold; tags or custom fields; changing the pipeline stages; exporting data; importing from anything but HubSpot's files, or anything but companies, contacts and deals; updating records by import, or undoing an import.
+Roles and permissions (everyone can do everything); a sign-up page; signing in with Google or magic links; resetting a password; a history of changes beyond who added a record and who last changed it; moving data from a local SQLite file to Supabase; phone layouts; AI features other than the Copilot; deleting through the Copilot; saved conversations; voice or files; paid models; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard, the revenue forecast and the deals going cold; tags or custom fields; changing the pipeline stages; exporting data; importing from anything but HubSpot's files, or anything but companies, contacts and deals; updating records by import, or undoing an import; company settings other than the name and the going-cold days, such as a logo; settings for one person beyond the theme.

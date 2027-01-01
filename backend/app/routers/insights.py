@@ -14,4 +14,4 @@ def read_forecast(conn: DbConnection) -> dict:
 
 @router.get("/going-cold", response_model=GoingCold)
 def read_going_cold(conn: DbConnection) -> dict:
-    return {"cold_after_days": service.COLD_AFTER_DAYS, "deals": service.going_cold(conn)}
+    return service.going_cold(conn)

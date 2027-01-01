@@ -55,6 +55,26 @@ describe('the app shell', () => {
     ]);
   });
 
+  it('shows the company name under the tagline once one is set', async () => {
+    mockApi({
+      'GET /organizations': [],
+      'GET /settings': { company_name: 'Kite Works', cold_after_days: 21, changed_by: 'Sam', changed_at: null },
+    });
+
+    await open('/organizations');
+
+    const name = await screen.findByText('Kite Works');
+    expect(screen.getByText('Your sales at a glance.').nextElementSibling).toBe(name);
+  });
+
+  it('adds nothing to the sidebar without a company name', async () => {
+    await open('/');
+
+    expect(screen.getByText('Your sales at a glance.').nextElementSibling).toBe(
+      screen.getByRole('navigation', { name: 'Main' }),
+    );
+  });
+
   it.each(['/organizations/3', '/contacts/4', '/deals/5'])(
     'opens the detail page %s inside the shell',
     async (path) => {

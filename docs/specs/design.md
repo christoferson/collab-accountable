@@ -54,6 +54,7 @@ All tables use an integer `id`. The data is in Postgres on Supabase; the tests u
 - **contacts**: `name`, `email`, `phone`, `job_title`, `status`, `organization_id` (cascade delete), `created_at`.
 - **deals**: `name`, `organization_id` (cascade delete), `contact_id` (set to empty on delete), `stage`, `value`, `probability`, `close_date`, `position` (order within the stage, 0 is the top), `created_at`.
 - **activities**: `type` (note, call, email, stage_change), `contact_id`, `deal_id` (both cascade delete, exactly one set), `description`, `occurred_at`, `follow_up_date`, `done`.
+- **settings**: one row, made by its migration: `company_name` (may be empty), `cold_after_days` (1 to 365, 21 to start), and `updated_by_id` and `updated_at`, both empty until someone saves.
 
 Organizations, contacts, deals and activities also have `created_by_id` and `updated_by_id`, which point at users. They are empty only for rows that existed before sign-in, which show as "Unknown".
 
@@ -122,7 +123,8 @@ JSON under `/api`, with the token in the `Authorization` header. A missing or in
 | `POST /activities`, `PATCH`, `DELETE /activities/{id}` | Log, edit (including `done`), delete. Stage-change entries are refused with 409 |
 | `GET /dashboard` | Every dashboard figure, series and list |
 | `GET /insights/forecast` | The revenue forecast: the total, Late, six months and Later, each with its deals |
-| `GET /insights/going-cold` | Open deals with no activity for 21 days or more |
+| `GET /insights/going-cold` | Open deals with no activity for the set number of days or more, and that number |
+| `GET /settings`, `PUT /settings` | The company settings and who last changed them, save both settings |
 | `POST /import/preview` | The uploaded files and any stage choices. Returns what an import would do, and saves nothing |
 | `POST /import` | The same files and stage choices. Imports them and returns the counts |
 | `GET /copilot` | Whether the Copilot can be used, and if not, why |

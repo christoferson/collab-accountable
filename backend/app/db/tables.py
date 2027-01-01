@@ -131,3 +131,18 @@ activities = Table(
     Index("ix_activities_follow_up_date_done", "follow_up_date", "done"),
     *_authors("activities"),
 )
+
+# The company's own settings: one row, which the migration that creates the table adds.
+settings = Table(
+    "settings",
+    metadata,
+    Column("id", Integer, primary_key=True),
+    Column("company_name", String(100)),
+    Column("cold_after_days", Integer, nullable=False),
+    # Both empty until someone saves.
+    Column("updated_by_id", ForeignKey("users.id")),
+    Column("updated_at", DateTime),
+    CheckConstraint(column("id") == 1, name="one_row"),
+    CheckConstraint(column("cold_after_days").between(1, 365), name="cold_after_days_range"),
+    Index("ix_settings_updated_by_id", "updated_by_id"),
+)

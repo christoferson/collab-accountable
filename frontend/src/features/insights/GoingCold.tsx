@@ -45,14 +45,14 @@ function ColdTable({ deals }: { deals: ColdDeal[] }) {
 /** Open deals nobody has touched for a while, so the team knows whom to call. */
 export function GoingCold() {
   const cold = useGoingCold();
+  const count = cold.data?.cold_after_days;
+  const days = count === 1 ? '1 day' : `${count} days`;
 
   return (
     <Panel>
       <h2 className="text-[17px] font-semibold">Going cold</h2>
       {cold.data && (
-        <p className="mt-0.5 mb-4 text-sm text-ink-2">
-          {`Open deals with no activity for ${cold.data.cold_after_days} days or more`}
-        </p>
+        <p className="mt-0.5 mb-4 text-sm text-ink-2">{`Open deals with no activity for ${days} or more`}</p>
       )}
       {cold.isPending && <LoadingState label="Loading the deals going cold" />}
       {cold.isError && (
@@ -63,9 +63,7 @@ export function GoingCold() {
       )}
       {cold.data &&
         (cold.data.deals.length === 0 ? (
-          <EmptyState
-            message={`Nothing is going cold. Every open deal has had activity in the last ${cold.data.cold_after_days} days.`}
-          />
+          <EmptyState message={`Nothing is going cold. Every open deal has had activity in the last ${days}.`} />
         ) : (
           <ColdTable deals={cold.data.deals} />
         ))}

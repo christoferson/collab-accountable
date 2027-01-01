@@ -12,6 +12,7 @@ import { InsightsPage } from './features/insights/InsightsPage';
 import { OrganizationDetailPage } from './features/organizations/OrganizationDetailPage';
 import { OrganizationsPage } from './features/organizations/OrganizationsPage';
 import { PipelinePage } from './features/pipeline/PipelinePage';
+import { SettingsPage } from './features/settings/SettingsPage';
 
 /** The screens from the spec. */
 export const routes = [
@@ -33,6 +34,7 @@ export const routes = [
       { path: '/pipeline', element: <PipelinePage /> },
       { path: '/insights', element: <InsightsPage /> },
       { path: '/import', element: <ImportPage /> },
+      { path: '/settings', element: <SettingsPage /> },
       {
         path: '*',
         element: <ComingSoon title="Page not found" detail="That address doesn't exist. Use the sidebar to go back." />,

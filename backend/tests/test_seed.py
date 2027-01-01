@@ -199,3 +199,14 @@ def test_seeding_again_keeps_the_people_who_have_signed_in(seeded, database_url:
         people = sorted(user.display_name for user in UserRepository(conn).list())
 
     assert people == ["Pat Doe", "Sample data"]
+
+
+def test_seeding_puts_the_company_settings_back(seeded, database_url: str) -> None:
+    with seeded() as client:
+        client.put("/api/settings", json={"company_name": "Kite Works", "cold_after_days": 5})
+    _seed(database_url, TODAY)
+
+    with app_client(database_url) as client:
+        settings = client.get("/api/settings").json()
+
+    assert settings == {"company_name": None, "cold_after_days": 21, "changed_by": None, "changed_at": None}

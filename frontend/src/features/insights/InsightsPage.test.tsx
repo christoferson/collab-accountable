@@ -135,6 +135,13 @@ describe('going cold', () => {
     expect(screen.getByText('Open deals with no activity for 30 days or more')).toBeInTheDocument();
   });
 
+  it('says "1 day" for one day', async () => {
+    show({ cold_after_days: 1, deals: [] });
+
+    expect(await screen.findByText(/Every open deal has had activity in the last 1 day\.$/)).toBeInTheDocument();
+    expect(screen.getByText('Open deals with no activity for 1 day or more')).toBeInTheDocument();
+  });
+
   it('says why it could not load, and keeps the forecast on screen', async () => {
     show({ status: 500, body: { message: 'Radar broke.' } });
 
